@@ -36,6 +36,7 @@ import { RqgActiveEffectConfig } from "./active-effect/rqg-active-effect-config"
 import { RqgTokenRuler } from "./combat/rqg-token-ruler";
 import { ClickableScriptsRegionBehavior } from "./scene/clickable-scripts-region-behavior";
 import { RqgTokenLayer } from "./scene/rqg-token-layer";
+import { initDarkWalk } from "./scene/dark-walk";
 import { PowAuraDetectionMode } from "./scene/pow-aura-detection-mode";
 import { RqgCombatant } from "./combat/rqg-combatant";
 import { setConfigStatusEffects } from "./system/fvtt-type-compat";
@@ -142,6 +143,7 @@ Hooks.once("init", () => {
   RqgSettings.init();
   RqgTokenLayer.init();
   PowAuraDetectionMode.init();
+  initDarkWalk();
   ClickableScriptsRegionBehavior.init();
   SpellAreaRegionBehavior.init();
   RqgCombatant.init();
