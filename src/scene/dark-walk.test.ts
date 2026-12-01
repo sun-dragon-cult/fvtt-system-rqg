@@ -4,33 +4,49 @@ const base = vi.hoisted(() => {
   class Token {
     constructor(public document: unknown) {}
   }
+  class GlobalLightSource {
+    constructor(public data: { bright: number }) {}
+  }
   const g = globalThis as any;
   g.foundry = {
     ...g.foundry,
-    canvas: { ...g.foundry?.canvas, placeables: { Token } },
+    canvas: { ...g.foundry?.canvas, placeables: { Token }, sources: { GlobalLightSource } },
   };
-  return { Token };
+  return { Token, GlobalLightSource };
 });
 
-import { darkWalkStatusId, initDarkWalk, isDarkWalking } from "./dark-walk";
+import { darkWalkStatusId, initDarkWalk, isDarkWalking, isInBrightLight } from "./dark-walk";
 
 function token(statuses: string[] = []) {
   return new base.Token({ hasStatusEffect: (id: string) => statuses.includes(id) });
 }
 
-function coreMode() {
-  return { _canDetect: vi.fn((_source: unknown, _target: unknown) => true) };
+function pointLight(bright: number) {
+  return { origin: { x: 0, y: 0 }, data: { bright } };
 }
 
+/** Lights at the test point, as core's testInsideLight would find them, and the darkness level. */
+function scene(lights: unknown[], darknessLevel = 1) {
+  (globalThis as any).canvas = {
+    effects: {
+      getDarknessLevel: () => darknessLevel,
+      testInsideLight: (_point: unknown, { condition }: { condition: (s: unknown) => boolean }) =>
+        lights.some((light) => condition(light)),
+    },
+  };
+}
+
+const point = { x: 300, y: 400, elevation: 0 };
+
 describe("Dark Walk", () => {
-  let modes: Record<string, ReturnType<typeof coreMode>>;
+  let modes: Record<string, any>;
 
   beforeEach(() => {
     modes = {
-      basicSight: coreMode(),
-      feelTremor: coreMode(),
-      lightPerception: coreMode(),
-      powAura: coreMode(),
+      basicSight: { _canDetect: vi.fn((_s: unknown, _t: unknown) => true) },
+      feelTremor: { _canDetect: vi.fn((_s: unknown, _t: unknown) => true) },
+      // Core's light perception only passes points inside some light
+      lightPerception: { _testPoint: vi.fn((..._args: unknown[]) => true) },
     };
     (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
     initDarkWalk();
@@ -43,14 +59,62 @@ describe("Dark Walk", () => {
   });
 
   it.each(["basicSight", "feelTremor"])("hides a Dark Walker from %s", (id) => {
-    expect(modes[id]!._canDetect({}, token([darkWalkStatusId]))).toBe(false);
+    expect(modes[id]._canDetect({}, token([darkWalkStatusId]))).toBe(false);
+    expect(modes[id]._canDetect({}, token())).toBe(true);
   });
 
-  it.each(["basicSight", "feelTremor"])("leaves %s as core has it for others", (id) => {
-    expect(modes[id]!._canDetect({}, token())).toBe(true);
+  describe("light perception", () => {
+    const sees = (target: unknown) =>
+      modes["lightPerception"]._testPoint({}, {}, target, { point });
+
+    it("sees a Dark Walker in a light's bright radius", () => {
+      scene([pointLight(500)]);
+      expect(sees(token([darkWalkStatusId]))).toBe(true);
+    });
+
+    it("doesn't see a Dark Walker in dim light, which is shadow", () => {
+      scene([pointLight(100)]);
+      expect(sees(token([darkWalkStatusId]))).toBe(false);
+    });
+
+    it("still sees others in dim light", () => {
+      scene([pointLight(100)]);
+      expect(sees(token())).toBe(true);
+    });
+
+    it("sees a Dark Walker in bright global light", () => {
+      scene([new base.GlobalLightSource({ bright: 1000 })]);
+      expect(sees(token([darkWalkStatusId]))).toBe(true);
+    });
+
+    it("sees a Dark Walker in dim global light at full day", () => {
+      scene([new base.GlobalLightSource({ bright: 0 })], 0);
+      expect(sees(token([darkWalkStatusId]))).toBe(true);
+    });
+
+    it("doesn't see a Dark Walker in dim global light at night", () => {
+      scene([new base.GlobalLightSource({ bright: 0 })], 0.7);
+      expect(sees(token([darkWalkStatusId]))).toBe(false);
+    });
+
+    it("keeps core's own test", () => {
+      scene([pointLight(500)]);
+      modes["lightPerception"] = { _testPoint: vi.fn(() => false) };
+      (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
+      initDarkWalk();
+      expect(sees(token())).toBe(false);
+    });
   });
 
-  it("still lets light perception see a Dark Walker standing in light", () => {
-    expect(modes["lightPerception"]!._canDetect({}, token([darkWalkStatusId]))).toBe(true);
+  it("doesn't count a dim-only light as bright, even at its center", () => {
+    scene([{ origin: point, data: { bright: 0 } }]);
+    expect(isInBrightLight(point)).toBe(false);
+  });
+
+  it("measures the bright radius from the light's origin", () => {
+    scene([pointLight(499)]);
+    expect(isInBrightLight(point)).toBe(false);
+    scene([pointLight(500)]);
+    expect(isInBrightLight(point)).toBe(true);
   });
 });
