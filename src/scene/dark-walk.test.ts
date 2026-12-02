@@ -38,6 +38,11 @@ function scene(lights: unknown[], darknessLevel = 1) {
 
 const point = { x: 300, y: 400, elevation: 0 };
 
+const hooks = new Map<string, (...args: unknown[]) => void>();
+(globalThis as any).Hooks = {
+  on: (name: string, fn: (...args: unknown[]) => void) => hooks.set(name, fn),
+};
+
 describe("Dark Walk", () => {
   let modes: Record<string, any>;
 
@@ -48,8 +53,21 @@ describe("Dark Walk", () => {
       // Core's light perception only passes points inside some light
       lightPerception: { _testPoint: vi.fn((..._args: unknown[]) => true) },
     };
-    (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
+    hooks.clear();
+    (globalThis as any).CONFIG = { Canvas: { detectionModes: modes }, specialStatusEffects: {} };
     initDarkWalk();
+  });
+
+  it("re-tests visibility when the Dark Walk status starts or ends", () => {
+    expect(Object.values((globalThis as any).CONFIG.specialStatusEffects)).toContain(
+      darkWalkStatusId,
+    );
+    const update = vi.fn();
+    (globalThis as any).canvas = { perception: { update } };
+    hooks.get("applyTokenStatusEffect")?.({}, "invisible", true);
+    expect(update).not.toHaveBeenCalled();
+    hooks.get("applyTokenStatusEffect")?.({}, darkWalkStatusId, false);
+    expect(update).toHaveBeenCalledWith({ refreshVision: true });
   });
 
   it("recognizes a token with the Dark Walk status", () => {
@@ -100,7 +118,7 @@ describe("Dark Walk", () => {
     it("keeps core's own test", () => {
       scene([pointLight(500)]);
       modes["lightPerception"] = { _testPoint: vi.fn(() => false) };
-      (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
+      (globalThis as any).CONFIG = { Canvas: { detectionModes: modes }, specialStatusEffects: {} };
       initDarkWalk();
       expect(sees(token())).toBe(false);
     });

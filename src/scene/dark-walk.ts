@@ -40,6 +40,14 @@ export function isInBrightLight(point: Canvas.ElevatedPoint): boolean {
 
 /** Hides a token with the Dark Walk status in darkness or shadow (RBM p.40). */
 export function initDarkWalk(): void {
+  // Core only re-tests visibility when a special status changes, e.g. when the spell ends
+  (CONFIG.specialStatusEffects as Record<string, string>)["DARK_WALK"] = darkWalkStatusId;
+  Hooks.on("applyTokenStatusEffect", (_token, statusId) => {
+    if (statusId === darkWalkStatusId) {
+      canvas?.perception?.update({ refreshVision: true });
+    }
+  });
+
   const modes = CONFIG.Canvas.detectionModes as unknown as Record<string, object | undefined>;
   // _canDetect and _testPoint are protected; wrapping the core instances keeps other modules' changes
   for (const id of darkWalkBlindModeIds) {
