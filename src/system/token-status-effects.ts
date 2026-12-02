@@ -95,6 +95,12 @@ export function getTokenStatusEffects(): StatusEffectsById {
       name: "EFFECT.StatusCursed",
       img: "icons/svg/sun.svg",
     },
+    // Set by the Dark Walk spell effect; listed so the effect sheet keeps it on save
+    darkWalk: {
+      name: "RQG.TokenEffects.StatusDarkWalk",
+      img: "icons/svg/cowled.svg",
+      hud: false,
+    },
   } satisfies Record<string, TokenStatusEffectSeed>;
 
   const effectsWithId = Object.fromEntries(

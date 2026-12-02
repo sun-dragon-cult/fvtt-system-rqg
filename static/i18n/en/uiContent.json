@@ -2871,6 +2871,7 @@
       "StatusSpiritCombat": "In Spirit Combat",
       "StatusDiscorporate": "Discorporate",
       "StatusPossessed": "Possessed",
+      "StatusDarkWalk": "Dark Walk",
       "DetectionPowAura": "See POW Auras"
     },
     "Migration": {
