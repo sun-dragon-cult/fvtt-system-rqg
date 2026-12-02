@@ -1,4 +1,5 @@
 import { PowAuraFilter } from "./pow-aura-filter";
+import { registerVisibilityStatus } from "./visibility-statuses";
 
 const { DetectionMode, DetectionModeAll } = foundry.canvas.perception;
 const { Token } = foundry.canvas.placeables;
@@ -26,6 +27,7 @@ export class PowAuraDetectionMode extends DetectionModeAll {
       label: "RQG.TokenEffects.DetectionPowAura",
       type: DetectionMode.DETECTION_TYPES.SIGHT,
     } as any);
+    registerVisibilityStatus(discorporateStatusId);
   }
 
   static override getDetectionFilter() {
