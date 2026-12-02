@@ -28,6 +28,8 @@ const effect = (
   flags: Record<string, unknown> = {},
   parent: unknown = null,
 ) => ({
+  id: "effect",
+  uuid: `Actor.a.ActiveEffect.${spellRqid}`,
   parent: parent,
   system: { spell: spellRqid ? { spellRqid } : null },
   duration: { expired: false, remaining: 1 },
@@ -86,6 +88,23 @@ describe("initSpellEnd", () => {
     vi.mocked(isOnEndingToken).mockReturnValue(true);
     await expect(expire(command)).resolves.toBeUndefined();
     vi.mocked(isOnEndingToken).mockReturnValue(false);
+  });
+
+  it("doesn't fail deleting an effect that is already gone", async () => {
+    const actor = { effects: new Map() };
+    const darkWalk = effect("i.rune-magic.dark-walk", {}, actor);
+    darkWalk.delete.mockRejectedValue(new Error('ActiveEffect "x" does not exist!'));
+    await expect(expire(darkWalk)).resolves.toBeUndefined();
+  });
+
+  it("ends an effect once when a stale copy of it expires at the same time", async () => {
+    const darkWalk = effect("i.rune-magic.dark-walk");
+    const staleCopy = effect("i.rune-magic.dark-walk");
+    vi.mocked(releaseHeld).mockClear();
+    await Promise.all([expire(darkWalk), expire(staleCopy)]);
+    expect(releaseHeld).toHaveBeenCalledOnce();
+    expect(darkWalk.delete).toHaveBeenCalledOnce();
+    expect(staleCopy.delete).not.toHaveBeenCalled();
   });
 
   it("still fails when deleting an effect fails for another reason", async () => {

@@ -14,18 +14,34 @@ function needsEnding(effect: ActiveEffect): boolean {
   );
 }
 
-/** True when it deleted what the effect held, whose deletion then takes the effect with it. */
-async function endSpellEffect(effect: ActiveEffect): Promise<boolean> {
-  await spellBehaviorForEffect(effect)?.onEnd?.({ effect });
-  return releaseHeld(effect);
+/** Core's expiry tracker can hold a stale copy of an edited effect, which then expires too. */
+const ending = new Set<string>();
+
+/**
+ * True when it deleted what the effect held, whose deletion then takes the effect with it. Undefined
+ * when the effect is already ending.
+ */
+async function endSpellEffect(effect: ActiveEffect): Promise<boolean | undefined> {
+  const uuid = effect.uuid ?? "";
+  if (ending.has(uuid)) {
+    return undefined;
+  }
+  ending.add(uuid);
+  try {
+    await spellBehaviorForEffect(effect)?.onEnd?.({ effect });
+    return await releaseHeld(effect);
+  } finally {
+    ending.delete(uuid);
+  }
 }
 
-/** The token can go between the check and the delete, which then fails. */
-async function deleteUnlessTokenEnding(effect: ActiveEffect): Promise<void> {
+/** The token, or the effect itself, can go between the check and the delete, which then fails. */
+async function deleteUnlessGone(effect: ActiveEffect): Promise<void> {
   try {
     await effect.delete();
   } catch (error) {
-    if (!isOnEndingToken(effect)) {
+    const isGone = !!effect.parent && !effect.parent.effects.has(effect.id!);
+    if (!isGone && !isOnEndingToken(effect)) {
       throw error;
     }
   }
@@ -64,11 +80,11 @@ export function initSpellEnd(): void {
       // spelled-projectile deletes a split-off missile's spells along with the missile
       if (
         spellRqidOfEffect(effect) &&
-        !heldDeleted &&
+        heldDeleted === false &&
         !isOnSplitOffMissile(effect) &&
         !isOnEndingToken(effect)
       ) {
-        await deleteUnlessTokenEnding(effect);
+        await deleteUnlessGone(effect);
       }
     } else if (isOverdueOnReenable(effect, changed) && needsEnding(effect)) {
       await effect.update({ duration: { expired: true } });
