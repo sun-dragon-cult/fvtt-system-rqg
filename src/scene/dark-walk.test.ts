@@ -15,6 +15,8 @@ const base = vi.hoisted(() => {
   return { Token, GlobalLightSource };
 });
 
+vi.mock("./visibility-statuses", () => ({ registerVisibilityStatus: vi.fn() }));
+
 import { darkWalkStatusId, initDarkWalk, isDarkWalking, isInBrightLight } from "./dark-walk";
 
 function token(statuses: string[] = []) {
@@ -53,21 +55,8 @@ describe("Dark Walk", () => {
       // Core's light perception only passes points inside some light
       lightPerception: { _testPoint: vi.fn((..._args: unknown[]) => true) },
     };
-    hooks.clear();
-    (globalThis as any).CONFIG = { Canvas: { detectionModes: modes }, specialStatusEffects: {} };
+    (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
     initDarkWalk();
-  });
-
-  it("re-tests visibility when the Dark Walk status starts or ends", () => {
-    expect(Object.values((globalThis as any).CONFIG.specialStatusEffects)).toContain(
-      darkWalkStatusId,
-    );
-    const update = vi.fn();
-    (globalThis as any).canvas = { perception: { update } };
-    hooks.get("applyTokenStatusEffect")?.({}, "invisible", true);
-    expect(update).not.toHaveBeenCalled();
-    hooks.get("applyTokenStatusEffect")?.({}, darkWalkStatusId, false);
-    expect(update).toHaveBeenCalledWith({ refreshVision: true });
   });
 
   it("recognizes a token with the Dark Walk status", () => {
@@ -118,7 +107,7 @@ describe("Dark Walk", () => {
     it("keeps core's own test", () => {
       scene([pointLight(500)]);
       modes["lightPerception"] = { _testPoint: vi.fn(() => false) };
-      (globalThis as any).CONFIG = { Canvas: { detectionModes: modes }, specialStatusEffects: {} };
+      (globalThis as any).CONFIG = { Canvas: { detectionModes: modes } };
       initDarkWalk();
       expect(sees(token())).toBe(false);
     });
