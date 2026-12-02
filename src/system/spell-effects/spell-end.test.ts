@@ -97,14 +97,14 @@ describe("initSpellEnd", () => {
     await expect(expire(darkWalk)).resolves.toBeUndefined();
   });
 
-  it("ends an effect once when a stale copy of it expires at the same time", async () => {
+  it("ends an effect once when its expiry arrives twice", async () => {
     const darkWalk = effect("i.rune-magic.dark-walk");
-    const staleCopy = effect("i.rune-magic.dark-walk");
+    const sameEffect = effect("i.rune-magic.dark-walk");
     vi.mocked(releaseHeld).mockClear();
-    await Promise.all([expire(darkWalk), expire(staleCopy)]);
+    await Promise.all([expire(darkWalk), expire(sameEffect)]);
     expect(releaseHeld).toHaveBeenCalledOnce();
     expect(darkWalk.delete).toHaveBeenCalledOnce();
-    expect(staleCopy.delete).not.toHaveBeenCalled();
+    expect(sameEffect.delete).not.toHaveBeenCalled();
   });
 
   it("still fails when deleting an effect fails for another reason", async () => {

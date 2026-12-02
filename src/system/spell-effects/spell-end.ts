@@ -14,7 +14,7 @@ function needsEnding(effect: ActiveEffect): boolean {
   );
 }
 
-/** Core's expiry tracker can hold a stale copy of an edited effect, which then expires too. */
+/** The same expiry can reach this client twice; the spell ends once. */
 const ending = new Set<string>();
 
 /**
