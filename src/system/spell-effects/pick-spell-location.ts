@@ -40,7 +40,7 @@ function reachPreviewOf(light: SpellLight | undefined): ReachPreview | undefined
   }
   const color = foundry.utils.Color.from(light.color ?? "#ffffff").valueOf();
   return {
-    radius: metersToPixels(light.radiusMeters, grid),
+    radius: metersToPixels(Math.max(light.dimMeters ?? 0, light.brightMeters), grid),
     angle: light.angle ?? 360,
     color: Number.isFinite(color) ? color : 0xffffff,
   };

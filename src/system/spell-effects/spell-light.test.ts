@@ -5,22 +5,34 @@ import { guardedLight } from "./spell-behavior";
 describe("ambientLightData", () => {
   const point = { x: 300, y: 200 };
 
-  it("lights the spell's radius in the scene's own units", () => {
+  it("lights the spell's bright and dim radii in the scene's own units", () => {
     const data = ambientLightData(
-      { radiusMeters: 10 },
+      { brightMeters: 10, dimMeters: 24 },
       point,
       0,
       { units: "m" },
       "Light (Harmast)",
     );
-    expect(data["config"]).toMatchObject({ dim: 10, bright: 0 });
-    const feet = ambientLightData({ radiusMeters: 3.048 }, point, 0, { units: "ft" }, "Light");
-    expect((feet["config"] as any).dim).toBeCloseTo(10);
+    expect(data["config"]).toMatchObject({ bright: 10, dim: 24 });
+    const feet = ambientLightData(
+      { brightMeters: 3.048, dimMeters: 6.096 },
+      point,
+      0,
+      { units: "ft" },
+      "Light",
+    );
+    expect((feet["config"] as any).bright).toBeCloseTo(10);
+    expect((feet["config"] as any).dim).toBeCloseTo(20);
+  });
+
+  it("lights no dim light beyond the bright without a dim radius", () => {
+    const data = ambientLightData({ brightMeters: 10 }, point, 0, { units: "m" }, "Light");
+    expect(data["config"]).toMatchObject({ bright: 10, dim: 10 });
   });
 
   it("aims a cone and keeps the color and what holds it", () => {
     const data = ambientLightData(
-      { radiusMeters: 12, angle: 180, color: "#ffeecc" },
+      { brightMeters: 12, dimMeters: 26, angle: 180, color: "#ffeecc" },
       point,
       90,
       { units: "m" },
@@ -32,7 +44,7 @@ describe("ambientLightData", () => {
       x: 300,
       y: 200,
       rotation: 90,
-      config: { dim: 12, angle: 180, color: "#ffeecc" },
+      config: { bright: 12, dim: 26, angle: 180, color: "#ffeecc" },
       flags: { rqg: { heldBy: "Actor.a.ActiveEffect.e" } },
     });
   });
@@ -49,18 +61,31 @@ describe("normalizedRotation", () => {
 
 describe("guardedLight", () => {
   it("gives a full circle unless the angle is usable", () => {
-    expect(guardedLight({ radiusMeters: 10 })).toEqual({ radiusMeters: 10, angle: 360 });
-    expect(guardedLight({ radiusMeters: 12, angle: 180, color: "#fff" })).toEqual({
-      radiusMeters: 12,
+    expect(guardedLight({ brightMeters: 10, dimMeters: 24 })).toEqual({
+      brightMeters: 10,
+      dimMeters: 24,
+      angle: 360,
+    });
+    expect(guardedLight({ brightMeters: 12, angle: 180, color: "#fff" })).toEqual({
+      brightMeters: 12,
+      dimMeters: 12,
       angle: 180,
       color: "#fff",
     });
-    expect(guardedLight({ radiusMeters: 10, angle: 500 })?.angle).toBe(360);
+    expect(guardedLight({ brightMeters: 10, angle: 500 })?.angle).toBe(360);
+  });
+
+  it("keeps the dim radius out to at least the bright one", () => {
+    expect(guardedLight({ brightMeters: 10, dimMeters: 5 })).toMatchObject({ dimMeters: 10 });
+    expect(guardedLight({ brightMeters: 0, dimMeters: 5 })).toMatchObject({
+      brightMeters: 0,
+      dimMeters: 5,
+    });
   });
 
   it("has no light without a usable radius", () => {
     expect(guardedLight(undefined)).toBeUndefined();
-    expect(guardedLight({ radiusMeters: 0 })).toBeUndefined();
-    expect(guardedLight({ radiusMeters: Number.NaN })).toBeUndefined();
+    expect(guardedLight({ brightMeters: 0 })).toBeUndefined();
+    expect(guardedLight({ brightMeters: Number.NaN, dimMeters: -1 })).toBeUndefined();
   });
 });
