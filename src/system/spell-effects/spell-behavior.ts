@@ -102,8 +102,10 @@ export const spellRollEntryNames = [
  * @public since 6.2.0
  */
 export type SpellLight = {
-  /** How far the light reaches, in meters. */
-  radiusMeters: number;
+  /** How far its bright light reaches, in meters: light to read by. 0 for only dim light. */
+  brightMeters: number;
+  /** How far its dim light (shadow) reaches, in meters; no further than the bright light by default. */
+  dimMeters?: number;
   /** The cone's angle in degrees, 360 (the default) for a full circle. Under 360 the caster aims it. */
   angle?: number;
   /** A CSS color for the light, white by default. */
@@ -393,15 +395,21 @@ function guardedAreaRadius(
   );
 }
 
-/** A light with a usable radius, angle and color; undefined for one that has none. */
+/** A light with usable radii, angle and color; undefined for one that lights nothing. */
 export function guardedLight(light: SpellLight | undefined): SpellLight | undefined {
-  const radiusMeters = Number(light?.radiusMeters);
-  if (!light || !Number.isFinite(radiusMeters) || radiusMeters <= 0) {
+  const meters = (value: unknown) => {
+    const number = Number(value);
+    return Number.isFinite(number) && number > 0 ? number : 0;
+  };
+  const brightMeters = meters(light?.brightMeters);
+  const dimMeters = Math.max(meters(light?.dimMeters), brightMeters);
+  if (!light || dimMeters <= 0) {
     return undefined;
   }
   const angle = Number(light.angle ?? 360);
   return {
-    radiusMeters,
+    brightMeters,
+    dimMeters,
     angle: Number.isFinite(angle) && angle > 0 && angle <= 360 ? angle : 360,
     ...(typeof light.color === "string" && light.color ? { color: light.color } : {}),
   };

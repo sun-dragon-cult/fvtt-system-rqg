@@ -107,7 +107,7 @@ describe("applySpellEffect for a spell with a light", () => {
 
   beforeEach(() => {
     vi.mocked(placeLight).mockClear();
-    vi.mocked(spellBehaviorOf).mockReturnValue({ light: { radiusMeters: 10 } });
+    vi.mocked(spellBehaviorOf).mockReturnValue({ light: { brightMeters: 10, dimMeters: 24 } });
   });
 
   it("places the light when nothing was targeted", async () => {

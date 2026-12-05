@@ -56,8 +56,8 @@ export function ambientLightData(
     y: point.y,
     rotation: rotation,
     config: {
-      dim: light.radiusMeters / metersPerSceneUnit(grid.units),
-      bright: 0,
+      dim: Math.max(light.dimMeters ?? 0, light.brightMeters) / metersPerSceneUnit(grid.units),
+      bright: light.brightMeters / metersPerSceneUnit(grid.units),
       angle: light.angle ?? 360,
       ...(light.color ? { color: light.color } : {}),
     },
