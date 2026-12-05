@@ -19,10 +19,14 @@ export async function postMagicMissiles(attackMessage: ChatMessage, count: numbe
     ...foundry.utils.deepClone(source.system),
     attackIsMagicMissile: true,
   };
-  const rollOptions = (system["attackRoll"] as { options?: Record<string, unknown> } | undefined)
-    ?.options;
-  for (const key of realMissileOnly) {
-    delete rollOptions?.[key];
+  // The source of a JSONField is a string
+  const attackRoll = system["attackRoll"];
+  if (typeof attackRoll === "string") {
+    const roll = JSON.parse(attackRoll) as { options?: Record<string, unknown> };
+    for (const key of realMissileOnly) {
+      delete roll.options?.[key];
+    }
+    system["attackRoll"] = JSON.stringify(roll);
   }
   const content = await foundry.applications.handlebars.renderTemplate(
     templatePaths.attackChatMessage,

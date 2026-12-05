@@ -26,7 +26,11 @@ describe("postMagicMissiles", () => {
       noExperienceCheck: true,
     };
     const message = {
-      toObject: () => ({ system: { attackRoll: { options } }, flavor: "", speaker: {} }),
+      toObject: () => ({
+        system: { attackRoll: JSON.stringify({ options }) },
+        flavor: "",
+        speaker: {},
+      }),
     };
 
     await postMagicMissiles(message as any, 2);
@@ -34,8 +38,7 @@ describe("postMagicMissiles", () => {
     expect(create).toHaveBeenCalledTimes(2);
     for (const [data] of create.mock.calls) {
       expect(data.system.attackIsMagicMissile).toBe(true);
-      expect(data.system.attackRoll.options).toEqual({ naturalSkill: 50 });
+      expect(JSON.parse(data.system.attackRoll).options).toEqual({ naturalSkill: 50 });
     }
-    expect(options.sureHit).toBe(true);
   });
 });
