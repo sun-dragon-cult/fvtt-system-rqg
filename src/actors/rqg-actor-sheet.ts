@@ -929,7 +929,7 @@ export class RqgActorSheet<
      * @param {ActorSheet} sheet The ActorSheet application
      * @param {object} data      The data that has been dropped onto the sheet
      */
-    const allowed = Hooks.call("dropActorSheetData", actor, this as any, data);
+    const allowed = Hooks.call("dropActorSheetData", actor, this as any, data as AnyMutableObject);
     if (!allowed) {
       return;
     }
