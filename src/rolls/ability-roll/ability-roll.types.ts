@@ -7,6 +7,10 @@ export type AbilityRollOptions = Partial<Roll.Options> & {
   modifiers?: Modifier[];
   /** Anything but 96-00 hits, as for Sureshot. Critical, special and fumble still follow the skill. */
   sureHit?: boolean;
+  /** An attack the defender may only ignore, as for Sureshot: no parry or dodge. */
+  undefendable?: boolean;
+  /** A success gives no experience check, as for a hit made with Sureshot. */
+  noExperienceCheck?: boolean;
   /** Alternative roll heading, used instead of flavor */
   heading?: string;
   abilityName?: string; // Skill name

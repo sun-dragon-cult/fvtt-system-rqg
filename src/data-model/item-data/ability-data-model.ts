@@ -113,7 +113,9 @@ export abstract class AbilityDataModel<
       logger.throw(ERR.rollHasNoSuccessLevel, { roll: "AbilityRoll", abilityRoll });
     }
     callRqgHook("rqg.abilityRoll", item, abilityRoll, options);
-    await this.checkExperience(abilityRoll.successLevel);
+    if (!options.noExperienceCheck) {
+      await this.checkExperience(abilityRoll.successLevel);
+    }
     return abilityRoll;
   }
 
