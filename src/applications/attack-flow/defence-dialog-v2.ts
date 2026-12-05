@@ -572,7 +572,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
     }
 
     if (defendingActor && defence.defence !== "ignore") {
-      const preparation: RollPreparation = {};
+      const preparation = DefenceDialogV2.defencePreparation(attackChatMessage);
       callRqgHook("rqg.prepareDefence", defendingActor, defence, preparation);
       if (isForbidden(preparation)) {
         return;
@@ -777,7 +777,9 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
         : undefined;
 
       await defendSkillItem?.checkExperience?.(defenceRoll?.successLevel);
-      await attackSkill?.checkExperience?.(attackRoll.successLevel);
+      if (!attackRoll.options.noExperienceCheck) {
+        await attackSkill?.checkExperience?.(attackRoll.successLevel);
+      }
     }
   }
 
@@ -915,9 +917,18 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       return undefined;
     }
     const ownCount = defence.rollOptions.modifiers?.length ?? 0;
-    const preparation: RollPreparation = {};
+    const preparation = DefenceDialogV2.defencePreparation(attackChatMessage);
     callRqgHook("rqg.prepareDefence", defendingActor, defence, preparation);
     return preparedRoll(defence.rollOptions.modifiers, ownCount, preparation);
+  }
+
+  /** A parry or dodge's preparation, forbidden from the start against an undefendable attack. */
+  private static defencePreparation(attackChatMessage: RqgChatMessage): RollPreparation {
+    const attackOptions = attackChatMessage.system.attackRoll?.["options"] as
+      AbilityRollOptions | undefined;
+    return attackOptions?.undefendable
+      ? { forbidden: localize("RQG.Dialog.Defence.Undefendable") }
+      : {};
   }
 
   private static getDefenceNameAndChance(

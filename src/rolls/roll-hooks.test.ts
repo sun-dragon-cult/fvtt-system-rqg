@@ -89,6 +89,18 @@ describe("roll hooks (#1132)", () => {
       expect(roll).toBe(success);
     });
 
+    it("gives no experience check when a prepare hook says so", async () => {
+      vi.spyOn(AbilityRoll, "rollAndShow").mockResolvedValue(success);
+      on("rqg.prepareAbilityRoll", (_item, options) => {
+        options.noExperienceCheck = true;
+      });
+      const model = abilityModel();
+
+      await (AbilityDataModel.prototype as any).rollWithOptions.call(model, { naturalSkill: 50 });
+
+      expect(model.checkExperience).not.toHaveBeenCalled();
+    });
+
     it("refuses the roll with a warning when a prepare hook forbids it", async () => {
       const rollAndShow = vi.spyOn(AbilityRoll, "rollAndShow");
       const pre = vi.fn();

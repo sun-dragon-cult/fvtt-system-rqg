@@ -986,7 +986,8 @@
         },
         "NoValidParrySkillForWeaponUsage": "No valid parry skill found for selected weapon usage.",
         "NoValidParrySkillForWeaponUsageWarn": "No valid parry skill found for selected weapon usage. Ask the GM to fix the weapon usage skill link.",
-        "NoTokenToDefendWith": "You don't have any token in this scene that can defend this attack"
+        "NoTokenToDefendWith": "You don't have any token in this scene that can defend this attack",
+        "Undefendable": "This attack can't be parried or dodged."
       },
       "AbilityRoll": {
         "Title": "Ability Check",
