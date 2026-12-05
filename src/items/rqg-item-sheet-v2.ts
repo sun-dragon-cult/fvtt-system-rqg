@@ -145,12 +145,16 @@ export class RqgItemSheetV2 extends RqgItemSheetV2Base {
   // Always set context.tab — if left unset, hidden parts inherit the previous part's active tab.
   override async _preparePartContext(
     partId: string,
-    context: RqgItemSheetContext,
+    context: foundry.applications.api.ApplicationV2.RenderContextOf<this>,
     options: DeepPartial<foundry.applications.api.HandlebarsApplicationMixin.RenderOptions>,
-  ): Promise<RqgItemSheetContext> {
-    context = await super._preparePartContext(partId, context as any, options);
-    context.tab = context.tabs?.[partId] ?? { active: false, id: partId, group: "sheet" };
-    return context;
+  ): Promise<foundry.applications.api.ApplicationV2.RenderContextOf<this>> {
+    const partContext = await super._preparePartContext(partId, context, options);
+    (partContext as Partial<Pick<RqgItemSheetContext, "tab">>).tab = partContext.tabs?.[partId] ?? {
+      active: false,
+      id: partId,
+      group: "sheet",
+    };
+    return partContext;
   }
 
   override async _onRender(
