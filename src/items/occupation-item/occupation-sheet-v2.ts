@@ -2,7 +2,11 @@ import type { OccupationItem } from "@item-model/occupation-data-model.ts";
 import { StandardOfLivingEnum } from "@item-model/occupation-enums.ts";
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 import { localize } from "../../system/util";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import { buildItemName } from "../item-name";
@@ -37,8 +41,8 @@ export class OccupationSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<OccupationSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<OccupationSheetContext> {
+    const base = await super._prepareContext(options);
     const context: OccupationSheetContext = {
       ...base,
       standardsOfLivingOptions: Object.values(StandardOfLivingEnum).map((standard) => ({

@@ -1,4 +1,8 @@
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import {
   SpellConcentrationEnum,
   SpellDurationEnum,
@@ -50,8 +54,8 @@ export class SpiritMagicSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<SpiritMagicSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<SpiritMagicSheetContext> {
+    const base = await super._prepareContext(options);
 
     const resistedBy = resistedByChoices(
       this.document.system.targetKind,

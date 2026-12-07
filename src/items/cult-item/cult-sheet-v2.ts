@@ -6,6 +6,7 @@ import {
   type RqgItemSheetContext,
   type AppV2RenderContext,
   type AppV2RenderOptions,
+  type PrepareContextOptions,
 } from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
@@ -53,8 +54,8 @@ export class CultSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<CultSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<CultSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     if (!system.deity) {

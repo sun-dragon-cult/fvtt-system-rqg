@@ -10,6 +10,7 @@ import {
   type RqgItemSheetContext,
   type AppV2RenderContext,
   type AppV2RenderOptions,
+  type PrepareContextOptions,
 } from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
@@ -52,8 +53,8 @@ export class HitLocationSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<HitLocationSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<HitLocationSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     // Use the actor-derived values so passive effects show correctly

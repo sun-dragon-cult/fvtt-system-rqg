@@ -28,26 +28,16 @@ import type { DeepPartial } from "fvtt-types/utils";
 /** Shorthand types for ApplicationV2 lifecycle method parameters. */
 export type AppV2RenderContext = DeepPartial<foundry.applications.api.ApplicationV2.RenderContext>;
 export type AppV2RenderOptions = DeepPartial<foundry.applications.api.ApplicationV2.RenderOptions>;
+export type PrepareContextOptions = Parameters<
+  foundry.applications.sheets.ItemSheetV2["_prepareContext"]
+>[0];
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const ItemSheetV2 = foundry.applications.sheets.ItemSheetV2;
 
-type ItemSheetV2HandlebarsBaseCtor = (abstract new (
-  ...args: any[]
-) => foundry.applications.sheets.ItemSheetV2.Any &
-  foundry.applications.api.HandlebarsApplicationMixin.AnyMixed) &
-  typeof ItemSheetV2 & {
-    PARTS: Record<
-      string,
-      foundry.applications.api.HandlebarsApplicationMixin.HandlebarsTemplatePart
-    >;
-  };
+const RqgItemSheetV2Base = HandlebarsApplicationMixin(ItemSheetV2<RqgItemSheetContext>);
 
-const RqgItemSheetV2Base = HandlebarsApplicationMixin(
-  ItemSheetV2,
-) as unknown as ItemSheetV2HandlebarsBaseCtor;
-
-export interface RqgItemSheetContext {
+export interface RqgItemSheetContext extends foundry.applications.sheets.ItemSheetV2.RenderContext {
   id: string;
   uuid: string | null;
   name: string;
@@ -58,8 +48,6 @@ export interface RqgItemSheetContext {
   isEmbedded: boolean;
   /** The item's active effects collection, used by the Active Effects tab partial. */
   effects: unknown;
-  /** Tab data prepared by _prepareTabs, used by tab-navigation template. */
-  tabs?: Record<string, foundry.applications.api.ApplicationV2.Tab>;
   /** Active tab for the current part, set by _preparePartContext. */
   tab?: foundry.applications.api.ApplicationV2.Tab;
 }
@@ -125,11 +113,11 @@ export class RqgItemSheetV2 extends RqgItemSheetV2Base {
     return buttons;
   }
 
-  // @ts-expect-error Return type is intentionally narrowed from the fvtt-types RenderContext
-  override async _prepareContext(): Promise<RqgItemSheetContext> {
+  override async _prepareContext(options: PrepareContextOptions): Promise<RqgItemSheetContext> {
     const system = foundry.utils.duplicate(this.document._source.system);
     await this.findVariableMatrixSpells();
     return {
+      ...(await super._prepareContext(options)),
       id: this.document.id ?? "",
       uuid: this.document.uuid,
       name: this.document.name ?? "",
@@ -145,15 +133,11 @@ export class RqgItemSheetV2 extends RqgItemSheetV2Base {
   // Always set context.tab — if left unset, hidden parts inherit the previous part's active tab.
   override async _preparePartContext(
     partId: string,
-    context: foundry.applications.api.ApplicationV2.RenderContextOf<this>,
+    context: RqgItemSheetContext,
     options: DeepPartial<foundry.applications.api.HandlebarsApplicationMixin.RenderOptions>,
-  ): Promise<foundry.applications.api.ApplicationV2.RenderContextOf<this>> {
+  ): Promise<RqgItemSheetContext> {
     const partContext = await super._preparePartContext(partId, context, options);
-    (partContext as Partial<Pick<RqgItemSheetContext, "tab">>).tab = partContext.tabs?.[partId] ?? {
-      active: false,
-      id: partId,
-      group: "sheet",
-    };
+    partContext.tab = partContext.tabs?.[partId] ?? { active: false, id: partId, group: "sheet" };
     return partContext;
   }
 
