@@ -64,6 +64,19 @@ describe("WeaponDataModel.getDamageFormula magic damage", () => {
     expect(result).toMatch(/SpecialDamage.*\+4\[RQG\.Roll\.DamageRoll\.MagicDamage/);
   });
 
+  it("uses the magic damage a fired missile had instead of the weapon's current one", () => {
+    const result = WeaponDataModel.prototype.getDamageFormula.call(
+      weapon(4),
+      "oneHand",
+      "normal" as any,
+      "slash" as any,
+      "",
+      "+3[fired]",
+    );
+    expect(result).toMatch(/\+3\[fired\]$/);
+    expect(result).not.toContain("+4");
+  });
+
   it("subtracts a negative magic damage", () => {
     expect(formula(-3, "normal", "slash")).toMatch(/-3\[RQG\.Roll\.DamageRoll\.MagicDamage/);
   });
