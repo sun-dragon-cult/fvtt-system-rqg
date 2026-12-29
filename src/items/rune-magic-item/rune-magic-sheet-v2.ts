@@ -1,6 +1,10 @@
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 import { getSelectRuneOptions, isDocumentSubType } from "../../system/util";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import {
   SpellDurationEnum,
   SpellRangeEnum,
@@ -54,8 +58,8 @@ export class RuneMagicSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<RuneMagicSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<RuneMagicSheetContext> {
+    const base = await super._prepareContext(options);
 
     const resistedBy = resistedByChoices(
       this.document.system.targetKind,

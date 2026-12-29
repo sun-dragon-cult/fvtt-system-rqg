@@ -36,10 +36,10 @@ export class RqgHotbar extends Hotbar {
    */
   static onHotbarDrop(
     _hotbar: foundry.applications.ui.Hotbar.Any,
-    data: Macro.DropData,
-    slot: number,
+    data: object,
+    slot: string,
   ): boolean | void {
-    const dropData = data as unknown as { type?: string; collection?: string };
+    const dropData = data as { type?: string; collection?: string };
     if (dropData.type !== "Compendium" || !dropData.collection) {
       return;
     }
@@ -48,7 +48,7 @@ export class RqgHotbar extends Hotbar {
     return false;
   }
 
-  private static async createCompendiumOpenMacro(collection: string, slot: number): Promise<void> {
+  private static async createCompendiumOpenMacro(collection: string, slot: string): Promise<void> {
     const pack = game.packs?.get(collection);
     if (!pack) {
       return;
@@ -61,7 +61,7 @@ export class RqgHotbar extends Hotbar {
       command: `game.packs.get("${collection}")?.render(true);`,
     });
     if (macro) {
-      await game.user?.assignHotbarMacro(macro, slot);
+      await game.user?.assignHotbarMacro(macro, Number(slot));
     }
   }
 

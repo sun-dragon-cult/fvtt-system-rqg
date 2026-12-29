@@ -4,7 +4,11 @@ import {
   type PhysicalItemType,
   physicalItemTypeOptions,
 } from "@item-model/i-physical-item.ts";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
 
@@ -45,8 +49,8 @@ export class GearSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<GearSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<GearSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     const context: GearSheetContext = {

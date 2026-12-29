@@ -1,7 +1,11 @@
 import type { SkillItem } from "@item-model/skill-data-model.ts";
 import { SkillCategoryEnum } from "@item-model/skill-enums.ts";
 import { ItemTypeEnum } from "@item-model/item-types.ts";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { assertDocumentSubType, getSelectRuneOptions } from "../../system/util";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
@@ -42,8 +46,8 @@ export class SkillSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<SkillSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<SkillSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     const skillItem = this.document;

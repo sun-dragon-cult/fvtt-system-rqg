@@ -1,7 +1,11 @@
 import type { RuneItem } from "@item-model/rune-data-model.ts";
 import { RuneTypeEnum } from "@item-model/rune-enums.ts";
 import { localize, getSelectRuneOptions } from "../../system/util";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import { buildItemName } from "../item-name";
@@ -40,8 +44,8 @@ export class RuneSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<RuneSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<RuneSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     if (!system.rune) {

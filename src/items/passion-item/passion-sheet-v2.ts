@@ -1,6 +1,10 @@
 import { passionKey, passionLabel, type PassionItem } from "@item-model/passion-data-model.ts";
 import { PassionsEnum, passionKeys } from "@item-model/passion-enums.ts";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import { buildItemName } from "../item-name";
@@ -61,8 +65,8 @@ export class PassionSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<PassionSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<PassionSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     const context: PassionSheetContext = {

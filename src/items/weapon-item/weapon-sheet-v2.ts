@@ -7,6 +7,7 @@ import {
   type AppV2RenderContext,
   type AppV2RenderOptions,
   type RqgItemSheetContext,
+  type PrepareContextOptions,
 } from "../rqg-item-sheet-v2";
 import type { RqgLinkDropDetail } from "../../applications/rqg-link/rqg-link-field-element";
 import type { RqidString } from "../../system/api/rqid-api";
@@ -71,8 +72,8 @@ export class WeaponSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<WeaponSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<WeaponSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     if (isNaN(Number(system.quantity))) {

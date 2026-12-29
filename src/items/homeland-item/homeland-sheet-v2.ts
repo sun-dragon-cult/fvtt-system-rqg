@@ -1,5 +1,9 @@
 import { getSelectRuneOptions } from "../../system/util";
-import { RqgItemSheetV2, type RqgItemSheetContext } from "../rqg-item-sheet-v2";
+import {
+  RqgItemSheetV2,
+  type RqgItemSheetContext,
+  type PrepareContextOptions,
+} from "../rqg-item-sheet-v2";
 import { systemId } from "../../system/config";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import type { HomelandItem } from "@item-model/homeland-data-model.ts";
@@ -44,8 +48,8 @@ export class HomelandSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<HomelandSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<HomelandSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     const context: HomelandSheetContext = {

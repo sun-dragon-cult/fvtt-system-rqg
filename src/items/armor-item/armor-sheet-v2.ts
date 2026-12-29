@@ -12,6 +12,7 @@ import {
   type RqgItemSheetContext,
   type AppV2RenderContext,
   type AppV2RenderOptions,
+  type PrepareContextOptions,
 } from "../rqg-item-sheet-v2";
 import { convertFormValueToString, getSelectHitLocationOptions } from "../../system/util";
 import { systemId } from "../../system/config";
@@ -71,8 +72,8 @@ export class ArmorSheetV2 extends RqgItemSheetV2 {
     },
   };
 
-  override async _prepareContext(): Promise<ArmorSheetContext> {
-    const base = await super._prepareContext();
+  override async _prepareContext(options: PrepareContextOptions): Promise<ArmorSheetContext> {
+    const base = await super._prepareContext(options);
     const system = base.system as any;
 
     const context: ArmorSheetContext = {
