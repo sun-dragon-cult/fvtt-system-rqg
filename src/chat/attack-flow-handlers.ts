@@ -321,7 +321,15 @@ export function getBasicOutcomeDescription(
   attackSuccessLevel: AbilitySuccessLevelEnum,
   defenceSuccessLevel: AbilitySuccessLevelEnum | undefined,
   specialAsNormal = false,
+  attackingWeaponSpared = false,
 ): string {
+  if (attackingWeaponSpared) {
+    return localize(
+      attackSuccessLevel === AbilitySuccessLevelEnum.Fumble
+        ? "RQG.Game.FumbledMissileParried"
+        : "RQG.Game.MissileParried",
+    );
+  }
   // Ignore (undefined defenceSuccessLevel) is handled like a failed parry
   const table = defence === "dodge" ? "DodgeResults" : "AttackParryResults";
   const outcome = localize(

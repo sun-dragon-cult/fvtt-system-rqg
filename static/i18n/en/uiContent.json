@@ -2644,6 +2644,8 @@
         "4-3": "<b>Attacker</b> rolls on Fumbles table.<br><b>Defender</b> misses.",
         "4-4": "<b>Attacker</b> rolls on Fumbles table.<br><b>Defender</b> rolls on Fumbles table."
       },
+      "MissileParried": "<b>Attack</b> parried or deflected.<br>The attacking weapon takes no damage.",
+      "FumbledMissileParried": "<b>Attacker</b> rolls on Fumbles table.<br>The attacking weapon takes no damage.",
       "SpecialAsNormalDamage": "This missile can’t impale, so it does normal damage.",
       "DodgeResults": {
         "0-0": "<b>Attack</b> is dodged successfully.",

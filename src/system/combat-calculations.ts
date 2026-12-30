@@ -80,6 +80,13 @@ export async function combatOutcome(
     attackSuccessLevel,
     defenceSuccessLevel,
   );
+  if (
+    damagedWeaponDesignation === WeaponDesignation.AttackingWeapon &&
+    !canParryDamageAttackingWeapon(attackingWeapon, attackWeaponUsageType, isMagicMissile)
+  ) {
+    return { ...createEmptyCombatOutcome(), attackingWeaponSpared: true };
+  }
+
   const weaponDoingDamageDesignation: WeaponDesignation =
     getWeaponDoingDamage(defence, attackSuccessLevel, defenceSuccessLevel) ??
     WeaponDesignation.None;
@@ -151,6 +158,7 @@ export async function combatOutcome(
   );
 
   return {
+    attackingWeaponSpared: false,
     specialAsNormal: damageDegree !== rolledDamageDegree,
     damageRoll,
     weaponDamage,
@@ -161,6 +169,16 @@ export async function combatOutcome(
     weaponDoingDamage: weaponDoingDamageDesignation,
   };
 }
+
+/** A parry can damage a melee or thrown weapon, but not what shot the missile (Core p.199). */
+function canParryDamageAttackingWeapon(
+  attackingWeapon: WeaponItem,
+  usage: UsageType,
+  isMagicMissile: boolean,
+): boolean {
+  return usage !== "missile" || (attackingWeapon.system.isThrownWeapon && !isMagicMissile);
+}
+
 /** A missile that can't impale only does normal damage on a special success; a critical still counts. */
 export function magicMissileDamageDegree(degree: DamageDegree, cantImpale: boolean): DamageDegree {
   return cantImpale && degree === DamageDegree.Special ? DamageDegree.Normal : degree;
@@ -255,6 +273,7 @@ function getDamagedWeaponItem(
 
 function createEmptyCombatOutcome(): CombatOutcome {
   return {
+    attackingWeaponSpared: false,
     specialAsNormal: false,
     damageRoll: undefined,
     weaponDamage: undefined,
