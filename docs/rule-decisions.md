@@ -114,6 +114,29 @@ _6.2.0, [#1227](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1227)_
 - **Decision:** it counts as one spell with the combined points, so three Disruptions count as 3 points.
 - **Other reading:** each Disruption meets Countermagic as its own 1-point spell.
 
+### Create Market strikes tokens hostile to the caster
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** the market reacts to anyone entering with hostile intent, whichever side they are on (RBM p.36).
+- **Decision:** a token hostile to the caster counts as having hostile intent, as for Warding. Other tokens don't.
+- **Why:** the system can't know what someone intends. The GM changes the token's disposition when it matters.
+
+### Create Market's extra points are split when it is placed
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** each point beyond the third adds strength or another 100 square meters (RBM p.36). When the caster chooses isn't said.
+- **Decision:** the caster chooses when placing the market, and can put some points in each. The choice is then fixed.
+
+### Extension leaves the timing to the GM
+
+_6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
+
+- **Rules:** Extension and the spell it extends are cast by the same person in the same melee round (RBM p.48).
+- **Decision:** only 15-minute Rune spells by the same caster can be extended. The round isn't checked.
+- **Why:** applying the spells takes a few clicks, so a strict limit could refuse a valid cast.
+
 ### Fireblade can't be cast on a weapon with True Sword
 
 _6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
@@ -128,6 +151,13 @@ _6.2.0, [#1385](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1385).
 - **Rules:** both are printed as Stackable (Lock: RBM p.63), but nothing says what more Rune points would do.
 - **Decision:** they can't be stacked.
 - **Why:** stacking would only waste Rune points. Lock gets its strength from magic points.
+
+### Morale ends at 06:00 or 18:00
+
+_6.2.0, [#1390](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1390)_
+
+- **Rules:** it lasts until sunrise or sunset, whichever comes first (RBM p.66). The time of day isn't given.
+- **Decision:** the sun rises at 06:00 and sets at 18:00 world time, all year.
 
 ### Shake Earth covers a circle
 
