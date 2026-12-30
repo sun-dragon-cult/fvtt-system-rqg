@@ -22,6 +22,9 @@ import { DamageRoll } from "../rolls/damage-roll/damage-roll";
 import { AbilityRoll } from "../rolls/ability-roll/ability-roll";
 import type { WeaponItem } from "@item-model/weapon-data-model.ts";
 import type { DamageType } from "@item-model/weapon-enums.ts";
+import { getDamageDegree } from "../system/combat-calculations";
+import type { DamageDegree } from "../system/combat-calculations.defs";
+import type { DefenceType } from "../applications/attack-flow/defence-dialog-data.types";
 import type { CombatChatMessage } from "./data-model/combat-chat-message.types";
 
 /**
@@ -320,20 +323,28 @@ export function getBasicOutcomeDescription(
   defence: string | undefined,
   attackSuccessLevel: AbilitySuccessLevelEnum,
   defenceSuccessLevel: AbilitySuccessLevelEnum | undefined,
+  damageDegree: DamageDegree,
+  attackingWeaponSpared: boolean,
 ): string {
-  switch (defence) {
-    case "dodge": {
-      return localize(
-        `RQG.Game.DodgeResults.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
-      );
-    }
-
-    case "parry":
-    default: {
-      // Ignore (undefined defenceSuccessLevel) is handled like a failed parry
-      return localize(
-        `RQG.Game.AttackParryResults.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
-      );
-    }
+  if (attackingWeaponSpared) {
+    return localize(
+      attackSuccessLevel === AbilitySuccessLevelEnum.Fumble
+        ? "RQG.Game.FumbledMissileParried"
+        : "RQG.Game.MissileParried",
+    );
   }
+  // Ignore (undefined defenceSuccessLevel) is handled like a failed parry
+  const table = defence === "dodge" ? "DodgeResults" : "AttackParryResults";
+  const outcome = localize(
+    `RQG.Game.${table}.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
+    { damage: localize(`RQG.Game.OutcomeDamage.${damageDegree}`) },
+  );
+  const rolledDamageDegree = getDamageDegree(
+    (defence ?? "ignore") as DefenceType,
+    attackSuccessLevel,
+    defenceSuccessLevel,
+  );
+  return damageDegree === rolledDamageDegree
+    ? outcome
+    : `${outcome}<br>${localize("RQG.Game.MissileWithoutSpecialDamage")}`;
 }

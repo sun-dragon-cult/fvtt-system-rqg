@@ -31,6 +31,7 @@ import { DamageDegree } from "../../system/combat-calculations.defs";
 import {
   formatDamagePart,
   getNormalizedDamageFormulaAndDamageBonus,
+  halveDamageBonus,
 } from "../../system/combat-calculations";
 import { combatManeuverNames, combatManeuverPrefix, damageType } from "./weapon-enums";
 import type { DamageType } from "./weapon-enums";
@@ -296,6 +297,7 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
    * The damageBonus description & actual formula is added in applyDamageBonusToFormula
    * during combat calculations. From here it's only a placeholder like "+db".
    * `magicDamage` replaces the weapon's current magical damage, for a missile already fired.
+   * `damageBonusArg` replaces the actor's damage bonus where a crushing hit uses its maximum.
    */
   getDamageFormula(
     usage: UsageType | undefined,
@@ -303,6 +305,7 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
     damageTypeArg: DamageType,
     damageOverride = "",
     magicDamage?: string,
+    damageBonusArg?: string,
   ): string | undefined {
     if (!usage) {
       return undefined;
@@ -310,7 +313,7 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
     const weaponDamage = this.usage[usage].damage;
     const actor = this.parent?.parent;
     assertDocumentSubType<CharacterActor>(actor, ActorTypeEnum.Character, "Item is not embedded");
-    const damageBonus = actor.system.attributes.damageBonus ?? "0";
+    const damageBonus = damageBonusArg ?? actor.system.attributes.damageBonus ?? "";
 
     requireValue(
       damageTypeArg,
@@ -334,6 +337,17 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
       normalized.damageFormula;
     const magicDamagePart = magicDamage ?? this.getMagicDamageFormula(effectGroup, damageFormula);
 
+    // The most the weapon's own share of the damage bonus can give: all, half (db/2) or none
+    const maximisedDamageBonus = (): string => {
+      const share =
+        !damageBonusPlaceholder || !damageBonus || damageBonus === "0"
+          ? ""
+          : damageBonusPlaceholder === "+db/2"
+            ? halveDamageBonus(damageBonus)
+            : damageBonus;
+      return share && this.getMaximisedDamageBonusValue(share);
+    };
+
     if (damageDegree === "normal") {
       const wd = formatDamagePart(damageFormula, "RQG.Roll.DamageRoll.WeaponDamage");
       return `${wd}${damageBonusPlaceholder}${magicDamagePart}`;
@@ -342,10 +356,9 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
     if (damageDegree === "special") {
       switch (damageTypeArg) {
         case "crush": {
-          const maximisedDamageBonus = this.getMaximisedDamageBonusValue(damageBonus);
           const wd = formatDamagePart(damageFormula, "RQG.Roll.DamageRoll.WeaponDamage");
           const specialDamage = formatDamagePart(
-            maximisedDamageBonus,
+            maximisedDamageBonus(),
             "RQG.Roll.DamageRoll.SpecialDamage",
             "+",
           );
@@ -367,25 +380,26 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
       }
     }
 
-    if (damageDegree === "maxSpecial") {
-      const maximisedDamageBonus = this.getMaximisedDamageBonusValue(damageBonus);
-      const evaluatedDamageBonus = formatDamagePart(
-        maximisedDamageBonus,
-        "RQG.Roll.DamageRoll.DamageBonus",
-        "+",
-      );
-
+    if (damageDegree === "maxNormal" || damageDegree === "maxSpecial") {
       const damageFormulaRoll = new Roll(damageFormula);
       damageFormulaRoll.evaluateSync({ maximize: true });
       const evaluatedWeaponDamage = formatDamagePart(
         damageFormulaRoll.total?.toString() ?? "",
         "RQG.Roll.DamageRoll.WeaponDamage",
       );
+      if (damageDegree === "maxNormal") {
+        return `${evaluatedWeaponDamage}${damageBonusPlaceholder}${magicDamagePart}`;
+      }
 
       switch (damageTypeArg) {
         case "crush": {
+          const evaluatedDamageBonus = formatDamagePart(
+            maximisedDamageBonus(),
+            "RQG.Roll.DamageRoll.DamageBonus",
+            "+",
+          );
           const evaluatedSpecialDamage = formatDamagePart(
-            maximisedDamageBonus,
+            maximisedDamageBonus(),
             "RQG.Roll.DamageRoll.SpecialDamage",
             "+",
           );
@@ -399,7 +413,8 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
             "RQG.Roll.DamageRoll.SpecialDamage",
             "+",
           );
-          return `${evaluatedWeaponDamage}${evaluatedDamageBonus}${evaluatedSpecialDamage}${magicDamagePart}`;
+          // Only the weapon damage is maximised, the damage bonus is rolled (Core p.206 with Q&A)
+          return `${evaluatedWeaponDamage}${evaluatedSpecialDamage}${damageBonusPlaceholder}${magicDamagePart}`;
         }
 
         default: {

@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { WeaponDataModel } from "./weapon-data-model";
 
 type DataSchema = foundry.data.fields.DataSchema;
@@ -155,5 +155,85 @@ describe("WeaponDataModel.getDamageFormula magic damage", () => {
     expect(result).toMatch(/^3d6\[RQG\.Roll\.DamageRoll\.WeaponDamage/);
     expect(result).not.toContain("1d8");
     expect(result.match(/db/g)).toHaveLength(1);
+  });
+});
+
+describe("WeaponDataModel.getDamageFormula damage bonus", () => {
+  beforeEach(() => {
+    // Maximises every die, e.g. "1d6+1" => 7
+    vi.stubGlobal(
+      "Roll",
+      class {
+        total?: number;
+        constructor(private readonly formula: string) {}
+        evaluateSync() {
+          this.total = this.formula
+            .split("+")
+            .map((part) => part.split("d").reduce((product, n) => product * Number(n), 1))
+            .reduce((sum, n) => sum + n, 0);
+        }
+      },
+    );
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const formula = (damage: string, degree: string, type: string, damageBonus?: string) =>
+    WeaponDataModel.prototype.getDamageFormula
+      .call(
+        {
+          usage: { missile: { damage } },
+          effect: { override: { missile: { damage: "" } } },
+          parent: { parent: { type: "character", system: { attributes: { damageBonus: "1d4" } } } },
+          getMaximisedDamageBonusValue: WeaponDataModel.prototype.getMaximisedDamageBonusValue,
+        } as any,
+        "missile",
+        degree as any,
+        type as any,
+        "",
+        "",
+        damageBonus,
+      )!
+      .replace(/\[RQG\.Roll\.DamageRoll\.(\w+)[ +]*\]/g, "[$1]");
+
+  it.each(["slash", "impale"])(
+    "rolls it on a critical %s, only the weapon is maximised",
+    (type) => {
+      expect(formula("1d6+db", "maxSpecial", type)).toBe("6[WeaponDamage]+6[SpecialDamage]+db");
+      expect(formula("1d6+db/2", "maxSpecial", type)).toBe("6[WeaponDamage]+6[SpecialDamage]+db/2");
+    },
+  );
+
+  it.each(["crush", "slash", "impale"])(
+    "maximizes only the weapon once on maxNormal %s",
+    (type) => {
+      expect(formula("1d6+db/2", "maxNormal", type)).toBe("6[WeaponDamage]+db/2");
+    },
+  );
+
+  it("adds the maximum twice on a critical crush, and half of it for a thrown weapon", () => {
+    expect(formula("1d4+db", "maxSpecial", "crush")).toBe(
+      "4[WeaponDamage]+4[DamageBonus]+4[SpecialDamage]",
+    );
+    expect(formula("1d4+db/2", "maxSpecial", "crush")).toBe(
+      "4[WeaponDamage]+2[DamageBonus]+2[SpecialDamage]",
+    );
+  });
+
+  it("adds half the maximum on a special crush with a thrown weapon", () => {
+    expect(formula("1d4+db/2", "special", "crush")).toBe("1d4[WeaponDamage]+db/2+2[SpecialDamage]");
+  });
+
+  it("adds none for a weapon without a damage bonus", () => {
+    expect(formula("1d8+1", "maxSpecial", "impale")).toBe("9[WeaponDamage]+9[SpecialDamage]");
+    expect(formula("1d8", "maxSpecial", "crush")).toBe("8[WeaponDamage]");
+  });
+
+  it("uses the given damage bonus instead of the actor's for the maximum", () => {
+    expect(formula("1d4+db", "special", "crush", "2d6")).toBe(
+      "1d4[WeaponDamage]+db+12[SpecialDamage]",
+    );
+    expect(formula("1d4+db", "maxSpecial", "crush", "")).toBe("4[WeaponDamage]");
   });
 });

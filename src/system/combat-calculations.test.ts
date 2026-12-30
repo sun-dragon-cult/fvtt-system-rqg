@@ -1,21 +1,100 @@
 import { describe, it, expect, vi } from "vitest";
 import {
   __setLocalizeFunction,
+  combatOutcome,
   exportedForTesting,
   getDamageDegree,
   getMasterOpponentModifier,
-  magicMissileDamageDegree,
+  missileDamageDegree,
 } from "./combat-calculations";
 import { DamageDegree } from "./combat-calculations.defs";
 import { AbilitySuccessLevelEnum } from "../rolls/ability-roll/ability-roll.defs";
 import { RqgError } from "./util";
 
-describe("magicMissileDamageDegree", () => {
-  it("turns a special into normal damage for a magical missile only", () => {
-    expect(magicMissileDamageDegree(DamageDegree.Special, true)).toBe(DamageDegree.Normal);
-    expect(magicMissileDamageDegree(DamageDegree.Special, false)).toBe(DamageDegree.Special);
-    expect(magicMissileDamageDegree(DamageDegree.MaxSpecial, true)).toBe(DamageDegree.MaxSpecial);
-    expect(magicMissileDamageDegree(DamageDegree.None, true)).toBe(DamageDegree.None);
+describe("missileDamageDegree", () => {
+  const { None, Normal, MaxNormal, Special, MaxSpecial } = DamageDegree;
+  it.each([
+    ["an ordinary missile", false, false, [None, Normal, Special, MaxSpecial]],
+    ["a magic missile", true, false, [None, Normal, Normal, MaxNormal]],
+    ["Firearrow", false, true, [None, Normal, Normal, Normal]],
+  ])("%s", (_, isMagicMissile, isFirearrow, expected) => {
+    const degrees = [None, Normal, Special, MaxSpecial];
+    expect(degrees.map((d) => missileDamageDegree(d, isMagicMissile, isFirearrow))).toEqual(
+      expected,
+    );
+  });
+});
+
+describe("combatOutcome of a parry that would damage the attacking weapon", () => {
+  const { Critical, Special, Success, Failure, Fumble } = AbilitySuccessLevelEnum;
+  const weapon = (system: object) =>
+    ({
+      type: "weapon",
+      documentName: "Item",
+      system: { hitPoints: { value: 8 }, ...system },
+    }) as any;
+
+  const outcome = (
+    attacker: object,
+    usage: "missile" | "oneHand",
+    levels: [AbilitySuccessLevelEnum, AbilitySuccessLevelEnum],
+    isMagicMissile = false,
+  ) => {
+    const attackingWeapon = weapon(attacker);
+    const parryingWeapon = weapon({});
+    for (const w of [attackingWeapon, parryingWeapon]) {
+      w.getDamageFormula = () => {
+        throw new Error("damage rolled");
+      };
+    }
+    return combatOutcome(
+      "parry",
+      { successLevel: levels[0] } as any,
+      { successLevel: levels[1] } as any,
+      attackingWeapon,
+      usage,
+      "",
+      "",
+      "",
+      "",
+      parryingWeapon,
+      "oneHand",
+      "impale",
+      "impale",
+      isMagicMissile,
+    );
+  };
+  const bow = { isProjectileWeapon: true, isThrownWeapon: false };
+  const javelin = { isProjectileWeapon: false, isThrownWeapon: true };
+
+  it.each([
+    [Special, Critical],
+    [Success, Critical],
+    [Success, Special],
+    [Failure, Critical],
+    [Failure, Success],
+    [Fumble, Critical],
+  ])("spares a bow (attack %s, parry %s)", async (attack, parry) => {
+    expect(await outcome(bow, "missile", [attack, parry])).toMatchObject({
+      attackingWeaponSpared: true,
+      damageRoll: undefined,
+      damagedWeapon: undefined,
+      weaponDamage: undefined,
+    });
+  });
+
+  it("spares the thrown weapon when a magic copy of it is parried", async () => {
+    const result = await outcome(javelin, "missile", [Failure, Critical], true);
+    expect(result.attackingWeaponSpared).toBe(true);
+  });
+
+  it("still rolls damage against thrown and melee weapons", async () => {
+    await expect(outcome(javelin, "missile", [Failure, Critical])).rejects.toThrow("damage rolled");
+    await expect(outcome(javelin, "oneHand", [Failure, Critical])).rejects.toThrow("damage rolled");
+  });
+
+  it("still rolls an arrow's damage against the parrying weapon", async () => {
+    await expect(outcome(bow, "missile", [Success, Success])).rejects.toThrow("damage rolled");
   });
 });
 
