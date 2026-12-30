@@ -88,7 +88,10 @@ export class AbilityRoll<D extends AnyObject = EmptyObject> extends Roll<D> {
     const modifiers = this.options.modifiers ?? [];
     const nonzeroSignedModifiers = modifiers
       .filter((m) => isTruthy(m.value))
-      .map((m: any) => ({ ...m, value: toSignedString(Number(m.value)) }));
+      .map((m) => ({
+        description: m.chatDescription ?? m.description,
+        value: toSignedString(Number(m.value)),
+      }));
     return foundry.applications.handlebars.renderTemplate(templatePaths.abilityRollTooltip, {
       naturalSkill: this.options.naturalSkill,
       modifiers: nonzeroSignedModifiers,
