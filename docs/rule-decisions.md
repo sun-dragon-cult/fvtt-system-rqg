@@ -114,6 +114,14 @@ _6.2.0, [#1227](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1227)_
 - **Decision:** it counts as one spell with the combined points, so three Disruptions count as 3 points.
 - **Other reading:** each Disruption meets Countermagic as its own 1-point spell.
 
+### A 3-point Create Market is as strong as Warding 1
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** each point gives 1 Countermagic, 2 Spirit Screen and 1D3 damage (RBM p.36), but six Create Markets combined do 6D3 (Create Great Market, RBM p.35). Core p.324 calls the spell mostly identical to Warding 1.
+- **Decision:** the 3 points it costs give Countermagic 1 and 1D3 damage. Each extra point adds the same again, or area.
+- **Other readings:** every point counts, so 3 points give Countermagic 3 and 3D3.
+
 ### Create Market strikes tokens hostile to the caster
 
 _6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
