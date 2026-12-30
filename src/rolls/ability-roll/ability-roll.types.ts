@@ -3,7 +3,7 @@ import type { AbilitySuccessLevelEnum } from "./ability-roll.defs";
 export type Modifier = {
   description: string;
   value: number;
-  /** Shorter text for the chat message of a skill, attack or defense roll, instead of `description`. */
+  /** Shorter text for the chat message of an ability or characteristic roll. */
   chatDescription?: string;
 };
 

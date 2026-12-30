@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AbilityRoll } from "./ability-roll";
+import { CharacteristicRoll } from "../characteristic-roll/characteristic-roll";
 
-describe("AbilityRoll tooltip", () => {
+describe.each([
+  ["AbilityRoll", AbilityRoll],
+  ["CharacteristicRoll", CharacteristicRoll],
+])("%s tooltip", (_name, RollClass) => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("shows a modifier's shorter chat text when it has one", async () => {
@@ -18,9 +22,8 @@ describe("AbilityRoll tooltip", () => {
       { description: "Other", value: 0 },
     ];
 
-    await AbilityRoll.prototype.getTooltip.call({
-      options: { naturalSkill: 50, modifiers },
-    } as any);
+    const roll = Object.create(RollClass.prototype, { options: { value: { modifiers } } });
+    await roll.getTooltip();
 
     expect(renderTemplate.mock.calls[0]?.[1].modifiers).toEqual([
       { description: "Shimmer (1)", value: "-5" },

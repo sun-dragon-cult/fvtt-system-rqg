@@ -82,7 +82,10 @@ export class CharacteristicRoll<D extends AnyObject = EmptyObject> extends Roll<
     const modifiers = this.options.modifiers ?? [];
     const nonzeroSignedModifiers = modifiers
       .filter((m) => isTruthy(m.value))
-      .map((m: any) => ({ ...m, value: toSignedString(Number(m.value)) }));
+      .map((m) => ({
+        description: m.chatDescription ?? m.description,
+        value: toSignedString(Number(m.value)),
+      }));
     return foundry.applications.handlebars.renderTemplate(templatePaths.characteristicRollTooltip, {
       characteristicName: localize(`RQG.Actor.Characteristics.${this.options.characteristicName}`),
       characteristicValue: this.options.characteristicValue,
