@@ -86,6 +86,8 @@ Run the smallest relevant checks first:
 3. `pnpm typecheck`
 4. `pnpm build` only when needed for integration/build verification
 
+Test file names: `*.test.ts` is a Vitest unit test next to the code it tests; `*.spec.ts` is a Playwright e2e test in `tests/e2e/`, which needs a running Foundry world.
+
 ## CSS & Theming
 
 Foundry themes use `body.theme-dark` / `body.theme-light`. Prefer theme-adaptive CSS variables over static ones:
@@ -99,6 +101,7 @@ Foundry themes use `body.theme-dark` / `body.theme-light`. Prefer theme-adaptive
 - If you add or rename `.hbs` templates, verify `src/system/load-handlebars-templates.ts` is updated.
 - If you change sheets/dialogs, keep TypeScript context data, templates, and styles synchronized.
 - If you change migrations, keep them idempotent, GM-safe, localized in player-facing reports, and covered by targeted migration tests.
+- If a change chooses between readings of the rules (they are silent, unclear or contradictory) or differs from them on purpose, record it in [`docs/rule-decisions.md`](docs/rule-decisions.md) in the same PR and point it out for the owner's approval. This also covers decisions made in the wiki module. Clear rules only need the page reference in the code.
 - To deprecate a public method or API, keep it working and call `warnDeprecated(oldCall, newCall, { since, until })` from `src/system/deprecation.ts` with literal version strings. The release workflow (`pnpm check:deprecations <version>`) fails while any deprecation with `until` at or before the version being released is still in `src/`.
 - Public API (documented on the site's API pages): mark each public method, type and the `RqgHooks` interface with `@public since <version>` in its JSDoc, where `<version>` is the release that introduced it. Adding, renaming or removing one means updating the docs page too and, for a rename or removal, a `warnDeprecated` and a release note. The shape of `game.system.api` is guarded by the snapshot in `src/system/api/rqg-api.test.ts`, so its functions don't need the tag.
 - If a commit fixes a tracked GitHub issue, use a GitHub closing keyword on its own line in the commit body (`Fixes #N`, `Closes #N`, or `Resolves #N`) — a bare `(#N)` reference does not auto-close the issue.
