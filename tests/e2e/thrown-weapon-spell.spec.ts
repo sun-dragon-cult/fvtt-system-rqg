@@ -177,20 +177,25 @@ test("a critical throw maximises the weapon damage and rolls half the damage bon
     await expect.poll(cardId).toBeTruthy();
     const thrownId = (await cardId())!;
 
-    // The same throw as the real missile and as one of Multimissile's magic ones
+    // The same throw as the real missile, one of Multimissile's magic ones, and a Firearrow
     const formulas: string[] = [];
-    for (const isMagicMissile of [false, true]) {
+    const outcomes: string[] = [];
+    for (const variant of [
+      {},
+      { attackIsMagicMissile: true },
+      { attackDamageOverride: "3d6", attackProjectileDamage: "" },
+    ]) {
       const id = await page.evaluate(
-        async ({ name, id, isMagicMissile }) => {
+        async ({ name, id, variant }) => {
           const g = game as any;
           const actor = g.actors.getName(name);
           const data = g.messages.get(id).toObject();
           delete data._id;
-          data.system.attackIsMagicMissile = isMagicMissile;
+          Object.assign(data.system, variant);
           data.system.defendingTokenOrActorUuid = actor.uuid;
           return (await (ChatMessage as any).create(data)).id as string;
         },
-        { name: actorName, id: thrownId, isMagicMissile },
+        { name: actorName, id: thrownId, variant },
       );
       const defend = page.locator(`#chat [data-message-id="${id}"] [data-defence]`);
       await defend.evaluate((button: HTMLElement) => button.click());
@@ -203,9 +208,15 @@ test("a critical throw maximises the weapon damage and rolls half the damage bon
         }, id);
       await expect.poll(damage).not.toBe("");
       formulas.push(((await damage()) as string).replace(/\[[^\]]*\]/g, ""));
+      outcomes.push(
+        await page.evaluate((id) => (game as any).messages.get(id).system.outcomeDescription, id),
+      );
       await expect(page.locator("button[data-defend]")).toHaveCount(0);
     }
-    expect(formulas).toEqual(["4 + 4 + 1d2 + 3", "4 + 4 + 3"]);
+    expect(formulas).toEqual(["4 + 4 + 1d2 + 3", "4 + 3", "3d6 + 1d2"]);
+    expect(outcomes[0]).toContain("max special damage");
+    expect(outcomes[1]).toContain("max normal damage");
+    expect(outcomes[2]).toContain("inflicts normal damage");
   } finally {
     await removeTestDocuments(page);
   }

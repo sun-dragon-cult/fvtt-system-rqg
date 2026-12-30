@@ -5,18 +5,23 @@ import {
   exportedForTesting,
   getDamageDegree,
   getMasterOpponentModifier,
-  magicMissileDamageDegree,
+  missileDamageDegree,
 } from "./combat-calculations";
 import { DamageDegree } from "./combat-calculations.defs";
 import { AbilitySuccessLevelEnum } from "../rolls/ability-roll/ability-roll.defs";
 import { RqgError } from "./util";
 
-describe("magicMissileDamageDegree", () => {
-  it("turns a special into normal damage for a magical missile only", () => {
-    expect(magicMissileDamageDegree(DamageDegree.Special, true)).toBe(DamageDegree.Normal);
-    expect(magicMissileDamageDegree(DamageDegree.Special, false)).toBe(DamageDegree.Special);
-    expect(magicMissileDamageDegree(DamageDegree.MaxSpecial, true)).toBe(DamageDegree.MaxSpecial);
-    expect(magicMissileDamageDegree(DamageDegree.None, true)).toBe(DamageDegree.None);
+describe("missileDamageDegree", () => {
+  const { None, Normal, MaxNormal, Special, MaxSpecial } = DamageDegree;
+  it.each([
+    ["an ordinary missile", false, false, [None, Normal, Special, MaxSpecial]],
+    ["a magic missile", true, false, [None, Normal, Normal, MaxNormal]],
+    ["Firearrow", false, true, [None, Normal, Normal, Normal]],
+  ])("%s", (_, isMagicMissile, isFirearrow, expected) => {
+    const degrees = [None, Normal, Special, MaxSpecial];
+    expect(degrees.map((d) => missileDamageDegree(d, isMagicMissile, isFirearrow))).toEqual(
+      expected,
+    );
   });
 });
 

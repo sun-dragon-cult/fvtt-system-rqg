@@ -380,13 +380,16 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
       }
     }
 
-    if (damageDegree === "maxSpecial") {
+    if (damageDegree === "maxNormal" || damageDegree === "maxSpecial") {
       const damageFormulaRoll = new Roll(damageFormula);
       damageFormulaRoll.evaluateSync({ maximize: true });
       const evaluatedWeaponDamage = formatDamagePart(
         damageFormulaRoll.total?.toString() ?? "",
         "RQG.Roll.DamageRoll.WeaponDamage",
       );
+      if (damageDegree === "maxNormal") {
+        return `${evaluatedWeaponDamage}${damageBonusPlaceholder}${magicDamagePart}`;
+      }
 
       switch (damageTypeArg) {
         case "crush": {

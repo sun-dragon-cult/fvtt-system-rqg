@@ -8,6 +8,7 @@ export type WeaponDesignation = (typeof WeaponDesignation)[keyof typeof WeaponDe
 export const DamageDegree = {
   None: "none",
   Normal: "normal",
+  MaxNormal: "maxNormal",
   Special: "special",
   MaxSpecial: "maxSpecial",
 } as const;

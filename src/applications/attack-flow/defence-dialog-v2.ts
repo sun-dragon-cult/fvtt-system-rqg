@@ -653,7 +653,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
 
     const {
       attackingWeaponSpared,
-      specialAsNormal,
+      damageDegree: outcomeDamageDegree,
       damageRoll,
       weaponDamage,
       damagedWeapon,
@@ -683,7 +683,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       formDataObject.defence,
       attackRoll.successLevel,
       defenceRoll?.successLevel,
-      specialAsNormal,
+      outcomeDamageDegree,
       attackingWeaponSpared,
     );
 

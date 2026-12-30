@@ -39,6 +39,7 @@ import {
   SpellResistedByEnum,
   SpellTargetKindEnum,
 } from "../src/data-model/item-data/spell";
+import { DamageDegree } from "../src/system/combat-calculations.defs";
 import { AbilitySuccessLevelEnum } from "../src/rolls/ability-roll/ability-roll.defs";
 import {
   resistanceRequestRollerSide,
@@ -147,6 +148,7 @@ export const dynamicKeyMap: Record<string, readonly string[]> = {
   "RQG.Game.AbilityResultEnum.": Object.values(AbilitySuccessLevelEnum).map(String),
   "RQG.Game.AttackParryResults.": combatResultCombinations,
   "RQG.Game.DodgeResults.": combatResultCombinations,
+  "RQG.Game.OutcomeDamage.": Object.values(DamageDegree),
   "RQG.Game.WeaponUsage.": [...weaponUsageTypes],
 
   // Item - Armor

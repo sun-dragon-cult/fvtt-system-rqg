@@ -22,6 +22,9 @@ import { DamageRoll } from "../rolls/damage-roll/damage-roll";
 import { AbilityRoll } from "../rolls/ability-roll/ability-roll";
 import type { WeaponItem } from "@item-model/weapon-data-model.ts";
 import type { DamageType } from "@item-model/weapon-enums.ts";
+import { getDamageDegree } from "../system/combat-calculations";
+import type { DamageDegree } from "../system/combat-calculations.defs";
+import type { DefenceType } from "../applications/attack-flow/defence-dialog-data.types";
 import type { CombatChatMessage } from "./data-model/combat-chat-message.types";
 
 /**
@@ -320,8 +323,8 @@ export function getBasicOutcomeDescription(
   defence: string | undefined,
   attackSuccessLevel: AbilitySuccessLevelEnum,
   defenceSuccessLevel: AbilitySuccessLevelEnum | undefined,
-  specialAsNormal = false,
-  attackingWeaponSpared = false,
+  damageDegree: DamageDegree,
+  attackingWeaponSpared: boolean,
 ): string {
   if (attackingWeaponSpared) {
     return localize(
@@ -334,6 +337,14 @@ export function getBasicOutcomeDescription(
   const table = defence === "dodge" ? "DodgeResults" : "AttackParryResults";
   const outcome = localize(
     `RQG.Game.${table}.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
+    { damage: localize(`RQG.Game.OutcomeDamage.${damageDegree}`) },
   );
-  return specialAsNormal ? `${outcome}<br>${localize("RQG.Game.SpecialAsNormalDamage")}` : outcome;
+  const rolledDamageDegree = getDamageDegree(
+    (defence ?? "ignore") as DefenceType,
+    attackSuccessLevel,
+    defenceSuccessLevel,
+  );
+  return damageDegree === rolledDamageDegree
+    ? outcome
+    : `${outcome}<br>${localize("RQG.Game.MissileWithoutSpecialDamage")}`;
 }

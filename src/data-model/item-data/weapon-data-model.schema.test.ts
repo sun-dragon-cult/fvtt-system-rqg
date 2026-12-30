@@ -205,6 +205,13 @@ describe("WeaponDataModel.getDamageFormula damage bonus", () => {
     },
   );
 
+  it.each(["crush", "slash", "impale"])(
+    "maximizes only the weapon once on maxNormal %s",
+    (type) => {
+      expect(formula("1d6+db/2", "maxNormal", type)).toBe("6[WeaponDamage]+db/2");
+    },
+  );
+
   it("adds the maximum twice on a critical crush, and half of it for a thrown weapon", () => {
     expect(formula("1d4+db", "maxSpecial", "crush")).toBe(
       "4[WeaponDamage]+4[DamageBonus]+4[SpecialDamage]",

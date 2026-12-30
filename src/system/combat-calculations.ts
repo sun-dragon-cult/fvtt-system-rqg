@@ -119,11 +119,9 @@ export async function combatOutcome(
       : parryingWeaponDamageType;
 
   const isAttackingWeapon = weaponDoingDamageDesignation === WeaponDesignation.AttackingWeapon;
-  const damageDegree = magicMissileDamageDegree(
-    rolledDamageDegree,
-    // Only the original missile of Multimissile can impale, and Firearrow's fire can't
-    isAttackingWeapon && (isMagicMissile || !!attackDamageOverride),
-  );
+  const damageDegree = isAttackingWeapon
+    ? missileDamageDegree(rolledDamageDegree, isMagicMissile, !!attackDamageOverride)
+    : rolledDamageDegree;
   const attackingDamageBonus = isMagicMissile
     ? "" // Magic missiles get no damage bonus (Red Book of Magic Q&A, Multimissile)
     : attackDamageBonus;
@@ -159,7 +157,7 @@ export async function combatOutcome(
 
   return {
     attackingWeaponSpared: false,
-    specialAsNormal: damageDegree !== rolledDamageDegree,
+    damageDegree,
     damageRoll,
     weaponDamage,
     damagedWeapon,
@@ -179,9 +177,22 @@ function canParryDamageAttackingWeapon(
   return usage !== "missile" || (attackingWeapon.system.isThrownWeapon && !isMagicMissile);
 }
 
-/** A missile that can't impale only does normal damage on a special success; a critical still counts. */
-export function magicMissileDamageDegree(degree: DamageDegree, cantImpale: boolean): DamageDegree {
-  return cantImpale && degree === DamageDegree.Special ? DamageDegree.Normal : degree;
+/**
+ * Only the original missile of Multimissile can impale or crush; the magic ones still do critical
+ * damage, read as the maximum normal damage (RBM p.117). Firearrow gets no extra special or
+ * critical damage (Red Book of Magic Q&A).
+ */
+export function missileDamageDegree(
+  degree: DamageDegree,
+  isMagicMissile: boolean,
+  isFirearrow: boolean,
+): DamageDegree {
+  if (degree === DamageDegree.None || (!isMagicMissile && !isFirearrow)) {
+    return degree;
+  }
+  return degree === DamageDegree.MaxSpecial && !isFirearrow
+    ? DamageDegree.MaxNormal
+    : DamageDegree.Normal;
 }
 
 /**
@@ -274,7 +285,7 @@ function getDamagedWeaponItem(
 function createEmptyCombatOutcome(): CombatOutcome {
   return {
     attackingWeaponSpared: false,
-    specialAsNormal: false,
+    damageDegree: DamageDegree.None,
     damageRoll: undefined,
     weaponDamage: undefined,
     damagedWeapon: undefined,
