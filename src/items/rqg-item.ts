@@ -370,6 +370,7 @@ export class RqgItem extends Item {
    * The damageBonus description & actual formula is added in applyDamageBonusToFormula
    * during combat calculations. From here it's only a placeholder like "+db".
    * `magicDamage` replaces the weapon's current magical damage, for a missile already fired.
+   * `damageBonus` replaces the actor's damage bonus where a crushing hit uses its maximum.
    */
   public getDamageFormula(
     usage: UsageType | undefined,
@@ -377,6 +378,7 @@ export class RqgItem extends Item {
     damageType: DamageType,
     damageOverride = "",
     magicDamage?: string,
+    damageBonus?: string,
   ): string | undefined {
     assertDocumentSubType<WeaponItem>(this, ItemTypeEnum.Weapon);
     return this.system.getDamageFormula(
@@ -385,6 +387,7 @@ export class RqgItem extends Item {
       damageType,
       damageOverride,
       magicDamage,
+      damageBonus,
     );
   }
 

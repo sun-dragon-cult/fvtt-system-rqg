@@ -320,20 +320,12 @@ export function getBasicOutcomeDescription(
   defence: string | undefined,
   attackSuccessLevel: AbilitySuccessLevelEnum,
   defenceSuccessLevel: AbilitySuccessLevelEnum | undefined,
+  specialAsNormal = false,
 ): string {
-  switch (defence) {
-    case "dodge": {
-      return localize(
-        `RQG.Game.DodgeResults.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
-      );
-    }
-
-    case "parry":
-    default: {
-      // Ignore (undefined defenceSuccessLevel) is handled like a failed parry
-      return localize(
-        `RQG.Game.AttackParryResults.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
-      );
-    }
-  }
+  // Ignore (undefined defenceSuccessLevel) is handled like a failed parry
+  const table = defence === "dodge" ? "DodgeResults" : "AttackParryResults";
+  const outcome = localize(
+    `RQG.Game.${table}.${attackSuccessLevel}-${defenceSuccessLevel ?? AbilitySuccessLevelEnum.Failure}`,
+  );
+  return specialAsNormal ? `${outcome}<br>${localize("RQG.Game.SpecialAsNormalDamage")}` : outcome;
 }

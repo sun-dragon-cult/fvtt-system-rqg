@@ -652,6 +652,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
     ) as DamageType | undefined;
 
     const {
+      specialAsNormal,
       damageRoll,
       weaponDamage,
       damagedWeapon,
@@ -681,6 +682,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       formDataObject.defence,
       attackRoll.successLevel,
       defenceRoll?.successLevel,
+      specialAsNormal,
     );
 
     console.debug("no implementation for useParryHitLocation yet", useParryHitLocation);

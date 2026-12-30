@@ -2,6 +2,8 @@ import type { RqgItem } from "../items/rqg-item";
 import { WeaponDesignation } from "./combat-calculations.defs";
 
 export type CombatOutcome = {
+  /** The attack rolled a special, but its missile can't impale and does normal damage. */
+  specialAsNormal: boolean;
   // /** The base amount of damage to start calculations from */
   // attackerWeaponDamage: number | undefined;
   // /** How much damage should be applied to the defenders parry weapon */

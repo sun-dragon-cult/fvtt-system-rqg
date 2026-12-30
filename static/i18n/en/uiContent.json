@@ -2644,6 +2644,7 @@
         "4-3": "<b>Attacker</b> rolls on Fumbles table.<br><b>Defender</b> misses.",
         "4-4": "<b>Attacker</b> rolls on Fumbles table.<br><b>Defender</b> rolls on Fumbles table."
       },
+      "SpecialAsNormalDamage": "This missile can’t impale, so it does normal damage.",
       "DodgeResults": {
         "0-0": "<b>Attack</b> is dodged successfully.",
         "0-1": "<b>Attack</b> does special success damage.",

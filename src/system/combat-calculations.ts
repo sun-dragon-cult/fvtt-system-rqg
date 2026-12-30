@@ -70,12 +70,8 @@ export async function combatOutcome(
   const defenceSuccessLevel = defenceRoll?.successLevel ?? AbilitySuccessLevelEnum.Failure;
   const defenceUsed = defence ?? "ignore";
 
-  const damageDegree = magicMissileDamageDegree(
-    getDamageDegree(defenceUsed, attackSuccessLevel, defenceSuccessLevel),
-    // Only the original missile of Multimissile can impale, and Firearrow's fire can't
-    isMagicMissile || !!attackDamageOverride,
-  );
-  if (damageDegree === DamageDegree.None) {
+  const rolledDamageDegree = getDamageDegree(defenceUsed, attackSuccessLevel, defenceSuccessLevel);
+  if (rolledDamageDegree === DamageDegree.None) {
     return createEmptyCombatOutcome();
   }
 
@@ -116,6 +112,15 @@ export async function combatOutcome(
       : parryingWeaponDamageType;
 
   const isAttackingWeapon = weaponDoingDamageDesignation === WeaponDesignation.AttackingWeapon;
+  const damageDegree = magicMissileDamageDegree(
+    rolledDamageDegree,
+    // Only the original missile of Multimissile can impale, and Firearrow's fire can't
+    isAttackingWeapon && (isMagicMissile || !!attackDamageOverride),
+  );
+  const attackingDamageBonus = isMagicMissile
+    ? "" // Magic missiles get no damage bonus (Red Book of Magic Q&A, Multimissile)
+    : attackDamageBonus;
+  const damageBonus = isAttackingWeapon ? attackingDamageBonus : defenceDamageBonus;
   const damageFormula = weaponDoingDamage?.getDamageFormula(
     usage,
     damageDegree,
@@ -123,6 +128,7 @@ export async function combatOutcome(
     isAttackingWeapon ? attackDamageOverride : "",
     // A missile's spells may be spent by now, so its magical damage was set when it was fired
     isAttackingWeapon && usage === "missile" ? attackProjectileDamage : undefined,
+    damageBonus,
   );
   if (damageFormula == null) {
     requireValue(damageFormula, "Tried to calculate combat outcome without a damage formula");
@@ -131,7 +137,6 @@ export async function combatOutcome(
     ? formatDamagePart(attackExtraDamage, "RQG.Roll.DamageRoll.ExtraDamage", "+")
     : "";
   const damageFormulaWithExtraDamage = `${damageFormula}${extraDamageFormula}`;
-  const damageBonus = weaponDoingDamage === parryingWeapon ? defenceDamageBonus : attackDamageBonus;
   const damageFormulaWithDb = applyDamageBonusToFormula(damageFormulaWithExtraDamage, damageBonus);
 
   const damageRoll = await evaluateDamageRoll(damageFormulaWithDb);
@@ -146,6 +151,7 @@ export async function combatOutcome(
   );
 
   return {
+    specialAsNormal: damageDegree !== rolledDamageDegree,
     damageRoll,
     weaponDamage,
     damagedWeapon,
@@ -249,6 +255,7 @@ function getDamagedWeaponItem(
 
 function createEmptyCombatOutcome(): CombatOutcome {
   return {
+    specialAsNormal: false,
     damageRoll: undefined,
     weaponDamage: undefined,
     damagedWeapon: undefined,
@@ -259,7 +266,7 @@ function createEmptyCombatOutcome(): CombatOutcome {
   };
 }
 
-// A critical's maximised parts are already numbers in the formula; what's left is magical damage, rolled.
+// A critical's maximised parts are already numbers in the formula; the damage bonus and magic are rolled.
 async function evaluateDamageRoll(damageFormula: string): Promise<Roll> {
   const damageRoll = new DamageRoll(damageFormula);
   try {
@@ -434,6 +441,35 @@ function calculateDodgeDamages(
   return damageOutcomeFn(damageRolled);
 }
 
+/** Half a damage bonus, e.g. 1d4 => 1d2 (Core p.212). Warns and returns "" when it isn't XdY. */
+export function halveDamageBonus(damageBonus: string): string {
+  let oddDie = "";
+  let [dice, sides] = damageBonus
+    .toLowerCase()
+    .trim()
+    .split("d")
+    .map((n) => Number(n));
+  if (!dice || !sides) {
+    const msg = `Invalid damage bonus format "${damageBonus}", expected XdY`;
+    ui.notifications?.warn(msg);
+    console.warn("RQG | ", msg, damageBonus);
+    return "";
+  }
+  if (Math.abs(dice) === 1) {
+    sides = sides / 2;
+  } else {
+    if (Math.abs(dice) % 2 !== 0) {
+      const sign = Math.sign(Number(damageBonus.split("d")[0])) === -1 ? "-" : "+";
+
+      // In case the number of die is not even, add another halved die. half 3d6 => 1d6+1d3
+      // Assumes sides is an even number, won't work for 1d3, but that is not used as DB in RQG
+      oddDie = `${sign}1d${sides / 2}`;
+    }
+    dice = Math.floor(dice / 2);
+  }
+  return `${dice}d${sides}${oddDie}`;
+}
+
 /**
  * If the damageFormula contains db or db/2 then apply the damageBonus die string instead of that placeholder.
  * If db/2 is specified in damageFormula, reduce the damageBonus formula by half.
@@ -449,35 +485,13 @@ export function applyDamageBonusToFormula(
 
   // Calculate half damage bonus
   if (damageFormula.includes("db/2")) {
-    let oddDie = "";
-    let [dice, sides] = damageBonus
-      .toLowerCase()
-      .trim()
-      .split("d")
-      .map((n) => Number(n));
-    if (!dice || !sides) {
-      // Invalid damage bonus format. Warn and ignore damage bonus
-      const msg = `Invalid damage bonus format "${damageBonus}", expected XdY`;
-      ui.notifications?.warn(msg);
-      console.warn("RQG | ", msg, damageBonus);
+    const halfDamageBonus = halveDamageBonus(damageBonus);
+    if (!halfDamageBonus) {
       return damageFormula.replace(/\s*\+\s*db(\/2)?/g, "");
     }
-    if (Math.abs(dice) === 1) {
-      sides = sides / 2;
-    } else {
-      if (Math.abs(dice) % 2 !== 0) {
-        const sign = Math.sign(Number(damageBonus.split("d")[0])) === -1 ? "-" : "+";
-
-        // In case the number of die is not even, add another halved die. half 3d6 => 1d6+1d3
-        // Assumes sides is an even number, won't work for 1d3, but that is not used as DB in RQG
-        oddDie = `${sign}1d${sides / 2}`;
-      }
-      dice = Math.floor(dice / 2);
-    }
-
     return damageFormula.replaceAll(
       "db/2",
-      formatDamagePart(`${dice}d${sides}${oddDie}`, "RQG.Roll.DamageRoll.DamageBonus"),
+      formatDamagePart(halfDamageBonus, "RQG.Roll.DamageRoll.DamageBonus"),
     );
   } else {
     // Add full damage bonus
