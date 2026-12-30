@@ -114,6 +114,46 @@ _6.2.0, [#1227](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1227)_
 - **Decision:** it counts as one spell with the combined points, so three Disruptions count as 3 points.
 - **Other reading:** each Disruption meets Countermagic as its own 1-point spell.
 
+### A 3-point Create Market is as strong as Warding 1
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** each point gives 1 Countermagic, 2 Spirit Screen and 1D3 damage (RBM p.36), but six Create Markets combined do 6D3 (Create Great Market, RBM p.35). Core p.324 calls the spell mostly identical to Warding 1.
+- **Decision:** the 3 points it costs give Countermagic 1 and 1D3 damage. Each extra point adds the same again, or area.
+- **Other readings:** every point counts, so 3 points give Countermagic 3 and 3D3.
+
+### The GM says who enters a Create Market with hostile intent
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** the market reacts to anyone entering with hostile intent, whichever side they are on (RBM p.36). Intending to steal from the caster counts (Q&A).
+- **Decision:** the GM is told who enters and picks those with hostile intent. Only they set off the alarm and take damage.
+- **Why:** a hostile token may only want to trade, and a friendly one may plan a theft.
+- **Other readings:** going by whether the token is hostile to the caster, as we do for Warding, which reacts to the caster's enemies.
+
+### Create Market protects everyone inside
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** its Countermagic works against spells cast in from outside (RBM p.36). Whether it leaves out the caster's enemies isn't said.
+- **Decision:** everyone in the market is protected. Warding leaves out the caster's enemies.
+- **Why:** the market is neutral ground.
+
+### Create Market's extra points are split when it is placed
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** each point beyond the third adds strength or another 100 square meters (RBM p.36). When the caster chooses isn't said.
+- **Decision:** the caster chooses when placing the market, and can put some points in each. The choice is then fixed.
+
+### Extension leaves the timing to the GM
+
+_6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
+
+- **Rules:** Extension and the spell it extends are cast by the same person in the same melee round (RBM p.48).
+- **Decision:** only 15-minute Rune spells by the same caster can be extended. The round isn't checked.
+- **Why:** applying the spells takes a few clicks, so a strict limit could refuse a valid cast.
+
 ### Fireblade can't be cast on a weapon with True Sword
 
 _6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
@@ -128,6 +168,13 @@ _6.2.0, [#1385](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1385).
 - **Rules:** both are printed as Stackable (Lock: RBM p.63), but nothing says what more Rune points would do.
 - **Decision:** they can't be stacked.
 - **Why:** stacking would only waste Rune points. Lock gets its strength from magic points.
+
+### Morale ends at 06:00 or 18:00
+
+_6.2.0, [#1390](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1390)_
+
+- **Rules:** it lasts until sunrise or sunset, whichever comes first (RBM p.66). The time of day isn't given.
+- **Decision:** the sun rises at 06:00 and sets at 18:00 world time, all year.
 
 ### Shake Earth covers a circle
 
