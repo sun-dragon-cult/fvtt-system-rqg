@@ -114,6 +114,15 @@ _6.2.0, [#1227](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1227)_
 - **Decision:** it counts as one spell with the combined points, so three Disruptions count as 3 points.
 - **Other reading:** each Disruption meets Countermagic as its own 1-point spell.
 
+### Bear's Skin adds to worn armor until it is taken off
+
+_6.2.0, [#1384](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1384)_
+
+- **Rules:** the fur can't be layered with armor unless the armor is built for the extra SIZ (RBM p.15).
+- **Decision:** the fur and worn armor are added together. A note on the effect says to take off armor that doesn't fit.
+- **Why:** the system can't know which armor is built for it.
+- **Other readings:** the fur only counts on locations without armor.
+
 ### A 3-point Create Market is as strong as Warding 1
 
 _6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
@@ -178,6 +187,13 @@ _6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
 - **Decision:** only 15-minute Rune spells by the same caster can be extended. The round isn't checked.
 - **Why:** applying the spells takes a few clicks, so a strict limit could refuse a valid cast.
 
+### Fearless takes away Demoralize
+
+_6.2.0, [#1387](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1387)_
+
+- **Rules:** Fearless gives immunity to fear, including Demoralize (RBM p.51). What happens to a Demoralize that is already there isn't said, but the Q&A lets Fearless counter a creature's Demoralize effect.
+- **Decision:** casting Fearless removes a Demoralize spell on the target, and new ones are stopped.
+
 ### Fireblade can't be cast on a weapon with True Sword
 
 _6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
@@ -227,6 +243,13 @@ _6.2.0, [#1168](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1168)_
 
 - **Rules:** only the size of the area is given, not its shape (RBM p.77).
 - **Decision:** a circle with that area.
+
+### Turn Undead befuddles when the undead resists
+
+_6.2.0, [#1389](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1389)_
+
+- **Rules:** the text says to use the results table if the caster succeeds, but the table also has rows for a failure and a fumble (RBM p.101). The Q&A says the table gives benefits on a failure.
+- **Decision:** the undead is befuddled when the caster's roll against it fails. A fumble does nothing.
 
 ### A ward's alarm is heard within 500 m
 
