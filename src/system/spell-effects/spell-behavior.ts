@@ -6,7 +6,7 @@ import { callRqgHook } from "../fvtt-type-compat";
 import { holdsRegion } from "./spell-anchor";
 import { RqgLogger } from "../logging/rqg-logger";
 import type { RqgItem } from "@items/rqg-item.ts";
-import type { RqgActor } from "@actors/rqg-actor.ts";
+import type { DamageResult, RqgActor } from "@actors/rqg-actor.ts";
 import type { AbilityItem } from "@item-model/item-types.ts";
 import type { SpellItem } from "@item-model/spell.ts";
 import type { WeaponItem } from "@item-model/weapon-data-model.ts";
@@ -53,6 +53,12 @@ export type SpellNotAppliedScope = SpellApplyScope & {
   /** The cast roll failed, the target's resistance held, or a protective spell stopped it. */
   reason: SpellNotAppliedReason;
 };
+
+/**
+ * The scope `onDamaged` runs with, on the client that dealt the damage. `effects` are the actor's
+ * active effects sharing that hook.
+ */
+export type SpellDamagedScope = { actor: RqgActor; effects: ActiveEffect[]; result: DamageResult };
 
 /** The scope `onEnd` runs with, on the active GM's client, when a spell effect expires or is deleted. */
 export type SpellEndScope = { effect: ActiveEffect };
@@ -161,6 +167,11 @@ export type SpellBehavior = SpellRollEntries & {
    * run it.
    */
   onNotApplied?(scope: SpellNotAppliedScope): Promise<void>;
+  /**
+   * Runs for a spell's effects when damage dealt with `actor.damage` gets through their actor's
+   * armor, on the client that dealt it.
+   */
+  onDamaged?(scope: SpellDamagedScope): Promise<void>;
   /** Runs when one of the spell's effects expires or is deleted. */
   onEnd?(scope: SpellEndScope): Promise<void>;
   /** Run `apply` on the active GM's client, e.g. because it creates tokens, which players may not. */
@@ -190,6 +201,7 @@ const actingHookNames = [
   "onAreaExit",
   "onSpellAcross",
   "onMissileFired",
+  "onDamaged",
   "onEnd",
 ] as const satisfies readonly (keyof SpellBehavior)[];
 
@@ -282,7 +294,8 @@ type HookKind =
   | "onAreaEnter"
   | "onAreaExit"
   | "onSpellAcross"
-  | "onMissileFired";
+  | "onMissileFired"
+  | "onDamaged";
 
 // Per function, so spells registering the same hook (Countermagic and Shield) still share it
 const guardedHooks: Record<HookKind, WeakMap<object, (scope: any) => Promise<any>>> = {
@@ -295,6 +308,7 @@ const guardedHooks: Record<HookKind, WeakMap<object, (scope: any) => Promise<any
   onAreaExit: new WeakMap(),
   onSpellAcross: new WeakMap(),
   onMissileFired: new WeakMap(),
+  onDamaged: new WeakMap(),
 };
 
 function guarded<F extends (scope: any) => Promise<any>>(
@@ -448,6 +462,7 @@ function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavio
       behavior.onMissileFired,
       (scope) => scope.effects[0]?.name ?? "",
     ),
+    onDamaged: guarded("onDamaged", behavior.onDamaged, (scope) => scope.effects[0]?.name ?? ""),
     barrier: behavior.barrier,
     areaBarrier: behavior.areaBarrier,
     runAsGm: behavior.runAsGm,

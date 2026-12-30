@@ -238,4 +238,35 @@ describe("CharacterDataModel.prepareDerivedData", () => {
       expect(preparedRate(null, 21)).toBe(0);
     });
   });
+
+  it("leaves strike rank and skills to the effect when it raises DEX like Coordination", () => {
+    const prepared = (dex: number, derivedDexterity: number) => {
+      const model = new CharacterDataModel({});
+      const system = buildSystem();
+      system.characteristics.dexterity.value = dex;
+      system.effect.add.derivedDexterity = derivedDexterity;
+      Object.assign(model as object, system);
+      model.prepareDerivedData();
+      return model as any;
+    };
+    const before = prepared(9, 0);
+    const during = prepared(12, -3);
+
+    expect(during.characteristics.dexterity.value).toBe(12);
+    expect(during.attributes.dexStrikeRank).toBe(before.attributes.dexStrikeRank);
+    expect(during.skillCategoryModifiers).toEqual(before.skillCategoryModifiers);
+  });
+
+  it("raises the damage bonus one step when an effect raises STR like Strength", () => {
+    const model = new CharacterDataModel({});
+    const system = buildSystem();
+    system.characteristics.strength.value = 7 + 8;
+    system.characteristics.size.value = 8;
+    system.effect.add.damageBonusStrength = -8;
+    system.effect.add.damageBonusSteps = 1;
+    Object.assign(model as object, system);
+    model.prepareDerivedData();
+
+    expect((model as any).attributes.damageBonus).toBe("1d4");
+  });
 });

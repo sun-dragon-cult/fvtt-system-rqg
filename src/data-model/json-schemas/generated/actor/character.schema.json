@@ -1069,6 +1069,30 @@
               "x-rqg-stored": false,
               "x-rqg-effectTarget": true
             },
+            "derivedDexterity": {
+              "type": "integer",
+              "default": 0,
+              "title": "DEX modifier for calculated values",
+              "description": "Added to DEX only when the strike rank, the skill category modifiers, Dodge and Jump are calculated from it. An effect that raises DEX but states those bonuses itself writes the same amount here as a negative number.",
+              "x-rqg-stored": false,
+              "x-rqg-effectTarget": true
+            },
+            "damageBonusStrength": {
+              "type": "integer",
+              "default": 0,
+              "title": "STR modifier for the damage bonus",
+              "description": "Added to STR only when the damage bonus is calculated from it. An effect that raises STR but states the damage bonus itself writes the same amount here as a negative number.",
+              "x-rqg-stored": false,
+              "x-rqg-effectTarget": true
+            },
+            "damageBonusSteps": {
+              "type": "integer",
+              "default": 0,
+              "title": "Damage bonus steps",
+              "description": "Steps up the Damage Bonus table. Only counts when STR+SIZ, with the STR modifier for the damage bonus, is 40 or less.",
+              "x-rqg-stored": false,
+              "x-rqg-effectTarget": true
+            },
             "magicPoints": {
               "type": "object",
               "properties": {
@@ -1213,6 +1237,9 @@
           "additionalProperties": false,
           "required": [
             "dexStrikeRank",
+            "derivedDexterity",
+            "damageBonusStrength",
+            "damageBonusSteps",
             "magicPoints",
             "hitPoints",
             "skillCategoryModifiers"

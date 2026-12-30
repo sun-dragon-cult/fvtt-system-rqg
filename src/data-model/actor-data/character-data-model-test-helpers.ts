@@ -20,6 +20,9 @@ export function buildCharacterSystem() {
       multiply: { healingRate: 1 },
       add: {
         dexStrikeRank: 0,
+        derivedDexterity: 0,
+        damageBonusStrength: 0,
+        damageBonusSteps: 0,
         magicPoints: { max: 0 },
         hitPoints: { max: 0 },
         skillCategoryModifiers: {

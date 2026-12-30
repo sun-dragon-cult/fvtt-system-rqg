@@ -63,7 +63,10 @@ import {
 
 import type { HitLocationItem } from "@item-model/hit-location-data-model.ts";
 import { CharacterDataModel } from "../data-model/actor-data/character-data-model";
-import { applyEquippedEncumbrancePenalty } from "../data-model/actor-data/derived-character-values";
+import {
+  applyEquippedEncumbrancePenalty,
+  dexterityForDerivedValues,
+} from "../data-model/actor-data/derived-character-values";
 
 import type { DeepPartial } from "fvtt-types/utils";
 import { physicalItemTypes } from "@item-model/i-physical-item.ts";
@@ -917,7 +920,7 @@ export class RqgActor extends Actor {
   /**
    * Damage one hit location, and the total hit points unless `applyToTotalHp` is false.
    * Armor points are subtracted, the location's own unless `armorPoints` is given. A `"random"` location is rolled on this
-   * actor's own hit location table.
+   * actor's own hit location table. Damage that gets through runs `onDamaged` of the actor's spells.
    *
    * @public since 6.2.0
    */
@@ -990,6 +993,8 @@ export class RqgActor extends Actor {
         }) + incapacitatingText,
       whisper: usersIdsThatOwnActor(this),
     });
+    const { runOnDamaged } = await import("../system/spell-effects/spell-damaged");
+    await runOnDamaged(this, result);
     return result;
   }
 
@@ -1335,7 +1340,7 @@ export class RqgActor extends Actor {
   private async updateDexBasedSkills(): Promise<void> {
     assertDocumentSubType<CharacterActor>(this, ActorTypeEnum.Character);
     const dodgeItem = this.getBestEmbeddedDocumentByRqid(RQG_CONFIG.skillRqid.dodge);
-    const dodgeBase = dodgeBaseChance(this.system.characteristics.dexterity.value ?? 0);
+    const dodgeBase = dodgeBaseChance(dexterityForDerivedValues(this.system) ?? 0);
     if (
       isDocumentSubType<SkillItem>(dodgeItem, ItemTypeEnum.Skill) &&
       dodgeItem.system.baseChance !== dodgeBase
@@ -1344,7 +1349,7 @@ export class RqgActor extends Actor {
     }
 
     const jumpItem = this.getBestEmbeddedDocumentByRqid(RQG_CONFIG.skillRqid.jump);
-    const jumpBase = jumpBaseChance(this.system.characteristics.dexterity.value ?? 0);
+    const jumpBase = jumpBaseChance(dexterityForDerivedValues(this.system) ?? 0);
     if (
       isDocumentSubType<SkillItem>(jumpItem, ItemTypeEnum.Skill) &&
       jumpItem.system.baseChance !== jumpBase
@@ -1444,7 +1449,7 @@ export class RqgActor extends Actor {
 
     const actorDex =
       (changes as DeepPartial<CharacterActor>)?.system?.characteristics?.dexterity?.value ??
-      this.system.characteristics.dexterity.value;
+      dexterityForDerivedValues(this.system);
     if (actorDex != null) {
       const dodgeSkill = this.getBestEmbeddedDocumentByRqid(RQG_CONFIG.skillRqid.dodge);
       if (dodgeSkill && dodgeSkill._source.system.baseChance !== dodgeBaseChance(actorDex)) {

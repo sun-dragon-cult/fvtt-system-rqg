@@ -10,6 +10,10 @@ export type CharacteristicDerivedInput = {
   pow: number | null | undefined;
   cha: number | null | undefined;
   isCreature: boolean;
+  /** Added to STR for the damage bonus only. */
+  damageBonusStrength?: number;
+  /** Steps up the Damage Bonus table when STR+SIZ is 40 or less. */
+  damageBonusSteps?: number;
 };
 
 export type CharacteristicDerivedValues = {
@@ -37,7 +41,11 @@ export function getCharacteristicDerivedValues(
   return {
     dexStrikeRank: RqgCalculations.dexSR(input.dex),
     sizStrikeRank: RqgCalculations.sizSR(input.siz),
-    damageBonus: RqgCalculations.damageBonus(input.str, input.siz),
+    damageBonus: RqgCalculations.damageBonus(
+      input.str == null ? input.str : input.str + (input.damageBonusStrength ?? 0),
+      input.siz,
+      input.damageBonusSteps,
+    ),
     healingRate: RqgCalculations.healingRate(input.con),
     spiritCombatDamage: RqgCalculations.spiritCombatDamage(input.pow, input.cha),
     skillCategoryModifiers,
@@ -59,4 +67,16 @@ export function applyEquippedEncumbrancePenalty(
     naturalWeapons: base.naturalWeapons + delta,
     shields: base.shields + delta,
   };
+}
+
+/**
+ * The DEX that strike rank, skill category modifiers, Dodge and Jump follow. It leaves out DEX from
+ * a spell that states those bonuses itself, like Coordination (RBM p.111).
+ */
+export function dexterityForDerivedValues(system: {
+  characteristics: { dexterity: { value?: number | null } };
+  effect?: { add?: { derivedDexterity?: number } };
+}): number | null | undefined {
+  const dex = system.characteristics.dexterity.value;
+  return dex == null ? dex : dex + (system.effect?.add?.derivedDexterity ?? 0);
 }

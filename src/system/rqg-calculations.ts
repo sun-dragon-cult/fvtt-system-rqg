@@ -35,20 +35,26 @@ export class RqgCalculations {
     return hp;
   }
 
+  /**
+   * `steps` moves the result up the Damage Bonus table, but only when STR+SIZ is 40 or less, as for
+   * the Strength spell (RBM p.121).
+   */
   public static damageBonus(
     str: number | null | undefined,
     siz: number | null | undefined,
+    steps: number = 0,
   ): string {
     if (str == null || siz == null) {
       return "0";
     }
     const combined = str + siz;
-    if (combined <= 40) {
-      return this.lookup<string>(str + siz, damageBonusTable);
-    } else {
-      const d = Math.ceil((combined - 40) / 16);
-      return `${d + 1}D6`;
+    if (combined > 40) {
+      return `${Math.ceil((combined - 40) / 16) + 1}D6`;
     }
+    const row = damageBonusTable.findIndex((entry) => combined <= entry.to) + steps;
+    return row < damageBonusTable.length
+      ? damageBonusTable[Math.max(0, row)]!.result
+      : `${row - damageBonusTable.length + 2}D6`;
   }
 
   public static spiritCombatDamage(

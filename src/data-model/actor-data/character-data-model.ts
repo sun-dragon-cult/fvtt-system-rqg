@@ -7,7 +7,10 @@ import {
 import { actorHealthStatuses, LocomotionEnum } from "./attributes";
 import { OccupationEnum } from "./background-enums";
 import { enumChoices } from "../shared/enum-choices";
-import { getCharacteristicDerivedValues } from "./derived-character-values";
+import {
+  dexterityForDerivedValues,
+  getCharacteristicDerivedValues,
+} from "./derived-character-values";
 import type { CharacterActor } from "./rqg-actor-data";
 import { RqgCalculations } from "../../system/rqg-calculations";
 import { ItemTypeEnum } from "../item-data/item-types";
@@ -224,6 +227,24 @@ function defineCharacterSchema() {
           initial: 0,
           persisted: false,
         }),
+        derivedDexterity: new NumberField({
+          integer: true,
+          nullable: false,
+          initial: 0,
+          persisted: false,
+        }),
+        damageBonusStrength: new NumberField({
+          integer: true,
+          nullable: false,
+          initial: 0,
+          persisted: false,
+        }),
+        damageBonusSteps: new NumberField({
+          integer: true,
+          nullable: false,
+          initial: 0,
+          persisted: false,
+        }),
         magicPoints: new SchemaField({
           max: new NumberField({ integer: true, nullable: false, initial: 0, persisted: false }),
         }),
@@ -335,11 +356,13 @@ export class CharacterDataModel extends RqgActorDataModel<CharacterSchema> {
       str: characteristics.strength.value,
       con: characteristics.constitution.value,
       siz: characteristics.size.value,
-      dex: characteristics.dexterity.value,
+      dex: dexterityForDerivedValues(system),
       int: characteristics.intelligence.value,
       pow: characteristics.power.value,
       cha: characteristics.charisma.value,
       isCreature: system.attributes.isCreature,
+      damageBonusStrength: system.effect.add.damageBonusStrength,
+      damageBonusSteps: system.effect.add.damageBonusSteps,
     });
 
     system.baseSkillCategoryModifiers = characteristicDerived.skillCategoryModifiers;

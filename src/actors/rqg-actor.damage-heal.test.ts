@@ -33,6 +33,7 @@ function createCharacterActor(items: any[]): any {
   actor.type = ActorTypeEnum.Character;
   actor.system = { attributes: { hitPoints: { value: 15, max: 15 } } };
   const itemCollection: any = [...items];
+  actor.allApplicableEffects = () => [];
   itemCollection.get = (id: string) => itemCollection.find((i: any) => i.id === id);
   actor.items = itemCollection;
   items.forEach((i) => (i.parent = actor));

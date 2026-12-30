@@ -88,6 +88,16 @@ describe("damage bonus calculations are correct for", () => {
     expect(hp).toBe("1d6");
   });
 
+  it.each([
+    [2, 8, "0"],
+    [7, 8, "1d4"],
+    [15, 15, "1d6"],
+    [20, 20, "2D6"],
+    [25, 25, "2D6"],
+  ])("STR %i and SIZ %i one step up, if 40 or less (RBM p.121)", (str, siz, expected) => {
+    expect(RqgCalculations.damageBonus(str, siz, 1)).toBe(expected);
+  });
+
   it("No STR", () => {
     const hp = RqgCalculations.damageBonus(undefined, 18);
     expect(hp).toBe("0");
