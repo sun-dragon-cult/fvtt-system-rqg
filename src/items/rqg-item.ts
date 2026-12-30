@@ -369,15 +369,23 @@ export class RqgItem extends Item {
    * Get a damage Roll depending on weapon usage and success level.
    * The damageBonus description & actual formula is added in applyDamageBonusToFormula
    * during combat calculations. From here it's only a placeholder like "+db".
+   * `magicDamage` replaces the weapon's current magical damage, for a missile already fired.
    */
   public getDamageFormula(
     usage: UsageType | undefined,
     damageDegree: DamageDegree,
     damageType: DamageType,
     damageOverride = "",
+    magicDamage?: string,
   ): string | undefined {
     assertDocumentSubType<WeaponItem>(this, ItemTypeEnum.Weapon);
-    return this.system.getDamageFormula(usage, damageDegree, damageType, damageOverride);
+    return this.system.getDamageFormula(
+      usage,
+      damageDegree,
+      damageType,
+      damageOverride,
+      magicDamage,
+    );
   }
 
   /**

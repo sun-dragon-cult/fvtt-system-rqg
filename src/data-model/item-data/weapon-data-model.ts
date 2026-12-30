@@ -295,12 +295,14 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
    * Get a damage Roll depending on weapon usage and success level.
    * The damageBonus description & actual formula is added in applyDamageBonusToFormula
    * during combat calculations. From here it's only a placeholder like "+db".
+   * `magicDamage` replaces the weapon's current magical damage, for a missile already fired.
    */
   getDamageFormula(
     usage: UsageType | undefined,
     damageDegree: DamageDegree,
     damageTypeArg: DamageType,
     damageOverride = "",
+    magicDamage?: string,
   ): string | undefined {
     if (!usage) {
       return undefined;
@@ -330,7 +332,7 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
       damageOverride ||
       (effectGroup === "missile" ? this.effect.override.missile.damage : "") ||
       normalized.damageFormula;
-    const magicDamagePart = this.getMagicDamageFormula(effectGroup, damageFormula);
+    const magicDamagePart = magicDamage ?? this.getMagicDamageFormula(effectGroup, damageFormula);
 
     if (damageDegree === "normal") {
       const wd = formatDamagePart(damageFormula, "RQG.Roll.DamageRoll.WeaponDamage");

@@ -1,6 +1,7 @@
 import { localize } from "../util";
 import type { SpellTargetConditionOp } from "../../active-effect/data-model/spell-effect.defs";
 
+/** `path` can be several comma-separated paths, and so can the `value` of `in` and `includes`. */
 export type SpellTargetCondition = { path: string; op: SpellTargetConditionOp; value: string };
 export type SpellTargetRule = { documentType: string; where: SpellTargetCondition[] };
 
@@ -24,6 +25,13 @@ export function resolvePathLeaves(data: unknown, path: string): unknown[] {
   return nodes.filter((node) => node !== undefined);
 }
 
+function splitList(list: string): string[] {
+  return list
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter((entry) => entry !== "");
+}
+
 function leafMatches(leaf: unknown, op: SpellTargetConditionOp, value: string): boolean {
   switch (op) {
     case "eq":
@@ -39,12 +47,11 @@ function leafMatches(leaf: unknown, op: SpellTargetConditionOp, value: string): 
     case "lte":
       return Number(leaf) <= Number(value);
     case "in":
-      return value
-        .split(",")
-        .map((v) => v.trim())
-        .includes(String(leaf));
+      return splitList(value).includes(String(leaf));
     case "includes":
-      return Array.isArray(leaf) || typeof leaf === "string" ? leaf.includes(value) : false;
+      return Array.isArray(leaf) || typeof leaf === "string"
+        ? splitList(value).some((entry) => leaf.includes(entry))
+        : false;
     case "nonEmpty":
       if (leaf == null || leaf === "") {
         return false;
@@ -53,11 +60,11 @@ function leafMatches(leaf: unknown, op: SpellTargetConditionOp, value: string): 
   }
 }
 
-/** A condition holds when any value its path reaches matches. */
+/** A condition holds when any value its paths reach matches. */
 export function conditionHolds(data: unknown, condition: SpellTargetCondition): boolean {
-  return resolvePathLeaves(data, condition.path).some((leaf) =>
-    leafMatches(leaf, condition.op, condition.value),
-  );
+  return splitList(condition.path)
+    .flatMap((path) => resolvePathLeaves(data, path))
+    .some((leaf) => leafMatches(leaf, condition.op, condition.value));
 }
 
 /** The target's items a spell effect could attach to, judged on their own `system` data only. */

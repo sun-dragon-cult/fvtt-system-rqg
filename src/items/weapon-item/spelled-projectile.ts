@@ -7,14 +7,15 @@ import { RqgLogger } from "../../system/logging/rqg-logger";
 import { ERR } from "../../system/error-registry";
 import { groupEffectsByHook } from "../../system/spell-effects/incoming-spell";
 import { spellBehaviorForEffect } from "../../system/spell-effects/spell-behavior";
+import { getNormalizedDamageFormulaAndDamageBonus } from "../../system/combat-calculations";
 import type { AttackHookData } from "../../rolls/roll-method-options";
 
 const logger = new RqgLogger("SpelledProjectile");
 
 // Speedart, Multimissile, Firearrow and the like are cast on one missile and used up when it is
-// fired (RBM p.114, p.117, p.119), so the enchanted missile is split off its stack. A thrown
-// weapon's spells are not spent when it is thrown: its damage is rolled at defence from its own
-// effects, and nothing tells a per-missile spell on it from one lasting its duration (Sureshot).
+// fired (RBM p.114, p.117, p.119), so the enchanted missile is split off its stack. On a thrown
+// weapon nothing tells such a spell from one lasting its duration (Sureshot), so there the spell's
+// own `onMissileFired` spends it.
 
 /** The projectile a launcher (e.g. a bow) fires. Thrown weapons are their own projectile. */
 export function getLoadedProjectile(launcher: WeaponItem): WeaponItem | undefined {
@@ -26,6 +27,28 @@ export function getLoadedProjectile(launcher: WeaponItem): WeaponItem | undefine
 
 function spellEffects(item: WeaponItem): ActiveEffect[] {
   return item.effects.contents.filter((effect: any) => !!effect.system?.spell);
+}
+
+/**
+ * What the spells on a missile and on the weapon firing it do to its damage. It goes on the attack
+ * card when the missile is fired, since the spells may be spent before the damage is rolled.
+ */
+export function missileSpellDamage(
+  weapon: WeaponItem,
+  projectile: WeaponItem | undefined,
+): { attackProjectileDamage: string; attackDamageOverride: string } {
+  const missile = projectile !== weapon ? projectile : undefined;
+  const attackDamageOverride =
+    missile?.system.effect.override.missile.damage || weapon.system.effect.override.missile.damage;
+  const weaponDice =
+    attackDamageOverride ||
+    getNormalizedDamageFormulaAndDamageBonus(weapon.system.usage.missile.damage).damageFormula;
+  return {
+    attackProjectileDamage:
+      weapon.system.getMagicDamageFormula("missile", weaponDice) +
+      (missile?.system.getMagicDamageFormula("missile", "") ?? ""),
+    attackDamageOverride,
+  };
 }
 
 /** The names of the spells active on a projectile, e.g. "Speedart". */

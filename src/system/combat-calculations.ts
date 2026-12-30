@@ -115,20 +115,21 @@ export async function combatOutcome(
       ? attackingWeaponDamageType
       : parryingWeaponDamageType;
 
+  const isAttackingWeapon = weaponDoingDamageDesignation === WeaponDesignation.AttackingWeapon;
   const damageFormula = weaponDoingDamage?.getDamageFormula(
     usage,
     damageDegree,
     weaponDoingDamageDamageType,
-    weaponDoingDamageDesignation === "attackingWeapon" ? attackDamageOverride : "",
+    isAttackingWeapon ? attackDamageOverride : "",
+    // A missile's spells may be spent by now, so its magical damage was set when it was fired
+    isAttackingWeapon && usage === "missile" ? attackProjectileDamage : undefined,
   );
   if (damageFormula == null) {
     requireValue(damageFormula, "Tried to calculate combat outcome without a damage formula");
   }
-  const extraDamageFormula =
-    weaponDoingDamageDesignation === "attackingWeapon"
-      ? formatDamagePart(attackExtraDamage, "RQG.Roll.DamageRoll.ExtraDamage", "+") +
-        attackProjectileDamage
-      : "";
+  const extraDamageFormula = isAttackingWeapon
+    ? formatDamagePart(attackExtraDamage, "RQG.Roll.DamageRoll.ExtraDamage", "+")
+    : "";
   const damageFormulaWithExtraDamage = `${damageFormula}${extraDamageFormula}`;
   const damageBonus = weaponDoingDamage === parryingWeapon ? defenceDamageBonus : attackDamageBonus;
   const damageFormulaWithDb = applyDamageBonusToFormula(damageFormulaWithExtraDamage, damageBonus);

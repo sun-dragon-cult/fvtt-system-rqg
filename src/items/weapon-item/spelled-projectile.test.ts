@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   firedMissilesSettled,
   initSpelledProjectiles,
+  missileSpellDamage,
   projectileLabel,
   spendProjectileSpells,
   splitOffProjectile,
@@ -195,6 +196,37 @@ describe("spendProjectileSpells", () => {
     expect(arrow.deleteEmbeddedDocuments).toHaveBeenCalledWith("ActiveEffect", ["speedart"]);
     expect(actor.deleteEmbeddedDocuments).not.toHaveBeenCalled();
     expect(actor.updateEmbeddedDocuments).not.toHaveBeenCalled();
+  });
+});
+
+describe("missileSpellDamage", () => {
+  const armed = (id: string, magicDamage = 0, override = "") => ({
+    id,
+    system: {
+      usage: { missile: { damage: "1d6+1+db/2" } },
+      effect: { override: { missile: { damage: override } } },
+      getMagicDamageFormula: vi.fn(() => (magicDamage ? `+${magicDamage}` : "")),
+    },
+  });
+
+  it.each([
+    ["a thrown weapon's own spells", armed("dagger", 3), undefined, "+3", ""],
+    ["Firearrow on a thrown weapon", armed("dagger", 0, "3d6"), undefined, "", "3d6"],
+    ["the bow's and the arrow's spells", armed("bow", 2), armed("arrow", 3), "+2+3", ""],
+    ["Firearrow on the arrow", armed("bow"), armed("arrow", 0, "3d6"), "", "3d6"],
+  ])("takes %s", (_label, weapon: any, arrow: any, damage, override) => {
+    expect(missileSpellDamage(weapon, arrow ?? weapon)).toEqual({
+      attackProjectileDamage: damage,
+      attackDamageOverride: override,
+    });
+  });
+
+  it("multiplies the weapon's own dice, without its damage bonus", () => {
+    const dagger: any = armed("dagger");
+
+    missileSpellDamage(dagger, dagger);
+
+    expect(dagger.system.getMagicDamageFormula).toHaveBeenCalledWith("missile", "1d6+1");
   });
 });
 

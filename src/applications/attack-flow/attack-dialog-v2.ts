@@ -47,7 +47,11 @@ import {
   resolveLinkedSkillChanceData,
 } from "@items/weapon-item/weapon-skill-links";
 import { getEquippedProjectileOptions } from "@actors/rqg-actor-sheet-data-prep.ts";
-import { firedMissilesSettled, projectileSpellNames } from "@items/weapon-item/spelled-projectile";
+import {
+  firedMissilesSettled,
+  missileSpellDamage,
+  projectileSpellNames,
+} from "@items/weapon-item/spelled-projectile";
 import { RqgInteractiveRollApplicationBase } from "../app-parts/rqg-interactive-roll-application-base";
 import { DocumentAppsLink } from "../app-parts/document-apps-link";
 import {
@@ -710,10 +714,10 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
         return;
       }
     }
-    // A missile shot from a launcher, as opposed to a thrown weapon
-    const missile = projectileItem !== weaponItem ? projectileItem : undefined;
-    const attackProjectileDamage = missile?.system.getMagicDamageFormula("missile", "") ?? "";
-    const attackDamageOverride = missile?.system.effect.override.missile.damage ?? "";
+    const { attackProjectileDamage, attackDamageOverride } =
+      formDataObject.usageType === "missile"
+        ? missileSpellDamage(weaponItem, projectileItem)
+        : { attackProjectileDamage: "", attackDamageOverride: "" };
 
     const attack: AttackHookData = {
       ...AttackDialogV2.buildAttack(
