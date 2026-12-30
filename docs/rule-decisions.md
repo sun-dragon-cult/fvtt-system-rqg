@@ -122,13 +122,22 @@ _6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
 - **Decision:** the 3 points it costs give Countermagic 1 and 1D3 damage. Each extra point adds the same again, or area.
 - **Other readings:** every point counts, so 3 points give Countermagic 3 and 3D3.
 
-### Create Market strikes tokens hostile to the caster
+### The GM says who enters a Create Market with hostile intent
 
 _6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
 
-- **Rules:** the market reacts to anyone entering with hostile intent, whichever side they are on (RBM p.36).
-- **Decision:** a token hostile to the caster counts as having hostile intent, as for Warding. Other tokens don't.
-- **Why:** the system can't know what someone intends. The GM changes the token's disposition when it matters.
+- **Rules:** the market reacts to anyone entering with hostile intent, whichever side they are on (RBM p.36). Intending to steal from the caster counts (Q&A).
+- **Decision:** the GM is told who enters and picks those with hostile intent. Only they set off the alarm and take damage.
+- **Why:** a hostile token may only want to trade, and a friendly one may plan a theft.
+- **Other readings:** going by whether the token is hostile to the caster, as we do for Warding, which reacts to the caster's enemies.
+
+### Create Market protects everyone inside
+
+_6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
+
+- **Rules:** its Countermagic works against spells cast in from outside (RBM p.36). Whether it leaves out the caster's enemies isn't said.
+- **Decision:** everyone in the market is protected. Warding leaves out the caster's enemies.
+- **Why:** the market is neutral ground.
 
 ### Create Market's extra points are split when it is placed
 
