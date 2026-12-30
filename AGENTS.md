@@ -86,6 +86,8 @@ Run the smallest relevant checks first:
 3. `pnpm typecheck`
 4. `pnpm build` only when needed for integration/build verification
 
+Test file names: `*.test.ts` is a Vitest unit test next to the code it tests; `*.spec.ts` is a Playwright e2e test in `tests/e2e/`, which needs a running Foundry world.
+
 ## CSS & Theming
 
 Foundry themes use `body.theme-dark` / `body.theme-light`. Prefer theme-adaptive CSS variables over static ones:
