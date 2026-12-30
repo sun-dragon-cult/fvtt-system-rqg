@@ -1,0 +1,151 @@
+# Rule decisions
+
+How the RQG system and the wiki module read the rules where the books leave a choice: the rules are
+silent, unclear or contradict each other, or we differ from them on purpose. Rules that are clear
+aren't listed; the code cites their page instead.
+
+These are our readings, not official rulings. Your table may play it differently.
+
+**Sources:** Core = _RuneQuest: Roleplaying in Glorantha_, RBM = _Red Book of Magic_, Q&A = Chaosium's
+answers on the Well of Daliath. RBM wins over Core on magic.
+
+**Adding a decision:** add it in the same PR as the code, with the release it ships in. Cite the page
+and paraphrase the rule rather than quoting it at length. If a decision changes, edit its entry; if
+Chaosium settles the question, follow that and remove the entry.
+
+## Combat
+
+### A magic missile's critical does the maximum normal damage
+
+_6.2.0, [#1421](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1421)_
+
+- **Rules:** Multimissile's extra missiles can't impale or crush but can still do critical damage. No amount is given (RBM p.117). A critical usually does maximum special damage (Core p.206).
+- **Decision:** the weapon's maximum once, ignoring armor.
+- **Why:** the second maximum comes from the impale, which these missiles can't do.
+- **Other readings:** maximum special damage, or rolled damage as for Firearrow (Q&A).
+
+### Parrying a magic missile doesn't damage the thrown weapon
+
+_6.2.0, [#1421](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1421)_
+
+- **Rules:** a parry can damage a thrown weapon, but not a bow (Core p.199). Multimissile isn't mentioned.
+- **Decision:** only parrying the real thrown weapon can damage it.
+- **Why:** the magic missile is a separate thing from the weapon it copies.
+
+### Dullblade also lowers the chance to hit that Bladesharp gives
+
+_6.2.0, [#1079](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1079). Differs from the rules._
+
+- **Rules:** with both on a weapon, Dullblade reduces Bladesharp's damage but not its improved chance to hit (RBM p.110).
+- **Decision:** the two are added together. Bladesharp 4 and Dullblade 3 give +5% and +1 damage.
+- **Why:** each spell keeps one simple effect that doesn't depend on the other.
+
+### Bladesharp and Bludgeon don't work on natural weapons
+
+_6.2.0, [#1392](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1392)_
+
+- **Rules:** they work on any cutting or crushing weapon (RBM p.110). Whether claws and fists count isn't said.
+- **Decision:** natural weapons are excluded. A cestus isn't a natural weapon, so Bludgeon works on it.
+- **Why:** Ironhand is the spell for natural weapons (RBM p.116).
+
+### True Sword works on daggers
+
+_6.2.0, [#1392](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1392)_
+
+- **Rules:** True Sword is the version of the spell for swords (RBM p.100). The Q&A counts daggers as swords for Sword Trance, but doesn't mention True Sword.
+- **Decision:** daggers count as swords for both spells. Sickles don't.
+
+## Casting and resisting spells
+
+### A stronger casting replaces a weaker one of the same spell
+
+_6.2.0, [#1332](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1332). World setting "Recast Spells Take Effect"._
+
+- **Rules:** casting a spell that is already active has no effect (Q&A on Core p.255). That answer is about refreshing the duration and doesn't mention a stronger casting.
+- **Decision:** by default a stronger casting replaces a weaker one, and an equal or weaker one has no effect.
+- **Other readings:** the setting also has "Never", which is the Q&A read literally, and "Always", a house rule where every casting replaces the last.
+
+### Winning as the resisting side can also improve POW
+
+_6.2.0, [#1071](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1071). House rule._
+
+- **Rules:** a successful POW vs. POW resistance roll can lead to a POW gain roll, unless the chance was 95% (Core p.418). The active side is the one that rolls.
+- **Decision:** a target that resists with POW gets the same chance, with the same 95% limit.
+
+### Inviolable reads the resistance table like Harmony
+
+_6.2.0, [#1204](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1204). Differs from the rules._
+
+- **Rules:** Inviolable's text reads the table the other way round, so a higher roll affects more people, and it doesn't match its own example (RBM p.61). The Q&A on whether the caster is affected follows that text.
+- **Decision:** a low roll is good, as for Harmony (RBM p.56) and every other resistance roll.
+- **Why:** the two spells do nearly the same thing, and Harmony's text and example agree.
+
+## Single spells
+
+### Absorption lasts its whole duration
+
+_6.2.0, [#1347](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1347)_
+
+- **Rules:** each point soaks up 1 point of Rune magic or 2 of other magic, and a spell too strong for it takes effect (RBM p.10). Whether the points are used up isn't said.
+- **Decision:** it isn't used up. Until it ends, it soaks up every spell it is strong enough for.
+- **Other reading:** each soaked spell uses up points until none are left.
+
+### Absorption gives 1 magic point per point of spirit magic or sorcery
+
+_6.2.0, [#1347](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1347)_
+
+- **Rules:** 1 point of Rune magic becomes 2 magic points. Nothing is said about other magic (RBM p.10).
+- **Decision:** other magic becomes 1 magic point per point.
+- **Why:** it keeps 1 Rune point worth 2 points of other magic, as in the rest of the spell.
+
+### Absorption's extra magic points are cut to the maximum
+
+_6.2.0, [#1347](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1347). Differs from the rules._
+
+- **Rules:** when the spell ends, magic points above the caster's current POW are lost (RBM p.10).
+- **Decision:** magic points above the caster's _maximum_ are lost.
+- **Why:** the maximum can differ from POW, through effects or for creatures without POW.
+
+### Combined Disruptions meet defenses as one spell
+
+_6.2.0, [#1227](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1227)_
+
+- **Rules:** Multispell can combine Disruptions into one attack (RBM p.66). How that meets Countermagic isn't said.
+- **Decision:** it counts as one spell with the combined points, so three Disruptions count as 3 points.
+- **Other reading:** each Disruption meets Countermagic as its own 1-point spell.
+
+### Fireblade can't be cast on a weapon with True Sword
+
+_6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
+
+- **Rules:** the Q&A says True Sword would probably end a Fireblade. It doesn't cover the opposite order.
+- **Decision:** True Sword replaces Fireblade, and Fireblade has no effect on a weapon that has True Sword.
+
+### Lock and Detect Honor aren't stackable
+
+_6.2.0, [#1385](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1385). Differs from the rules._
+
+- **Rules:** both are printed as Stackable (Lock: RBM p.63), but nothing says what more Rune points would do.
+- **Decision:** they can't be stacked.
+- **Why:** stacking would only waste Rune points. Lock gets its strength from magic points.
+
+### Shake Earth covers a circle
+
+_6.2.0, [#1168](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1168)_
+
+- **Rules:** only the size of the area is given, not its shape (RBM p.77).
+- **Decision:** a circle with that area.
+
+### A ward's alarm is heard within 500 m
+
+_6.2.0, [#1168](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1168)_
+
+- **Rules:** crossing a ward sets off a loud noise. No range is given (RBM p.102).
+- **Decision:** 500 m, stopped by walls that block sound. Sanctify's alarm works the same way.
+
+## Left to the GM
+
+The system doesn't enforce these, because the rules leave too much open.
+
+- **Dismiss Magic** without a named target removes defensive spells first (RBM p.44), but which spells are defensive isn't listed. The target's owner picks the spell.
+- **Fanaticism** only allows attack spells (RBM p.114), but which spells those are isn't listed.
