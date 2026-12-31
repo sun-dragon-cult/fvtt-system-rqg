@@ -10,6 +10,7 @@ import { castPoints, effectRemovalCost, listSpellEffects } from "../spell-effect
 import { summon } from "../spell-effects/summon";
 import { giveControl } from "../spell-effects/spell-control";
 import { dealSpellDamage } from "../spell-effects/spell-damage";
+import { attachSpellTemplate, type SpellApplyScope } from "../spell-effects/apply-spell-effect";
 import { postMagicMissiles as postAttackMagicMissiles } from "../../applications/attack-flow/magic-missiles";
 import type { MissileFiredScope } from "../spell-effects/spell-behavior";
 import * as rolls from "./api-rolls";
@@ -65,6 +66,13 @@ export function createRqgApi() {
       summon,
       giveControl,
       dealDamage: dealSpellDamage,
+      /**
+       * Attach the spell's effect template to the target, as Apply does without an `apply`; change
+       * `scope.duration` to give the effect another duration.
+       *
+       * @public since 6.2.0
+       */
+      attachEffect: (scope: SpellApplyScope) => attachSpellTemplate(scope),
       createArea,
       placeLight,
       pickLocation: pickSpellLocation,

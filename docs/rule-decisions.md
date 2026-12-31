@@ -153,6 +153,23 @@ _6.2.0, [#1383](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1383)_
 - **Rules:** +3 DEX, −1 strike rank and +5% to Agility, Manipulation and Stealth skills (RBM p.111). The Q&A says these are flat and don't follow from the new DEX.
 - **Decision:** the chances of Dodge and Jump that come from DEX don't rise with the 3 DEX. They get the +5% like other Agility skills.
 
+### Dispel Magic and Dismiss Magic take spells that protect their target first
+
+_6.2.0, [wiki #62](https://github.com/sun-dragon-cult/fvtt-module-wiki-rqg-private/issues/62)_
+
+- **Rules:** without a named target, defensive spells go first (RBM p.44, p.112). Which spells are defensive isn't listed.
+- **Decision:** spells that protect their target from attacks, spells or spirits: Absorption, Bear's Skin, Countermagic, Earth Shield, Fearless, Protection, Reflection, Shield, Shimmer, Spirit Block and Spirit Screen. Each effect has a "Defensive Spell" checkbox, so other modules and GMs can mark theirs.
+- **Other readings:** Berserker gives Countermagic, but is mainly an attack spell, so it isn't included.
+
+### Earthpower's POW stays, but only replaces lost POW
+
+_6.2.0, [wiki #61](https://github.com/sun-dragon-cult/fvtt-module-wiki-rqg-private/issues/61)_
+
+- **Rules:** the POW disappears at the end of the spell's duration (Core p.327), but the spell is Instant and the Red Book leaves that sentence out (RBM p.44). POW that hasn't been depleted doesn't increase (Q&A).
+- **Decision:** the POW stays. The caster says how much lost POW to restore, up to 1 for the first 3 Rune points and 1 for each extra one. The magic points can go above the maximum.
+- **Why:** the Red Book wins over Core on magic, and the limit to lost POW stops it from being used to gain POW.
+- **Other readings:** the POW goes away after 15 minutes or when the danger is over.
+
 ### Extension leaves the timing to the GM
 
 _6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
@@ -190,6 +207,13 @@ _6.2.0, [#1381](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1381)_
 - **Rules:** Visibility isn't subject to the normal rules for Dispel, Neutralize or Dismiss Magic (RBM p.122). What applies instead isn't said.
 - **Decision:** Dispel Magic and Dismiss Magic don't offer it, like Lock (RBM p.63) and Ban (Q&A), which can't be dispelled at all.
 
+### Mindblast stops its victim from acting
+
+_6.2.0, [wiki #61](https://github.com/sun-dragon-cult/fvtt-module-wiki-rqg-private/issues/61)_
+
+- **Rules:** INT is 0 and the victim is in a vegetative state (RBM p.64). What that prevents isn't said.
+- **Decision:** they can't attack, defend or cast spells, as with Sleep. On a target without a head, the damage of a special success strikes a random location.
+
 ### Morale ends at 06:00 or 18:00
 
 _6.2.0, [#1390](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1390)_
@@ -215,6 +239,7 @@ _6.2.0, [#1168](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1168)_
 
 The system doesn't enforce these, because the rules leave too much open.
 
-- **Dismiss Magic** without a named target removes defensive spells first (RBM p.44), but which spells are defensive isn't listed. The target's owner picks the spell.
+- **Dispel Magic and Dismiss Magic:** the target's owner picks which spells are removed. The dialog only suggests a selection.
+- **Restore Health** restores lost characteristic points, except those lost to death (RBM p.73) or Divine Intervention (Q&A). The system doesn't record losses, so whoever applies the spell must not go above the value before the loss.
 - **Fanaticism** only allows attack spells (RBM p.114), but which spells those are isn't listed.
 - **Inviolable** only affects members of Ernalda, her associated cults and husband-protectors (RBM p.61, Q&A). The card lists everyone the roll overcame, and the GM applies it to those members.

@@ -82,6 +82,11 @@ function rqgActiveEffectSchemaFields() {
     // p.62): a cast removes them, and they have no effect while this one is active. Only this side
     // lists them.
     counteractsSpellRqidLinks: rqidLinkArraySchemaField(),
+    // Protects its target from attacks, spells or spirits, so Dispel Magic and Dismiss Magic remove
+    // it first (RBM p.44, 112).
+    defensive: new BooleanField({ initial: false }),
+    // Can't be removed by Dispel Magic or Dismiss Magic, e.g. Lock (RBM p.63).
+    undispellable: new BooleanField({ initial: false }),
     // Set on a copy applied by a cast: what was cast, by whom and how strongly.
     spell: new SchemaField(spellProvenanceFields(), { nullable: true, initial: null }),
   } as const;
@@ -104,5 +109,7 @@ export class RqgActiveEffectDataModel extends ActiveEffectTypeDataModelBase {
   declare cancelsSpellRqidLinks: foundry.data.fields.SchemaField.InitializedData<RqgActiveEffectSchemaFields>["cancelsSpellRqidLinks"];
   declare supersedesSpellRqidLinks: foundry.data.fields.SchemaField.InitializedData<RqgActiveEffectSchemaFields>["supersedesSpellRqidLinks"];
   declare counteractsSpellRqidLinks: foundry.data.fields.SchemaField.InitializedData<RqgActiveEffectSchemaFields>["counteractsSpellRqidLinks"];
+  declare defensive: boolean;
+  declare undispellable: boolean;
   declare spell: foundry.data.fields.SchemaField.InitializedData<RqgActiveEffectSchemaFields>["spell"];
 }
