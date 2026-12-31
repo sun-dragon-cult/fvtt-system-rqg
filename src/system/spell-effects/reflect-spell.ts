@@ -1,8 +1,7 @@
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import type { RqgItem } from "@items/rqg-item.ts";
 import { spellApplyScope, type SpellEffectCast } from "./apply-spell-effect";
-import { groupEffectsByHook } from "./incoming-spell";
-import { spellBehaviorForEffect } from "./spell-behavior";
+import { actorEffectsByHook } from "./incoming-spell";
 
 /**
  * Whether one of the target's spell effects sends a spell back at its caster after the target's
@@ -15,10 +14,7 @@ export async function reflectsSpell(
   targetName: string,
   cast: SpellEffectCast,
 ): Promise<boolean> {
-  const groups = groupEffectsByHook(
-    targetActor.allApplicableEffects() as Iterable<ActiveEffect & { active: boolean }>,
-    (effect) => spellBehaviorForEffect(effect)?.onResisted,
-  );
+  const groups = actorEffectsByHook(targetActor, (behavior) => behavior.onResisted);
   const scope = spellApplyScope(spell, targetActor, targetName, cast);
   for (const [onResisted, effects] of groups) {
     const result = await onResisted({ ...scope, effects });

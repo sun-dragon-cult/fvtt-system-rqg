@@ -238,4 +238,46 @@ describe("CharacterDataModel.prepareDerivedData", () => {
       expect(preparedRate(null, 21)).toBe(0);
     });
   });
+
+  describe("with active effects", () => {
+    const prepared = (change: (system: ReturnType<typeof buildSystem>) => void) => {
+      const model = new CharacterDataModel({});
+      const system = buildSystem();
+      change(system);
+      Object.assign(model as object, system);
+      model.prepareDerivedData();
+      return model as any;
+    };
+
+    it("keeps the DEX strike rank at 0 or more", () => {
+      const model = prepared((system) => {
+        system.characteristics.dexterity.value = 19;
+        system.effect.add.dexStrikeRank = -1;
+      });
+      expect(model.attributes.dexStrikeRank).toBe(0);
+    });
+
+    it("leaves strike rank and skills to the effect when it raises DEX like Coordination", () => {
+      const before = prepared((system) => {
+        system.characteristics.dexterity.value = 9;
+      });
+      const during = prepared((system) => {
+        system.characteristics.dexterity.value = 9 + 3;
+        system.effect.add.derivedDexterity = -3;
+      });
+      expect(during.characteristics.dexterity.value).toBe(12);
+      expect(during.attributes.dexStrikeRank).toBe(before.attributes.dexStrikeRank);
+      expect(during.skillCategoryModifiers).toEqual(before.skillCategoryModifiers);
+    });
+
+    it("raises the damage bonus one step when an effect raises STR like Strength", () => {
+      const model = prepared((system) => {
+        system.characteristics.strength.value = 7 + 8;
+        system.characteristics.size.value = 8;
+        system.effect.add.damageBonusStrength = -8;
+        system.effect.add.damageBonusSteps = 1;
+      });
+      expect(model.attributes.damageBonus).toBe("1d4");
+    });
+  });
 });

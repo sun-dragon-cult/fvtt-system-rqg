@@ -6,7 +6,7 @@ import { callRqgHook } from "../fvtt-type-compat";
 import { holdsRegion } from "./spell-anchor";
 import { RqgLogger } from "../logging/rqg-logger";
 import type { RqgItem } from "@items/rqg-item.ts";
-import type { RqgActor } from "@actors/rqg-actor.ts";
+import type { DamageResult, RqgActor } from "@actors/rqg-actor.ts";
 import type { AbilityItem } from "@item-model/item-types.ts";
 import type { SpellItem } from "@item-model/spell.ts";
 import type { WeaponItem } from "@item-model/weapon-data-model.ts";
@@ -52,6 +52,16 @@ export type MissileFiredScope = {
 export type SpellNotAppliedScope = SpellApplyScope & {
   /** The cast roll failed, the target's resistance held, or a protective spell stopped it. */
   reason: SpellNotAppliedReason;
+};
+
+/**
+ * The scope `onDamaged` runs with, on the client that dealt the damage. `effects` are the actor's
+ * active effects sharing that hook.
+ */
+export type SpellDamagedScope = {
+  targetActor: RqgActor;
+  effects: ActiveEffect[];
+  result: DamageResult;
 };
 
 /** The scope `onEnd` runs with, on the active GM's client, when a spell effect expires or is deleted. */
@@ -123,6 +133,11 @@ export type SpellBehavior = SpellRollEntries & {
   /** Runs for a spell's effects when another spell is applied to their actor from outside. */
   onIncomingSpell?(scope: IncomingSpellScope): Promise<{ outcome: "stopped" | "pass" }>;
   /**
+   * Runs for a spell's effects when another spell from outside got past every barrier and
+   * `onIncomingSpell` of their actor, whether or not the actor then resists it.
+   */
+  onSpellReached?(scope: IncomingSpellScope): Promise<void>;
+  /**
    * The layer this spell's effects give against spells cast at their actor from outside. The
    * layers are walked before `onIncomingSpell` runs; see `spellEffects.barrierPriorities`.
    */
@@ -161,6 +176,11 @@ export type SpellBehavior = SpellRollEntries & {
    * run it.
    */
   onNotApplied?(scope: SpellNotAppliedScope): Promise<void>;
+  /**
+   * Runs for a spell's effects when damage dealt with `actor.damage` gets through their actor's
+   * armor, on the client that dealt it.
+   */
+  onDamaged?(scope: SpellDamagedScope): Promise<void>;
   /** Runs when one of the spell's effects expires or is deleted. */
   onEnd?(scope: SpellEndScope): Promise<void>;
   /** Run `apply` on the active GM's client, e.g. because it creates tokens, which players may not. */
@@ -185,11 +205,13 @@ const actingHookNames = [
   "barrier",
   "areaBarrier",
   "onIncomingSpell",
+  "onSpellReached",
   "onResisted",
   "onAreaEnter",
   "onAreaExit",
   "onSpellAcross",
   "onMissileFired",
+  "onDamaged",
   "onEnd",
 ] as const satisfies readonly (keyof SpellBehavior)[];
 
@@ -273,21 +295,11 @@ export async function guardSpellBehavior<T>(
   );
 }
 
-type HookKind =
-  | "apply"
-  | "onIncomingSpell"
-  | "onResisted"
-  | "onNotApplied"
-  | "onEnd"
-  | "onAreaEnter"
-  | "onAreaExit"
-  | "onSpellAcross"
-  | "onMissileFired";
-
 // Per function, so spells registering the same hook (Countermagic and Shield) still share it
-const guardedHooks: Record<HookKind, WeakMap<object, (scope: any) => Promise<any>>> = {
+const guardedHooks = {
   apply: new WeakMap(),
   onIncomingSpell: new WeakMap(),
+  onSpellReached: new WeakMap(),
   onResisted: new WeakMap(),
   onNotApplied: new WeakMap(),
   onEnd: new WeakMap(),
@@ -295,7 +307,13 @@ const guardedHooks: Record<HookKind, WeakMap<object, (scope: any) => Promise<any
   onAreaExit: new WeakMap(),
   onSpellAcross: new WeakMap(),
   onMissileFired: new WeakMap(),
-};
+  onDamaged: new WeakMap(),
+} satisfies Record<string, WeakMap<object, (scope: any) => Promise<any>>>;
+
+type HookKind = keyof typeof guardedHooks;
+
+/** Names the effect whose code it is, not the spell or damage that set it off. */
+const effectNameOf = (scope: { effects: ActiveEffect[] }): string => scope.effects[0]?.name ?? "";
 
 function guarded<F extends (scope: any) => Promise<any>>(
   kind: HookKind,
@@ -427,13 +445,9 @@ function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavio
       (scope) => scope.spell.name ?? "",
       (result) => spellEffectOutcomes.includes(result?.outcome ?? ""),
     ),
-    // Names the protective effect whose code it is, not the incoming spell
-    onIncomingSpell: guarded(
-      "onIncomingSpell",
-      behavior.onIncomingSpell,
-      (scope) => scope.effects[0]?.name ?? "",
-    ),
-    onResisted: guarded("onResisted", behavior.onResisted, (scope) => scope.effects[0]?.name ?? ""),
+    onIncomingSpell: guarded("onIncomingSpell", behavior.onIncomingSpell, effectNameOf),
+    onSpellReached: guarded("onSpellReached", behavior.onSpellReached, effectNameOf),
+    onResisted: guarded("onResisted", behavior.onResisted, effectNameOf),
     onNotApplied: guarded("onNotApplied", behavior.onNotApplied, (scope) => scope.spell.name ?? ""),
     onEnd: guarded("onEnd", behavior.onEnd, (scope) => scope.effect.name ?? ""),
     onAreaEnter: guarded("onAreaEnter", behavior.onAreaEnter, (scope) => scope.spell.name ?? ""),
@@ -443,11 +457,8 @@ function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavio
       behavior.onSpellAcross,
       (scope) => scope.spell.name ?? "",
     ),
-    onMissileFired: guarded(
-      "onMissileFired",
-      behavior.onMissileFired,
-      (scope) => scope.effects[0]?.name ?? "",
-    ),
+    onMissileFired: guarded("onMissileFired", behavior.onMissileFired, effectNameOf),
+    onDamaged: guarded("onDamaged", behavior.onDamaged, effectNameOf),
     barrier: behavior.barrier,
     areaBarrier: behavior.areaBarrier,
     runAsGm: behavior.runAsGm,

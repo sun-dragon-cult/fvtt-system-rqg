@@ -390,6 +390,18 @@
                 "label": "DEX strike rank modifier",
                 "hint": "Added to the DEX strike rank."
               },
+              "derivedDexterity": {
+                "label": "DEX modifier for calculated values",
+                "hint": "Added to DEX only when the strike rank, the skill category modifiers, Dodge and Jump are calculated from it. An effect that raises DEX but states those bonuses itself writes the same amount here as a negative number."
+              },
+              "damageBonusStrength": {
+                "label": "STR modifier for the damage bonus",
+                "hint": "Added to STR only when the damage bonus is calculated from it. An effect that raises STR but states the damage bonus itself writes the same amount here as a negative number."
+              },
+              "damageBonusSteps": {
+                "label": "Damage bonus steps",
+                "hint": "Steps up the Damage Bonus table. Only counts when STR+SIZ, with the STR modifier for the damage bonus, is 40 or less."
+              },
               "magicPoints": {
                 "max": {
                   "label": "Maximum magic points modifier",
@@ -857,7 +869,8 @@
         "RunAsGmFromTokenHud": "Only the GM can apply {spellName} from the token HUD. Cast it from the spell instead.",
         "Damage": {
           "Strikes": "{spellName} strikes {targetName}",
-          "StrikesIgnoringArmor": "{spellName} strikes {targetName}, ignoring armor"
+          "StrikesIgnoringArmor": "{spellName} strikes {targetName}, ignoring armor",
+          "StrikesMagicalArmor": "{spellName} strikes {targetName}, against {armorPoints} points of magical armor"
         },
         "Summon": {
           "Folder": "Summoned",

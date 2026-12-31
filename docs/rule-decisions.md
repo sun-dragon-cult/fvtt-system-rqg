@@ -146,6 +146,13 @@ _6.2.0, [#1378](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1378)_
 - **Rules:** each point beyond the third adds strength or another 100 square meters (RBM p.36). When the caster chooses isn't said.
 - **Decision:** the caster chooses when placing the market, and can put some points in each. The choice is then fixed.
 
+### Coordination gives Dodge and Jump only the flat bonus
+
+_6.2.0, [#1383](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1383)_
+
+- **Rules:** +3 DEX, −1 strike rank and +5% to Agility, Manipulation and Stealth skills (RBM p.111). The Q&A says these are flat and don't follow from the new DEX.
+- **Decision:** the chances of Dodge and Jump that come from DEX don't rise with the 3 DEX. They get the +5% like other Agility skills.
+
 ### Extension leaves the timing to the GM
 
 _6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
@@ -168,6 +175,20 @@ _6.2.0, [#1385](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1385).
 - **Rules:** both are printed as Stackable (Lock: RBM p.63), but nothing says what more Rune points would do.
 - **Decision:** they can't be stacked.
 - **Why:** stacking would only waste Rune points. Lock gets its strength from magic points.
+
+### Sleep ends for spells that are resisted
+
+_6.2.0, [#1391](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1391)_
+
+- **Rules:** the sleeper wakes if injured or if a hostile spell is targeted on them (RBM p.119). Which spells are hostile isn't said.
+- **Decision:** a hostile spell is one the target gets a resistance roll against, even if they resist it. Fanaticism, Flight, Teleportation and Sleep don't count. A spell stopped by a defense like Countermagic doesn't wake the sleeper.
+
+### Visibility can't be dispelled
+
+_6.2.0, [#1381](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1381)_
+
+- **Rules:** Visibility isn't subject to the normal rules for Dispel, Neutralize or Dismiss Magic (RBM p.122). What applies instead isn't said.
+- **Decision:** Dispel Magic and Dismiss Magic don't offer it, like Lock (RBM p.63) and Ban (Q&A), which can't be dispelled at all.
 
 ### Morale ends at 06:00 or 18:00
 
@@ -196,3 +217,4 @@ The system doesn't enforce these, because the rules leave too much open.
 
 - **Dismiss Magic** without a named target removes defensive spells first (RBM p.44), but which spells are defensive isn't listed. The target's owner picks the spell.
 - **Fanaticism** only allows attack spells (RBM p.114), but which spells those are isn't listed.
+- **Inviolable** only affects members of Ernalda, her associated cults and husband-protectors (RBM p.61, Q&A). The card lists everyone the roll overcame, and the GM applies it to those members.

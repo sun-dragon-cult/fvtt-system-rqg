@@ -1,3 +1,4 @@
+import { dexterityForDerivedValues } from "../data-model/actor-data/derived-character-values";
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import { PassionSheet } from "./passion-item/passion-sheet";
 import { PassionSheetV2 } from "./passion-item/passion-sheet-v2";
@@ -470,7 +471,7 @@ export class RqgItem extends Item {
       assertDocumentSubType<CharacterActor>(this.parent, ActorTypeEnum.Character);
       // Update the baseChance for Dodge & Jump skills that depend on actor DEX
       const itemRqid = this.getFlag(systemId, "documentRqidFlags")?.id;
-      const actorDex = this.parent.system.characteristics.dexterity.value ?? 0;
+      const actorDex = dexterityForDerivedValues(this.parent.system) ?? 0;
       const newBaseChance =
         itemRqid === CONFIG.RQG.skillRqid.dodge
           ? dodgeBaseChance(actorDex)
