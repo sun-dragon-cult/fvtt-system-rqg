@@ -71,6 +71,49 @@ export class RqgActiveEffect extends ActiveEffect<ActiveEffect.SubType> {
       "renderActiveEffectConfig",
       (app: foundry.applications.sheets.ActiveEffectConfig, html: HTMLElement | JQuery) => {
         const effect = app.document;
+        const system = effect.system as RqgActiveEffectDataModel | undefined;
+        const form = html instanceof HTMLElement ? html : (html.get(0) as HTMLElement | undefined);
+        const disabledGroup = form
+          ?.querySelector<HTMLInputElement>('input[name="disabled"]')
+          ?.closest(".form-group");
+        // An effect outside an actor or item is a template, or about to become one
+        const isSpellEffect = !!system?.spell || !!system?.spellTarget || !effect.parent;
+        if (
+          !system ||
+          !isSpellEffect ||
+          !disabledGroup ||
+          form?.querySelector('[name="system.defensive"]')
+        ) {
+          return;
+        }
+        for (const [field, label, hint] of [
+          [
+            "defensive",
+            localize("RQG.Foundry.ActiveEffect.Defensive"),
+            localize("RQG.Foundry.ActiveEffect.DefensiveHint"),
+          ],
+          [
+            "undispellable",
+            localize("RQG.Foundry.ActiveEffect.Undispellable"),
+            localize("RQG.Foundry.ActiveEffect.UndispellableHint"),
+          ],
+        ] as const) {
+          const group = document.createElement("div");
+          group.classList.add("form-group");
+          group.innerHTML = `
+            <label>${label}</label>
+            <input type="checkbox" name="system.${field}" ${system[field] ? "checked" : ""}>
+            <p class="hint">${hint}</p>
+          `;
+          disabledGroup.before(group);
+        }
+      },
+    );
+
+    Hooks.on(
+      "renderActiveEffectConfig",
+      (app: foundry.applications.sheets.ActiveEffectConfig, html: HTMLElement | JQuery) => {
+        const effect = app.document;
         if (!RqgActiveEffect.#isOnPhysicalItem(effect)) {
           return;
         }

@@ -59,6 +59,7 @@ describe("game.system.api", () => {
         },
         "spellEffects": {
           "applyAreaEffect": "function",
+          "attachEffect": "function",
           "barrierPriorities": {
             "area": 100,
             "consumable": 200,
