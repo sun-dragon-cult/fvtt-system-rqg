@@ -1,9 +1,10 @@
-import { activateChatTab, isTruthy, localize, toSignedString } from "../../system/util";
+import { activateChatTab, localize } from "../../system/util";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import { calculateAbilitySuccessLevel } from "../ability-roll/calculate-ability-success-level";
 import { AbilitySuccessLevelEnum } from "../ability-roll/ability-roll.defs";
 import type { CharacteristicRollOptions } from "./characteristic-roll.types.ts";
 import { DEFAULT_DIFFICULTY } from "./characteristic-roll.types.ts";
+import { chatModifiers } from "../chat-modifiers";
 import type { AnyObject, EmptyObject } from "fvtt-types/utils";
 
 import Roll = foundry.dice.Roll;
@@ -79,16 +80,12 @@ export class CharacteristicRoll<D extends AnyObject = EmptyObject> extends Roll<
 
   // Html for what modifiers are applied
   override async getTooltip(): Promise<string> {
-    const modifiers = this.options.modifiers ?? [];
-    const nonzeroSignedModifiers = modifiers
-      .filter((m) => isTruthy(m.value))
-      .map((m: any) => ({ ...m, value: toSignedString(Number(m.value)) }));
     return foundry.applications.handlebars.renderTemplate(templatePaths.characteristicRollTooltip, {
       characteristicName: localize(`RQG.Actor.Characteristics.${this.options.characteristicName}`),
       characteristicValue: this.options.characteristicValue,
       difficulty: this.options.difficulty ?? DEFAULT_DIFFICULTY,
       difficultyName: this.getDifficultyName(this.options.difficulty ?? DEFAULT_DIFFICULTY),
-      modifiers: nonzeroSignedModifiers,
+      modifiers: chatModifiers(this.options.modifiers),
       speakerUuid: ChatMessage.getSpeakerActor(this.options.speaker)?.uuid, // Used for hiding parts
     });
   }

@@ -1,14 +1,9 @@
 import { applySureHit, calculateAbilitySuccessLevel } from "./calculate-ability-success-level";
-import {
-  activateChatTab,
-  isTruthy,
-  localize,
-  localizeItemType,
-  toSignedString,
-} from "../../system/util";
+import { activateChatTab, localize, localizeItemType } from "../../system/util";
 import { AbilitySuccessLevelEnum } from "./ability-roll.defs";
 import { templatePaths } from "../../system/load-handlebars-templates";
 import type { AbilityRollOptions } from "./ability-roll.types";
+import { chatModifiers } from "../chat-modifiers";
 import type { AnyObject, EmptyObject } from "fvtt-types/utils";
 
 import Roll = foundry.dice.Roll;
@@ -85,13 +80,9 @@ export class AbilityRoll<D extends AnyObject = EmptyObject> extends Roll<D> {
 
   // Html for what modifiers are applied
   override async getTooltip(): Promise<string> {
-    const modifiers = this.options.modifiers ?? [];
-    const nonzeroSignedModifiers = modifiers
-      .filter((m) => isTruthy(m.value))
-      .map((m: any) => ({ ...m, value: toSignedString(Number(m.value)) }));
     return foundry.applications.handlebars.renderTemplate(templatePaths.abilityRollTooltip, {
       naturalSkill: this.options.naturalSkill,
-      modifiers: nonzeroSignedModifiers,
+      modifiers: chatModifiers(this.options.modifiers),
       speakerUuid: ChatMessage.getSpeakerActor(this.options.speaker)?.uuid,
     });
   }

@@ -1,6 +1,11 @@
 import type { AbilitySuccessLevelEnum } from "./ability-roll.defs";
 
-export type Modifier = { description: string; value: number };
+export type Modifier = {
+  description: string;
+  value: number;
+  /** Shorter text for the chat message of an ability or characteristic roll. */
+  chatDescription?: string;
+};
 
 export type AbilityRollOptions = Partial<Roll.Options> & {
   naturalSkill: number; // Unmodified chance

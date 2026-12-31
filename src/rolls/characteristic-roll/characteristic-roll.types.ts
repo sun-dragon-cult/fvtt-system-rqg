@@ -1,4 +1,4 @@
-export type Modifier = { description: string; value: number };
+import type { Modifier } from "../ability-roll/ability-roll.types";
 
 /** Default difficulty multiplier for characteristic rolls (×5) */
 export const DEFAULT_DIFFICULTY = 5;
