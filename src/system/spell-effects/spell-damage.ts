@@ -15,15 +15,15 @@ export function magicalArmorPoints(location: HitLocationItem): number {
 
 /**
  * Roll a spell's damage and the hit location it strikes, shown like an attack's, then deal it to
- * the target once the dice have landed. `armorPoints: 0` for damage armor doesn't stop, and
- * `magicalArmorOnly` for damage only armor from spells stops; the location's own armor counts when
- * both are left out. Run as the GM when the target isn't the user's.
+ * the target once the dice have landed. `armorPoints` is 0 for damage armor doesn't stop, and
+ * "magical" for damage only armor from spells stops; the location's own armor counts when it's left
+ * out. Run as the GM when the target isn't the user's.
  *
  * @public since 6.2.0
  */
 export async function dealSpellDamage(
   scope: SpellApplyScope,
-  options: { formula: string; armorPoints?: number; magicalArmorOnly?: boolean },
+  options: { formula: string; armorPoints?: number | "magical" },
 ): Promise<DamageResult> {
   const { spell, targetActor, targetName, cast } = scope;
   const casterUuid = actorRefUuid(cast.caster);
@@ -43,11 +43,12 @@ export async function dealSpellDamage(
     },
   ).evaluate();
   const location = targetActor.getHitLocationByRoll(hitLocationRoll.total ?? 0);
-  const armorPoints = options.magicalArmorOnly ? magicalArmorPoints(location) : options.armorPoints;
+  const armorPoints =
+    options.armorPoints === "magical" ? magicalArmorPoints(location) : options.armorPoints;
   const flavorKey =
     armorPoints === 0
       ? "RQG.ChatMessage.SpellCast.Damage.StrikesIgnoringArmor"
-      : options.magicalArmorOnly
+      : options.armorPoints === "magical"
         ? "RQG.ChatMessage.SpellCast.Damage.StrikesMagicalArmor"
         : "RQG.ChatMessage.SpellCast.Damage.Strikes";
   // Without content, Foundry shows the rolls the way the attack card does

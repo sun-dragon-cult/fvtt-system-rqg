@@ -18,7 +18,11 @@ describe("runOnDamaged", () => {
 
     await runOnDamaged(actor, result);
 
-    expect(onDamaged).toHaveBeenCalledExactlyOnceWith({ actor, effects: [sleep], result });
+    expect(onDamaged).toHaveBeenCalledExactlyOnceWith({
+      targetActor: actor,
+      effects: [sleep],
+      result,
+    });
   });
 });
 

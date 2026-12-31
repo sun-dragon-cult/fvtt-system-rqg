@@ -83,6 +83,7 @@ import { cloneActorFromTemplate } from "../system/api/actor-template-api";
 import { RqgLogger } from "../system/logging/rqg-logger";
 import { type CastableSpell, getCastableSpells } from "../system/castable-spells";
 import { ERR } from "../system/error-registry";
+import { runOnDamaged } from "../system/spell-effects/spell-damaged";
 
 import Actor = foundry.documents.Actor;
 
@@ -993,7 +994,6 @@ export class RqgActor extends Actor {
         }) + incapacitatingText,
       whisper: usersIdsThatOwnActor(this),
     });
-    const { runOnDamaged } = await import("../system/spell-effects/spell-damaged");
     await runOnDamaged(this, result);
     return result;
   }
