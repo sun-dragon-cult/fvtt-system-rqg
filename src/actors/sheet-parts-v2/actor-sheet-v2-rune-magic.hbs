@@ -51,18 +51,22 @@
             </span>
           {{/if}}
           {{#if system.enrichedHolyDays}}
-            <span data-tooltip-html="{{system.enrichedHolyDays}}"><b>{{localize "RQG.Actor.RuneMagic.HolyDays"}}</b> {{{system.enrichedHolyDays}}}</span>
+            <div class="cult-text"><b>{{localize "RQG.Actor.RuneMagic.HolyDays"}}</b> {{{system.enrichedHolyDays}}}</div>
           {{/if}}
-          {{#if system.enrichedGifts}}
-            <span data-tooltip-html="{{system.enrichedGifts}}"><b>{{localize "RQG.Actor.RuneMagic.Gifts"}}</b> {{{system.enrichedGifts}}}</span>
-          {{/if}}
-          {{#if system.enrichedGeases}}
-            <span data-tooltip-html="{{system.enrichedGeases}}"><b>{{localize "RQG.Actor.RuneMagic.Geases"}}</b> {{{system.enrichedGeases}}}</span>
-          {{/if}}
-          <div class="joined-cults" data-tooltip-html="{{system.enrichedJoinedCults}}" {{#if system.descriptionRqidLink.rqid}}data-rqid-link="{{system.descriptionRqidLink.rqid}}"{{/if}}>
+          <div class="joined-cults" {{#if system.descriptionRqidLink.rqid}}data-rqid-link="{{system.descriptionRqidLink.rqid}}"{{/if}}>
             {{{system.enrichedJoinedCults}}}
           </div>
           </div>{{!-- cult-meta-row --}}
+          {{#if (or system.enrichedGifts system.enrichedGeases)}}
+            <div class="gifts-geases">
+              {{#if system.enrichedGifts}}
+                <div class="cult-text"><b>{{localize "RQG.Actor.RuneMagic.Gifts"}}</b> {{{system.enrichedGifts}}}</div>
+              {{/if}}
+              {{#if system.enrichedGeases}}
+                <div class="cult-text"><b>{{localize "RQG.Actor.RuneMagic.Geases"}}</b> {{{system.enrichedGeases}}}</div>
+              {{/if}}
+            </div>
+          {{/if}}
         </div>
       </div>
 
