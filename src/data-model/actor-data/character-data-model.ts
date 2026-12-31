@@ -401,7 +401,7 @@ export class CharacterDataModel extends RqgActorDataModel<CharacterSchema> {
     system.attributes.dexStrikeRank =
       characteristicDerived.dexStrikeRank == null
         ? null
-        : characteristicDerived.dexStrikeRank + system.effect.add.dexStrikeRank;
+        : Math.max(0, characteristicDerived.dexStrikeRank + system.effect.add.dexStrikeRank);
 
     // Effects that halve movement round down
     for (const locomotion of Object.values(LocomotionEnum)) {

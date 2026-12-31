@@ -129,6 +129,11 @@ export type SpellBehavior = SpellRollEntries & {
   /** Runs for a spell's effects when another spell is applied to their actor from outside. */
   onIncomingSpell?(scope: IncomingSpellScope): Promise<{ outcome: "stopped" | "pass" }>;
   /**
+   * Runs for a spell's effects when another spell from outside got past every barrier and
+   * `onIncomingSpell` of their actor, whether or not the actor then resists it.
+   */
+  onSpellReached?(scope: IncomingSpellScope): Promise<void>;
+  /**
    * The layer this spell's effects give against spells cast at their actor from outside. The
    * layers are walked before `onIncomingSpell` runs; see `spellEffects.barrierPriorities`.
    */
@@ -196,6 +201,7 @@ const actingHookNames = [
   "barrier",
   "areaBarrier",
   "onIncomingSpell",
+  "onSpellReached",
   "onResisted",
   "onAreaEnter",
   "onAreaExit",
@@ -288,6 +294,7 @@ export async function guardSpellBehavior<T>(
 type HookKind =
   | "apply"
   | "onIncomingSpell"
+  | "onSpellReached"
   | "onResisted"
   | "onNotApplied"
   | "onEnd"
@@ -301,6 +308,7 @@ type HookKind =
 const guardedHooks: Record<HookKind, WeakMap<object, (scope: any) => Promise<any>>> = {
   apply: new WeakMap(),
   onIncomingSpell: new WeakMap(),
+  onSpellReached: new WeakMap(),
   onResisted: new WeakMap(),
   onNotApplied: new WeakMap(),
   onEnd: new WeakMap(),
@@ -445,6 +453,11 @@ function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavio
     onIncomingSpell: guarded(
       "onIncomingSpell",
       behavior.onIncomingSpell,
+      (scope) => scope.effects[0]?.name ?? "",
+    ),
+    onSpellReached: guarded(
+      "onSpellReached",
+      behavior.onSpellReached,
       (scope) => scope.effects[0]?.name ?? "",
     ),
     onResisted: guarded("onResisted", behavior.onResisted, (scope) => scope.effects[0]?.name ?? ""),

@@ -36,7 +36,7 @@ function isFromOutside(cast: SpellEffectCast, targetActor: RqgActor): boolean {
 
 /**
  * Meet the target's barriers, then run its protective spells' hooks; the blocked result when one
- * of them stops the spell. A reflected spell comes at its caster from outside, from the one who
+ * of them stops the spell. Otherwise `onSpellReached` runs. A reflected spell comes at its caster from outside, from the one who
  * reflected it. Spells that pass barriers (Dismiss Magic) skip the barriers.
  */
 export async function interceptIncomingSpell(
@@ -62,8 +62,10 @@ export async function interceptIncomingSpell(
       return { outcome: "blocked", reason: "intercepted" };
     }
   }
+  const targetEffects = () =>
+    scope.targetActor.allApplicableEffects() as Iterable<ActiveEffect & { active: boolean }>;
   const groups = groupEffectsByHook(
-    scope.targetActor.allApplicableEffects() as Iterable<ActiveEffect & { active: boolean }>,
+    targetEffects(),
     (effect) => spellBehaviorForEffect(effect)?.onIncomingSpell,
   );
   for (const [onIncomingSpell, effects] of groups) {
@@ -72,6 +74,13 @@ export async function interceptIncomingSpell(
     if (result?.outcome === "stopped") {
       return { outcome: "blocked", reason: "intercepted" };
     }
+  }
+  const reachedGroups = groupEffectsByHook(
+    targetEffects(),
+    (effect) => spellBehaviorForEffect(effect)?.onSpellReached,
+  );
+  for (const [onSpellReached, effects] of reachedGroups) {
+    await onSpellReached({ ...scope, effects });
   }
   return undefined;
 }

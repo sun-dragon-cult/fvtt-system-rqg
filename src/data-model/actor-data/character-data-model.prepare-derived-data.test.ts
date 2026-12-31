@@ -239,6 +239,17 @@ describe("CharacterDataModel.prepareDerivedData", () => {
     });
   });
 
+  it("keeps the DEX strike rank at 0 or more", () => {
+    const model = new CharacterDataModel({});
+    const system = buildSystem();
+    system.characteristics.dexterity.value = 19;
+    system.effect.add.dexStrikeRank = -1;
+    Object.assign(model as object, system);
+    model.prepareDerivedData();
+
+    expect((model as any).attributes.dexStrikeRank).toBe(0);
+  });
+
   it("leaves strike rank and skills to the effect when it raises DEX like Coordination", () => {
     const prepared = (dex: number, derivedDexterity: number) => {
       const model = new CharacterDataModel({});

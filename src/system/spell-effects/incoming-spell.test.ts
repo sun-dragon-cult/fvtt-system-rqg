@@ -2,8 +2,10 @@ import { describe, expect, it, vi } from "vitest";
 import { groupEffectsByHook, interceptIncomingSpell } from "./incoming-spell";
 
 const stopAll = vi.fn(async () => ({ outcome: "stopped" as const }));
+const onSpellReached = vi.fn(async () => {});
 vi.mock("./spell-behavior", () => ({
-  spellBehaviorForEffect: () => ({ onIncomingSpell: stopAll }),
+  spellBehaviorForEffect: (effect: { name?: string }) =>
+    effect.name === "Sleep" ? { onSpellReached } : { onIncomingSpell: stopAll },
 }));
 const meetBarriers = vi.fn(async () => false);
 vi.mock("./spell-barriers", () => ({
@@ -56,6 +58,37 @@ describe("interceptIncomingSpell", () => {
       outcome: "blocked",
       reason: "intercepted",
     });
+  });
+});
+
+describe("interceptIncomingSpell onSpellReached", () => {
+  const sleep = { name: "Sleep", active: true };
+  const fearless = { name: "Fearless", active: true };
+  const intercept = (effects: object[]) =>
+    interceptIncomingSpell({
+      spell: { name: "Demoralize", system: {} },
+      cast: { caster: { actorUuid: "Actor.caster", tokenUuid: "" } },
+      targetActor: { uuid: "Actor.target", allApplicableEffects: () => effects },
+    } as any);
+
+  it("runs when nothing stops the spell", async () => {
+    onSpellReached.mockClear();
+    expect(await intercept([sleep])).toBeUndefined();
+    expect(onSpellReached).toHaveBeenCalledOnce();
+  });
+
+  it("doesn't run when a protective spell stops it, whichever effect came first", async () => {
+    onSpellReached.mockClear();
+    await intercept([sleep, fearless]);
+    await intercept([fearless, sleep]);
+    expect(onSpellReached).not.toHaveBeenCalled();
+  });
+
+  it("doesn't run when a barrier stops the spell", async () => {
+    onSpellReached.mockClear();
+    meetBarriers.mockResolvedValueOnce(true);
+    await intercept([sleep]);
+    expect(onSpellReached).not.toHaveBeenCalled();
   });
 });
 
