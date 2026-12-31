@@ -2334,58 +2334,75 @@
 
             & .cult-meta-row {
               display: flex;
-              flex-wrap: nowrap;
               gap: 0.5rem 1.5rem;
               justify-content: space-between;
-              min-width: 0;
 
-              & > span,
-              & > div {
-                /* Holy Days / Gifts / Geases: get most of any extra space, since they usually hold the
-                longest text */
-                flex: 4 1 10em;
-                min-width: 0;
-                overflow: hidden;
-                display: -webkit-box;
-                -webkit-box-orient: vertical;
-                -webkit-line-clamp: 2;
-                line-clamp: 2;
+              & > .rune-points {
+                flex: 0 0 auto;
+                white-space: nowrap;
 
-                /* Bold label on its own line, content follows below */
-                & > b:first-child {
+                & > b {
                   display: block;
                 }
-
-                /* Flatten block elements inside enriched HTML content */
-                & p,
-                & div,
-                & br {
-                  display: inline;
-                  margin: 0;
-                }
               }
 
-              & > span.rune-points {
-                flex: 0 0 auto;
-                display: block; /* override line-clamp display */
-                white-space: nowrap;
-                min-width: 5.5em; /* fit label + input without wrapping */
+              & > .cult-text {
+                flex: 1 1 10em;
+                min-width: 0;
               }
 
-              & > div.joined-cults {
-                /* Cult/god name: size to its (usually short) content instead of stretching, but cap so
-                a long name/tagline doesn't dominate */
-                flex: 1 1 auto;
+              & > .joined-cults {
+                flex: 0 1 auto;
                 min-width: 8em;
                 max-width: 16em;
                 overflow-wrap: break-word;
+
+                & p {
+                  margin: 0;
+                }
+              }
+            }
+
+            /* Side by side when they fit; a single one gets the full width */
+            & .gifts-geases {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(min(16em, 100%), 1fr));
+              gap: 0.5rem 1.5rem;
+              padding-top: 0.25rem;
+              border-top: 1px solid color-mix(in srgb, currentcolor 30%, transparent);
+            }
+
+            & .cult-text {
+              overflow-wrap: break-word;
+
+              & > b:first-child {
+                display: block;
+              }
+
+              & :is(p, ol, ul, li) {
+                margin: 0;
+              }
+
+              & :is(ol, ul) {
+                padding-left: 1.5em;
               }
             }
 
             & input[type="number"] {
-              width: 3em;
-              text-align: center;
-              font-size: 0.75rem;
+              width: 2em;
+              height: 1.5em;
+              padding: 0 0.125rem;
+              text-align: right;
+
+              /* As wide as the number, so it reads "4/4" */
+              @supports (field-sizing: content) {
+                field-sizing: content;
+                width: auto;
+                min-width: 1.25em;
+                margin-left: -0.125rem;
+              }
+
+              font-size: inherit;
               border: 1px solid transparent;
               border-radius: var(--rqg-radius-sm);
               background: transparent;
