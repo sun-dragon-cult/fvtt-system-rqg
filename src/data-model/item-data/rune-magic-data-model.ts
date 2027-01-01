@@ -1,32 +1,21 @@
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import type { RqgItem } from "@items/rqg-item.ts";
-import { RqgItemDataModel } from "./rqg-item-data-model";
-import { migrateSpellBooleanFields, spellSchemaFields } from "../shared/spell-schema-fields";
+import { type PreparedSpellCast, SpellDataModel } from "./spell-data-model";
+import { spellSchemaFields } from "../shared/spell-schema-fields";
 import { getSpellPointsError } from "../shared/spell-cast-points";
-import { postSpellCastResult, resolveResistedSpellCastTarget } from "../shared/spell-resisted-by";
-import { spellMaxTargets, tokensInSpellArea } from "../../system/spell-effects/spell-area-targets";
-import type { RqidLink } from "../shared/rqid-link";
-import type { RqidString } from "../../system/api/rqid-api";
 import { rqidLinkArraySchemaField } from "../shared/rqid-link-field";
-import {
-  localize,
-  assertDocumentSubType,
-  getTokenFromActor,
-  isDocumentSubType,
-  isTruthy,
-} from "../../system/util";
+import { localize, isDocumentSubType, isTruthy } from "../../system/util";
 import { RqgLogger } from "../../system/logging/rqg-logger";
 import { ERR } from "../../system/error-registry";
-import { callRqgHook, callRqgPreHook, getSpeakerCompat } from "../../system/fvtt-type-compat";
-import { isForbidden, type RollPreparation } from "../../rolls/roll-preparation";
+import { callRqgHook, getSpeakerCompat } from "../../system/fvtt-type-compat";
+import { type RollPreparation } from "../../rolls/roll-preparation";
 import type { SpellCastOptions } from "../../rolls/roll-method-options";
 import type { RuneMagicRollOptions } from "../../rolls/rune-magic-roll/rune-magic-roll.types";
 import type { RuneMagicRoll } from "../../rolls/rune-magic-roll/rune-magic-roll";
 import { AbilitySuccessLevelEnum } from "../../rolls/ability-roll/ability-roll.defs";
-import { ActorTypeEnum, type CharacterActor } from "../actor-data/rqg-actor-data";
+import { type CharacterActor } from "../actor-data/rqg-actor-data";
 import {
   AUTO_MAGIC_POINT_SOURCE,
-  confirmBoundSpiritDrain,
   getAvailableMagicPoints,
   type MagicPointSourceSelection,
 } from "../../system/magic-point-source";
@@ -39,13 +28,6 @@ import {
 import type { CultItem } from "./cult-data-model";
 import type { RuneItem } from "./rune-data-model";
 import { toRqidString } from "../../system/api/rqid-validation";
-import {
-  type SpellItem,
-  SpellConcentrationEnum,
-  spellItemTypes,
-  SpellDurationEnum,
-  SpellRangeEnum,
-} from "./spell";
 
 export type RuneMagicItem = RqgItem & { system: Item.SystemOfType<"runeMagic"> };
 
@@ -68,18 +50,25 @@ function defineRuneMagicSchema() {
 
 type RuneMagicSchema = ReturnType<typeof defineRuneMagicSchema>;
 
-export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
+type PreparedRuneMagicCast = PreparedSpellCast<RuneMagicRollOptions> & { usedRune: RuneItem };
+
+export class RuneMagicDataModel extends SpellDataModel<
+  RuneMagicSchema,
+  RuneMagicRoll,
+  PreparedRuneMagicCast
+> {
   static override LOCALIZATION_PREFIXES = ["RQG.Item.RuneMagic", "RQG.Item.Spell"];
 
-  declare descriptionRqidLink: RqidLink<RqidString>;
+  protected override get rangedMeters(): number {
+    return 160;
+  }
+
+  protected override get temporalMinutes(): number {
+    return 15;
+  }
 
   static override defineSchema() {
     return defineRuneMagicSchema();
-  }
-
-  static override migrateData(source: Record<string, unknown>): Record<string, unknown> {
-    migrateSpellBooleanFields(source);
-    return super.migrateData(source);
   }
 
   getCult(): CultItem | undefined {
@@ -266,45 +255,30 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
     }
   }
 
-  /**
-   * Open the cast dialog, or with `skipDialog` cast at once. `casterActor` is who casts: the
-   * spell's owner, or someone casting through an external spell source (#1002).
-   */
-  async cast(
+  protected override async openCastDialog(
+    token: TokenDocument | null,
     casterActor: RqgActor,
-    options: SpellCastOptions = {},
-  ): Promise<RuneMagicRoll | undefined> {
-    // A linked caster has no token of its own; use its token on the scene
-    const token = options.token ?? getTokenFromActor(casterActor, { linked: true }) ?? null;
-    if (!options.skipDialog) {
-      // Dynamic import to avoid circular dependency through RuneMagicRollDialogV2 → rqgItem.ts
-      const { RuneMagicRollDialogV2 } =
-        await import("../../applications/rune-magic-roll-dialog/rune-magic-roll-dialog-v2");
-      await new RuneMagicRollDialogV2(
-        this.parent as unknown as RuneMagicItem,
-        token,
-        casterActor,
-        options,
-      ).render({ force: true });
-      return undefined;
-    }
-    return await this.castWithoutDialog(casterActor, { ...options, token });
+    options: SpellCastOptions,
+  ): Promise<void> {
+    // Dynamic import to avoid circular dependency through RuneMagicRollDialogV2 → rqgItem.ts
+    const { RuneMagicRollDialogV2 } =
+      await import("../../applications/rune-magic-roll-dialog/rune-magic-roll-dialog-v2");
+    await new RuneMagicRollDialogV2(
+      this.parent as unknown as RuneMagicItem,
+      token,
+      casterActor,
+      options,
+    ).render({ force: true });
   }
 
-  /**
-   * Runs the `rqg.preSpellCast` hook, checks the cast, rolls, posts the result, spends rune and
-   * magic points and runs `rqg.spellCast`. Undefined when the cast was stopped.
-   */
   /**
    * The options a cast would roll with and what the `rqg.prepareSpellCast` hook made of them.
    * Undefined when the caster has no rune to cast it with.
    */
-  prepareCast(
+  override prepareCast(
     casterActor: RqgActor,
     options: SpellCastOptions,
-  ):
-    | { options: RuneMagicRollOptions; preparation: RollPreparation; usedRune: RuneItem }
-    | undefined {
+  ): PreparedRuneMagicCast | undefined {
     const item = this.parent as unknown as RuneMagicItem;
     const usedRune = options.usedRuneId
       ? this.getEligibleRunes(casterActor).find((r) => r.id === options.usedRuneId)
@@ -333,26 +307,14 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
     return { options: rollOptions, preparation, usedRune };
   }
 
-  private async castWithoutDialog(
+  protected override prepareImmediateCast(
     casterActor: RqgActor,
     options: SpellCastOptions,
-  ): Promise<RuneMagicRoll | undefined> {
+  ): PreparedRuneMagicCast | undefined {
     const item = this.parent as unknown as RuneMagicItem;
-    assertDocumentSubType<CharacterActor>(
-      casterActor,
-      ActorTypeEnum.Character,
-      "Item is not embedded",
-    );
-
-    // Dynamic imports to avoid circular dependencies through rqgItem.ts
-    const { handleRollResult } = await import("../../items/rune-magic-item/rune-magic-casting");
-    const { RuneMagicRoll } = await import("../../rolls/rune-magic-roll/rune-magic-roll");
-
-    const cult = this.getCastingCult(casterActor);
-    if (!cult) {
+    if (!this.getCastingCult(casterActor)) {
       return logger.throw(ERR.runeMagicHasNoCult, { itemUuid: item.uuid });
     }
-
     const prepared = this.prepareCast(casterActor, options);
     if (!prepared) {
       ui.notifications?.warn(
@@ -361,181 +323,73 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
           spellName: item.name ?? "",
         }),
       );
-      return;
     }
-    const { options: rollOptions, preparation, usedRune } = prepared;
-    if (isForbidden(preparation)) {
-      return undefined;
-    }
-    if (!callRqgPreHook("rqg.preSpellCast", item, casterActor, rollOptions)) {
-      return undefined;
-    }
-
-    const magicPointSource = rollOptions.magicPointSource ?? AUTO_MAGIC_POINT_SOURCE;
-    const runePointSource = rollOptions.runePointSource ?? SELF_RUNE_POINT_SOURCE;
-    const validationError = this.getCastValidationError(
-      rollOptions.levelUsed,
-      rollOptions.magicPointBoost,
-      magicPointSource,
-      runePointSource,
-      casterActor,
-    );
-    if (validationError) {
-      ui.notifications?.warn(validationError);
-      return;
-    }
-
-    const areaTokens = tokensInSpellArea(item, rollOptions.levelUsed, options.token, casterActor);
-    // Dynamic import to avoid a circular dependency through the spell effect modules
-    const { spellTargetReachChecker } =
-      await import("../../system/spell-effects/spell-target-reach");
-    const resistedSpellTarget = await resolveResistedSpellCastTarget(
-      this.resistedBy,
-      this.targetKind,
-      casterActor,
-      item.name ?? undefined,
-      areaTokens,
-      spellMaxTargets(item, rollOptions.levelUsed),
-      // The tokens in a spell's area are within its reach by definition
-      areaTokens ? undefined : spellTargetReachChecker(item, options.token, casterActor),
-    );
-    if (!resistedSpellTarget.proceed) {
-      return;
-    }
-
-    const boundSpiritDrainDecision = await confirmBoundSpiritDrain(
-      casterActor,
-      rollOptions.magicPointBoost,
-      magicPointSource,
-    );
-    if (!boundSpiritDrainDecision.proceed) {
-      return;
-    }
-
-    const runeMagicRoll = await RuneMagicRoll.roll(rollOptions);
-    if (runeMagicRoll.successLevel == null) {
-      return logger.throw(ERR.rollHasNoSuccessLevel, { roll: "RuneMagicRoll" });
-    }
-
-    await postSpellCastResult({
-      target: resistedSpellTarget,
-      resistedBy: this.resistedBy,
-      targetKind: this.targetKind,
-      castRoll: runeMagicRoll,
-      casterActor: casterActor,
-      casterToken: options.token,
-      spellUuid: item.uuid ?? "",
-      spellRqid: item.flags?.rqg?.documentRqidFlags?.id ?? "",
-    });
-
-    await handleRollResult(
-      runeMagicRoll.successLevel,
-      rollOptions.levelUsed,
-      rollOptions.magicPointBoost,
-      usedRune,
-      item,
-      magicPointSource,
-      runePointSource,
-      casterActor,
-      boundSpiritDrainDecision.avoidRelease,
-    );
-    callRqgHook("rqg.spellCast", item, casterActor, runeMagicRoll, rollOptions);
-    return runeMagicRoll;
+    return prepared;
   }
 
-  /**
-   * Constructs a description close to what is used in the books.
-   * The "1+" syntax is used for stackable rune magic.
-   */
-  get spellSummary(): string {
-    const item = this.parent as unknown as SpellItem;
-    assertDocumentSubType<SpellItem>(
-      item,
-      spellItemTypes,
-      "Tried to get spellSummary on a non spell item: " + item?.type,
+  protected override castProblem(
+    { options }: PreparedRuneMagicCast,
+    casterActor: RqgActor,
+  ): string | undefined {
+    return this.getCastValidationError(
+      options.levelUsed,
+      options.magicPointBoost,
+      options.magicPointSource ?? AUTO_MAGIC_POINT_SOURCE,
+      options.runePointSource ?? SELF_RUNE_POINT_SOURCE,
+      casterActor,
     );
+  }
 
-    const descriptionParts = [];
-    const stackableRuneMagic = this.isStackable ? "+" : "";
+  protected override magicPointCost(options: RuneMagicRollOptions): number {
+    return options.magicPointBoost;
+  }
+
+  protected override async rollCast(options: RuneMagicRollOptions): Promise<RuneMagicRoll> {
+    // Dynamic import to avoid circular dependency through rqgItem.ts
+    const { RuneMagicRoll } = await import("../../rolls/rune-magic-roll/rune-magic-roll");
+    return await RuneMagicRoll.roll(options);
+  }
+
+  protected override async spendCastPoints(
+    { options, usedRune }: PreparedRuneMagicCast,
+    successLevel: AbilitySuccessLevelEnum,
+    casterActor: CharacterActor,
+    avoidRelease: boolean | undefined,
+  ): Promise<void> {
+    // Dynamic import to avoid circular dependency through rqgItem.ts
+    const { handleRollResult } = await import("../../items/rune-magic-item/rune-magic-casting");
+    await handleRollResult(
+      successLevel,
+      options.levelUsed,
+      options.magicPointBoost,
+      usedRune,
+      this.parent as unknown as RuneMagicItem,
+      options.magicPointSource ?? AUTO_MAGIC_POINT_SOURCE,
+      options.runePointSource ?? SELF_RUNE_POINT_SOURCE,
+      casterActor,
+      avoidRelease,
+    );
+  }
+
+  /** The "1+" syntax is used for stackable rune magic. */
+  protected override get pointsSummary(): string {
     const pointsTranslated =
       this.points === 1 ? localize("RQG.Item.Spell.Point") : localize("RQG.Item.Spell.Points");
-    descriptionParts.push(`${this.points}${stackableRuneMagic} ${pointsTranslated}`);
-
-    if (this.isRitual) {
-      descriptionParts.push(localize("RQG.Item.Spell.Ritual"));
-    }
-
-    if (this.isEnchantment) {
-      descriptionParts.push(localize("RQG.Item.Spell.Enchantment"));
-    }
-
-    const isDefaultRange = this.castingRange === SpellRangeEnum.Ranged;
-    if (this.castingRange && !isDefaultRange) {
-      const rangeValueTranslation = localize(
-        "RQG.Item.Spell.RangeEnum." + (this.castingRange || "undefined"),
-      );
-      const rangeTranslation = localize("RQG.Item.SpiritMagic.Range");
-      const translation =
-        this.castingRange === SpellRangeEnum.Special
-          ? `${rangeTranslation}(${rangeValueTranslation.toLowerCase()})`
-          : rangeValueTranslation;
-      descriptionParts.push(translation);
-    }
-
-    const isDefaultDuration = this.duration === SpellDurationEnum.Temporal;
-    if (this.duration && !isDefaultDuration) {
-      const durationValueTranslation = localize("RQG.Item.Spell.DurationEnum." + this.duration);
-      const durationTranslation = localize("RQG.Item.SpiritMagic.Duration");
-      const translation =
-        this.duration === SpellDurationEnum.Special
-          ? `${durationTranslation}(${durationValueTranslation.toLowerCase()})`
-          : durationValueTranslation;
-      descriptionParts.push(translation);
-    }
-
-    if (this.concentration === SpellConcentrationEnum.Active) {
-      descriptionParts.push(localize("RQG.Item.Spell.ConcentrationEnum." + this.concentration));
-    }
-
-    if (this.isOneUse) {
-      descriptionParts.push(localize("RQG.Item.RuneMagic.OneUse"));
-    }
-
-    return descriptionParts.join(", ");
+    return `${this.points}${this.isStackable ? "+" : ""} ${pointsTranslated}`;
   }
 
-  /**
-   * Compact tooltip listing all values that feed spellSummary formatting.
-   */
-  get spellSummaryTooltip(): string {
-    const range =
-      this.castingRange === SpellRangeEnum.Ranged
-        ? localize("RQG.Item.Spell.SummaryTooltip.Meters", { meters: "160" })
-        : localize("RQG.Item.Spell.RangeEnum." + (this.castingRange || "undefined"));
-    const duration =
-      this.duration === SpellDurationEnum.Temporal
-        ? localize("RQG.Item.Spell.SummaryTooltip.Minutes", { minutes: "15" })
-        : localize("RQG.Item.Spell.DurationEnum." + (this.duration || "undefined"));
-    const concentration = localize(
-      "RQG.Item.Spell.ConcentrationEnum." + (this.concentration || "undefined"),
-    );
-
-    const descriptionParts = [
-      localize("RQG.Item.Spell.SummaryTooltip.Range", { range }),
-      localize("RQG.Item.Spell.SummaryTooltip.Duration", { duration }),
+  protected override summaryParts(): string[] {
+    return [
+      ...super.summaryParts(),
+      ...(this.isOneUse ? [localize("RQG.Item.RuneMagic.OneUse")] : []),
     ];
+  }
 
-    if (this.duration !== SpellDurationEnum.Instant) {
-      descriptionParts.push(concentration);
-    }
-
-    if (this.isStackable) {
-      descriptionParts.push(localize("RQG.Item.RuneMagic.Stackable"));
-    }
-    if (this.isEnchantment) {
-      descriptionParts.push(localize("RQG.Item.Spell.Enchantment"));
-    }
-
-    return descriptionParts.join(" | ");
+  protected override tooltipParts(): string[] {
+    return [
+      ...super.tooltipParts(),
+      ...(this.isStackable ? [localize("RQG.Item.RuneMagic.Stackable")] : []),
+      ...(this.isEnchantment ? [localize("RQG.Item.Spell.Enchantment")] : []),
+    ];
   }
 }
