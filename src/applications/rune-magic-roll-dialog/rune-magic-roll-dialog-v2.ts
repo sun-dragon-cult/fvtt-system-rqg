@@ -325,7 +325,6 @@ export class RuneMagicRollDialogV2 extends RqgInteractiveRollApplicationBase {
       rollType: localize("TYPES.Item.runeMagic"),
       rollName: this.spellItem.name ?? "",
       spellSummary: this.spellItem.spellSummary ?? "",
-      spellSummaryTooltip: this.spellItem.spellSummaryTooltip ?? "",
       baseChance: this.spellItem.system.getBaseChance(usedRune) + "%",
 
       // RollFooter

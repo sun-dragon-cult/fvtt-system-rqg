@@ -254,7 +254,6 @@ export class SpiritMagicRollDialogV2 extends RqgInteractiveRollApplicationBase {
       rollType: localize("TYPES.Item.spiritMagic"),
       rollName: this.spellItem.name ?? "",
       spellSummary: this.spellItem.spellSummary ?? "",
-      spellSummaryTooltip: this.spellItem.spellSummaryTooltip ?? "",
       baseChance: (this.powX5 ?? 0) + "%",
 
       // RollFooter - a player's cast always posts a shared card, so only a GM picks a mode.
