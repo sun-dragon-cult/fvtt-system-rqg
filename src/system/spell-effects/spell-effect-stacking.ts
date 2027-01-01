@@ -76,7 +76,8 @@ export function decideSpellEffectStacking(
     !!effect.spellRqid &&
     cast.supersedesSpellRqids.includes(effect.spellRqid);
 
-  // Counteracting, whatever the stacking rule, only of weaker spells: equal isn't weaker (RBM p.56)
+  // Counteracting, whatever the stacking rule, only works on weaker spells (RBM p.56). Ruling:
+  // equal isn't weaker
   const counteractedBy = existing.find(
     (effect) =>
       !effect.expired &&

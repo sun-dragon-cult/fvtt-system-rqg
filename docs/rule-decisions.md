@@ -201,6 +201,15 @@ _6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
 - **Rules:** the Q&A says True Sword would probably end a Fireblade. It doesn't cover the opposite order.
 - **Decision:** True Sword replaces Fireblade, and Fireblade has no effect on a weapon that has True Sword.
 
+### Harmony and Inviolable remove weaker emotion spells
+
+_6.2.0, [#1206](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1206)_
+
+- **Rules:** they counteract emotion-affecting spells that are weaker than they are (RBM p.56, p.61). Asked whether an equal spell counts, the Q&A only says that the spell isn't dispelled, but its effects are removed.
+- **Decision:** an equal spell isn't counteracted, so Harmony 1 doesn't stop a Demoralize, which is also worth 2 points of spirit magic. A weaker spell is removed for good.
+- **Why:** the text says weaker. Removing the spell is simpler than holding it back, and it rarely matters, since most of these spells don't outlast Harmony's 15 minutes.
+- **Other readings:** the weaker spell is only held back, and returns if Harmony ends first.
+
 ### Light and Lantern fade beyond their range
 
 _6.2.0, [#1407](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1407)_
