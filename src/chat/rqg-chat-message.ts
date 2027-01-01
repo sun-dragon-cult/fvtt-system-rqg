@@ -10,6 +10,7 @@ import {
   handleRollResistanceRequest,
 } from "./resistance-request-handlers";
 import {
+  canReadAboutSpell,
   handleApplySpellEffect,
   handleSpellCastRuling,
   renderSpellCastTargets,
@@ -275,7 +276,7 @@ export class RqgChatMessage extends ChatMessage {
     // Without a cast roll the flavor isn't the spell's but the resistance roll's
     const isCastCard = !!html.querySelector("[data-cast-roll-html]");
     const spell =
-      name && isCastCard && (!this.blind || game.user?.isGM) ? await spellOfCard(this) : undefined;
+      name && isCastCard && canReadAboutSpell(this) ? await spellOfCard(this) : undefined;
     if (!name || !spell) {
       return;
     }

@@ -165,6 +165,32 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     const othersTooltip = await tooltip();
     expect(othersTooltip).toContain("E2E About (2)");
     expect(othersTooltip).not.toContain(note);
+
+    // The card of an NPC's cast explains the spell to the GM, a player character's to everyone
+    const explainedToPlayer = (hasPlayerOwner: boolean) =>
+      page.evaluate(
+        async ({ actorId, messageId, hasPlayerOwner }) => {
+          const g = game as any;
+          const actor = g.actors.get(actorId);
+          Object.defineProperty(actor, "hasPlayerOwner", {
+            get: () => hasPlayerOwner,
+            configurable: true,
+          });
+          Object.defineProperty(g.user, "isGM", { get: () => false, configurable: true });
+          try {
+            const html = await g.messages.get(messageId).renderHTML();
+            return {
+              name: html.querySelector(".flavor-text")?.textContent.trim(),
+              explained: !!html.querySelector(".spell-about"),
+            };
+          } finally {
+            delete g.user.isGM;
+          }
+        },
+        { ...ids, hasPlayerOwner },
+      );
+    expect(await explainedToPlayer(false)).toEqual({ name: "E2E About", explained: false });
+    expect(await explainedToPlayer(true)).toEqual({ name: "E2E About", explained: true });
   } finally {
     await removeTestDocuments(page);
   }
