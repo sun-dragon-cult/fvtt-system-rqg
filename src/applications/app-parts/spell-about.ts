@@ -7,11 +7,9 @@ import { actsWhileActive, spellBehaviorOf } from "../../system/spell-effects/spe
 import { localize } from "../../system/util";
 
 export type SpellAbout = {
-  /** How much of the spell the system handles. */
-  automation: string;
-  /** What the spell's effect says is and isn't automated, as plain text. */
+  /** What is and isn't automated, as plain text. */
   note: string;
-  /** The spell's description, "" when there is none or the user may not read it. */
+  /** The spell's description, "" when there is none, it isn't asked for or the user may not read it. */
   descriptionHtml: string;
   /** A content link to the whole description. */
   descriptionLink: string;
@@ -23,7 +21,12 @@ export type SpellAbout = {
  */
 export function createSpellAbout(
   spell: RqgItem,
-  options: { open?: boolean; onToggle?: (open: boolean) => void } = {},
+  options: {
+    open?: boolean;
+    onToggle?: (open: boolean) => void;
+    /** Show the description itself, not only the link to it. */
+    withDescription?: boolean;
+  } = {},
 ): HTMLDetailsElement | undefined {
   if (!hasSpellAbout(spell)) {
     return undefined;
@@ -45,7 +48,7 @@ export function createSpellAbout(
     filled = true;
     body.innerHTML = await foundry.applications.handlebars.renderTemplate(
       templatePaths.spellAbout,
-      await getSpellAbout(spell),
+      await getSpellAbout(spell, options.withDescription),
     );
   });
   details.open = !!options.open;
@@ -60,10 +63,10 @@ export function hasSpellAbout(spell: RqgItem): boolean {
   );
 }
 
-export async function getSpellAbout(spell: RqgItem): Promise<SpellAbout> {
+export async function getSpellAbout(spell: RqgItem, withDescription = false): Promise<SpellAbout> {
   const [effect, description] = await Promise.all([
     Rqid.fromRqid(resolveSpellEffectRqid(spell as any), undefined, true) as Promise<any>,
-    getDescription((spell.system as any).descriptionRqidLink?.rqid),
+    getDescription((spell.system as any).descriptionRqidLink?.rqid, withDescription),
   ]);
   const behavior = spellBehaviorOf(spell);
   const automatic =
@@ -73,14 +76,16 @@ export async function getSpellAbout(spell: RqgItem): Promise<SpellAbout> {
     !!behavior?.onNotApplied ||
     actsWhileActive(behavior);
   return {
-    automation: localize(
-      automatic
-        ? "RQG.TokenHud.SpellEffectAutomatic"
-        : effect
-          ? "RQG.TokenHud.SpellEffectMarker"
-          : "RQG.Item.Spell.About.NotAutomated",
-    ),
-    note: plainText(effect?.description ?? ""),
+    note:
+      plainText(effect?.description ?? "") ||
+      plainText(behavior?.note ?? "") ||
+      localize(
+        automatic
+          ? "RQG.TokenHud.SpellEffectAutomatic"
+          : effect
+            ? "RQG.TokenHud.SpellEffectMarker"
+            : "RQG.Item.Spell.About.NotAutomated",
+      ),
     ...description,
   };
 }
@@ -88,6 +93,7 @@ export async function getSpellAbout(spell: RqgItem): Promise<SpellAbout> {
 /** The first text page the user may read, and a link to the document it's in. */
 async function getDescription(
   rqid: string | undefined,
+  withText: boolean,
 ): Promise<Pick<SpellAbout, "descriptionHtml" | "descriptionLink">> {
   const document = (await Rqid.fromRqid(rqid, undefined, true)) as any;
   const canRead = (doc: any) => !!doc?.testUserPermission?.(game.user, "OBSERVER");
@@ -97,7 +103,7 @@ async function getDescription(
   const pages: any[] = document.pages
     ? [...document.pages.contents].sort((a, b) => a.sort - b.sort)
     : [document];
-  const page = pages.find((p) => !!p.text?.content && canRead(p));
+  const page = withText ? pages.find((p) => !!p.text?.content && canRead(p)) : undefined;
   return {
     descriptionHtml: page
       ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(page.text.content, {

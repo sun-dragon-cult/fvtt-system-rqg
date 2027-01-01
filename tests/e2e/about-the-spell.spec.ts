@@ -115,7 +115,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
   try {
     const ids = await createTestDocuments(page);
 
-    // The chat card: closed at first, and still open after a redraw
+    // The chat card: only links to the description, closed at first, and still open after a redraw
     await page.evaluate(() => {
       (ui as any).sidebar.expand();
       (ui as any).sidebar.changeTab("chat", "primary");
@@ -124,16 +124,15 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     await expect(cardAbout).toBeVisible();
     await expect(cardAbout).not.toHaveAttribute("open");
     await cardAbout.locator("summary").click();
-    await expect(cardAbout.getByText("What the spell does.")).toBeVisible();
-    await expect(cardAbout.getByText("Spirit Magic")).toBeHidden();
     await expect(cardAbout.locator("a.content-link")).toBeVisible();
+    await expect(cardAbout.getByText("What the spell does.")).toHaveCount(0);
     await cardAbout.evaluate((element) => ((element as any).beforeRedraw = true));
     await page.evaluate((id) => {
       const g = game as any;
       return g.messages.get(id).update({ "system.castOptions.magicPointBoost": 1 });
     }, ids.messageId);
     await expect.poll(() => cardAbout.evaluate((e) => !!(e as any).beforeRedraw)).toBe(false);
-    await expect(cardAbout.getByText("What the spell does.")).toBeVisible();
+    await expect(cardAbout.locator("a.content-link")).toBeVisible();
 
     // The cast dialog: as wide as before, and still open when a change redraws it
     await page.evaluate(({ actorId, spellId }) => {
@@ -145,6 +144,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     const closedWidth = (await dialog.boundingBox())!.width;
     await dialogAbout.locator("summary").click();
     await expect(dialogAbout.getByText("What the spell does.")).toBeVisible();
+    await expect(dialogAbout.getByText("Spirit Magic")).toBeHidden();
     expect((await dialog.boundingBox())!.width).toBeCloseTo(closedWidth, 0);
     const level = dialog.locator("input[name=levelUsed]");
     await level.fill("1");

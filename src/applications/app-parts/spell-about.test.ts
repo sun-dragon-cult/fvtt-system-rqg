@@ -41,37 +41,43 @@ describe("spell about", () => {
     expect(hasSpellAbout(spell(undefined, "je..flight"))).toBe(true);
   });
 
-  it("gives the effect's note as plain text, and says it only marks the spell", async () => {
-    documents["ae..flight"] = {
-      system: { changes: [] },
-      description: "<p>Not automated: flying</p>",
-    };
-    const about = await getSpellAbout(spell("ae..flight"));
-    expect(about.note).toBe("Not automated: flying");
-    expect(about.automation).toContain("SpellEffectMarker");
+  it("gives the effect's note as plain text", async () => {
+    documents["ae..flight"] = { system: {}, description: "<p>Not automated: flying</p>" };
+    vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue({ note: "other" });
+    expect((await getSpellAbout(spell("ae..flight"))).note).toBe("Not automated: flying");
   });
 
-  it("calls a spell automated for its changes or its behavior", async () => {
+  it("gives the behavior's note when the effect has none", async () => {
+    vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue({ apply: vi.fn(), note: "You choose" });
+    expect((await getSpellAbout(spell())).note).toBe("You choose");
+  });
+
+  it("without a note, tells whether anything is automated", async () => {
+    documents["ae..flight"] = { system: { changes: [] } };
     documents["ae..shield"] = { system: { changes: [{}] } };
-    expect((await getSpellAbout(spell("ae..shield"))).automation).toContain("SpellEffectAutomatic");
-    vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue({ apply: vi.fn() } as any);
-    expect((await getSpellAbout(spell())).automation).toContain("SpellEffectAutomatic");
-  });
-
-  it("says nothing is automated without an effect or a behavior", async () => {
-    expect((await getSpellAbout(spell(undefined, "je..x"))).automation).toContain("NotAutomated");
+    expect((await getSpellAbout(spell("ae..flight"))).note).toContain("SpellEffectMarker");
+    expect((await getSpellAbout(spell("ae..shield"))).note).toContain("SpellEffectAutomatic");
+    expect((await getSpellAbout(spell(undefined, "je..x"))).note).toContain("NotAutomated");
+    vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue({ apply: vi.fn() });
+    expect((await getSpellAbout(spell())).note).toContain("SpellEffectAutomatic");
   });
 
   it("shows the first text page the user may read", async () => {
     documents["je..x"] = journal([page("second", 2), page("secret", 0, false), page("first", 1)]);
-    const about = await getSpellAbout(spell(undefined, "je..x"));
+    const about = await getSpellAbout(spell(undefined, "je..x"), true);
     expect(about.descriptionHtml).toBe("first");
     expect(about.descriptionLink).toBe("<a>link</a>");
   });
 
+  it("only links to the description unless it's asked for", async () => {
+    documents["je..x"] = journal([page("text", 0)]);
+    const about = await getSpellAbout(spell(undefined, "je..x"));
+    expect(about).toMatchObject({ descriptionHtml: "", descriptionLink: "<a>link</a>" });
+  });
+
   it("leaves out a description the user may not read", async () => {
     documents["je..x"] = journal([page("text", 0)], false);
-    const about = await getSpellAbout(spell(undefined, "je..x"));
+    const about = await getSpellAbout(spell(undefined, "je..x"), true);
     expect(about).toMatchObject({ descriptionHtml: "", descriptionLink: "" });
   });
 });

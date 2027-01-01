@@ -1,8 +1,7 @@
 <h4>{{localize "RQG.Item.Spell.About.InTheGame"}}</h4>
-<p>{{automation}}</p>
-{{#if note}}<p>{{note}}</p>{{/if}}
-{{#if descriptionLink}}
+<p>{{note}}</p>
+{{#if descriptionHtml}}
   <h4>{{localize "RQG.Item.Spell.About.Description"}}</h4>
-  {{#if descriptionHtml}}<div class="spell-about-description">{{{descriptionHtml}}}</div>{{/if}}
-  <p>{{{descriptionLink}}}</p>
+  <div class="spell-about-description">{{{descriptionHtml}}}</div>
 {{/if}}
+{{#if descriptionLink}}<p>{{{descriptionLink}}}</p>{{/if}}

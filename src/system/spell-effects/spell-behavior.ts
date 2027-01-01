@@ -128,6 +128,11 @@ export type SpellLight = {
  * @public since 6.2.0
  */
 export type SpellBehavior = SpellRollEntries & {
+  /**
+   * What is and isn't automated, as localized plain text, for a spell without an effect template to
+   * describe it on. Shown under "About the spell" in the cast dialog and on the cast card.
+   */
+  note?: string;
   /** Replaces attaching the effect template when Apply is clicked. */
   apply?(scope: SpellApplyScope): Promise<SpellEffectApplied | undefined>;
   /** Runs for a spell's effects when another spell is applied to their actor from outside. */
@@ -439,6 +444,7 @@ function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavio
   ) as SpellRollEntries;
   return {
     ...rollEntries,
+    note: behavior.note,
     apply: guarded(
       "apply",
       behavior.apply,

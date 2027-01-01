@@ -58,10 +58,10 @@ export function spellEffectDetails(entry: SpellEffectHudEntry): string[] {
     entry.remaining
       ? localize("RQG.TokenHud.SpellEffectRemaining", { remaining: entry.remaining })
       : "",
-    localize(
-      entry.automatic ? "RQG.TokenHud.SpellEffectAutomatic" : "RQG.TokenHud.SpellEffectMarker",
-    ),
-    entry.description,
+    entry.description ||
+      localize(
+        entry.automatic ? "RQG.TokenHud.SpellEffectAutomatic" : "RQG.TokenHud.SpellEffectMarker",
+      ),
   ].filter((line) => !!line);
 }
 
