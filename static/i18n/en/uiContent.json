@@ -1931,8 +1931,7 @@
         "Enchantment": "Enchantment",
         "About": {
           "InTheGame": "In the game",
-          "NotAutomated": "Nothing is automated",
-          "Description": "Description"
+          "NotAutomated": "Nothing is automated"
         },
         "SummaryTooltip": {
           "Range": "Range: {range}",

@@ -121,7 +121,7 @@ export abstract class RqgInteractiveRollApplicationBase extends HandlebarsApplic
     }
     let about = this.element.querySelector<HTMLDetailsElement>(".spell-about");
     if (!about) {
-      about = createSpellAbout(spell, { withDescription: true }) ?? null;
+      about = createSpellAbout(spell) ?? null;
       if (!about) {
         return;
       }

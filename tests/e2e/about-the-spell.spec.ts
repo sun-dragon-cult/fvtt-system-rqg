@@ -33,13 +33,6 @@ async function createTestDocuments(page: Page) {
       await (JournalEntry as any).create({
         name: names.journal,
         flags: rqidFlags(descriptionRqid),
-        pages: [
-          {
-            name: "Page",
-            type: "text",
-            text: { content: "<h3>Spirit Magic</h3><p>What the spell does.</p>" },
-          },
-        ],
       });
       const actor = await (Actor as any).create({ name: names.actor, type: "character" });
       const [spell] = await actor.createEmbeddedDocuments("Item", [
@@ -116,7 +109,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
   try {
     const ids = await createTestDocuments(page);
 
-    // The chat card: only links to the description, closed at first, and still open after a redraw
+    // The chat card: closed at first, and still open after a redraw
     await page.evaluate(() => {
       (ui as any).sidebar.expand();
       (ui as any).sidebar.changeTab("chat", "primary");
@@ -126,7 +119,6 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     await expect(cardAbout).not.toHaveAttribute("open");
     await cardAbout.getByText("E2E About", { exact: true }).click();
     await expect(cardAbout.locator("a.content-link")).toBeVisible();
-    await expect(cardAbout.getByText("What the spell does.")).toHaveCount(0);
     await cardAbout.evaluate((element) => ((element as any).beforeRedraw = true));
     await page.evaluate((id) => {
       const g = game as any;
@@ -146,15 +138,14 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     await expect(dialogAbout).toBeHidden();
     const closedWidth = (await dialog.boundingBox())!.width;
     await spellName.click();
-    await expect(dialogAbout.getByText("What the spell does.")).toBeVisible();
-    await expect(dialogAbout.getByText("Spirit Magic")).toBeHidden();
+    await expect(dialogAbout.locator("a.content-link")).toBeVisible();
     expect((await dialog.boundingBox())!.width).toBeCloseTo(closedWidth, 0);
     const level = dialog.locator("input[name=levelUsed]");
     await level.fill("1");
     await level.press("Tab");
     await expect(dialog.locator(".spell-about")).toHaveCount(1);
     await expect(spellName).toHaveAttribute("aria-expanded", "true");
-    await expect(dialogAbout.getByText("What the spell does.")).toBeVisible();
+    await expect(dialogAbout.locator("a.content-link")).toBeVisible();
 
     // The combat tracker: details for the token's owners, only the name for others
     const tooltip = () =>

@@ -1953,17 +1953,6 @@
     & p {
       margin: 0 0 0.2rem;
     }
-
-    & .spell-about-description {
-      max-height: 14rem;
-      overflow-y: auto;
-
-      /* The document's own title, repeating what this already is */
-      & > :is(h1, h2, h3):first-child,
-      & > :is(h1, h2, h3):first-child + br {
-        display: none;
-      }
-    }
   }
 
   /* On the chat card the spell's name opens it, with a chevron in place of the marker, which

@@ -9,9 +9,7 @@ import { localize } from "../../system/util";
 export type SpellAbout = {
   /** What is and isn't automated, as plain text. */
   note: string;
-  /** The spell's description, "" when there is none, it isn't asked for or the user may not read it. */
-  descriptionHtml: string;
-  /** A content link to the whole description. */
+  /** A content link to the spell's description, "" when there is none or the user may not read it. */
   descriptionLink: string;
 };
 
@@ -22,12 +20,7 @@ export type SpellAbout = {
  */
 export function createSpellAbout(
   spell: RqgItem,
-  options: {
-    open?: boolean;
-    onToggle?: (open: boolean) => void;
-    /** Show the description itself, not only the link to it. */
-    withDescription?: boolean;
-  } = {},
+  options: { open?: boolean; onToggle?: (open: boolean) => void } = {},
 ): HTMLDetailsElement | undefined {
   if (!hasSpellAbout(spell)) {
     return undefined;
@@ -48,7 +41,7 @@ export function createSpellAbout(
     filled = true;
     body.innerHTML = await foundry.applications.handlebars.renderTemplate(
       templatePaths.spellAbout,
-      await getSpellAbout(spell, options.withDescription),
+      await getSpellAbout(spell),
     );
   });
   details.open = !!options.open;
@@ -63,10 +56,10 @@ export function hasSpellAbout(spell: RqgItem): boolean {
   );
 }
 
-export async function getSpellAbout(spell: RqgItem, withDescription = false): Promise<SpellAbout> {
+export async function getSpellAbout(spell: RqgItem): Promise<SpellAbout> {
   const [effect, description] = await Promise.all([
     Rqid.fromRqid(resolveSpellEffectRqid(spell as any), undefined, true) as Promise<any>,
-    getDescription((spell.system as any).descriptionRqidLink?.rqid, withDescription),
+    Rqid.fromRqid((spell.system as any).descriptionRqidLink?.rqid, undefined, true) as Promise<any>,
   ]);
   const behavior = spellBehaviorOf(spell);
   const automatic =
@@ -86,30 +79,8 @@ export async function getSpellAbout(spell: RqgItem, withDescription = false): Pr
             ? "RQG.TokenHud.SpellEffectMarker"
             : "RQG.Item.Spell.About.NotAutomated",
       ),
-    ...description,
-  };
-}
-
-/** The first text page the user may read, and a link to the document it's in. */
-async function getDescription(
-  rqid: string | undefined,
-  withText: boolean,
-): Promise<Pick<SpellAbout, "descriptionHtml" | "descriptionLink">> {
-  const document = (await Rqid.fromRqid(rqid, undefined, true)) as any;
-  const canRead = (doc: any) => !!doc?.testUserPermission?.(game.user, "OBSERVER");
-  if (!canRead(document)) {
-    return { descriptionHtml: "", descriptionLink: "" };
-  }
-  const pages: any[] = document.pages
-    ? [...document.pages.contents].sort((a, b) => a.sort - b.sort)
-    : [document];
-  const page = withText ? pages.find((p) => !!p.text?.content && canRead(p)) : undefined;
-  return {
-    descriptionHtml: page
-      ? await foundry.applications.ux.TextEditor.implementation.enrichHTML(page.text.content, {
-          relativeTo: page,
-        })
+    descriptionLink: description?.testUserPermission(game.user, "OBSERVER")
+      ? description.toAnchor().outerHTML
       : "",
-    descriptionLink: document.toAnchor().outerHTML,
   };
 }

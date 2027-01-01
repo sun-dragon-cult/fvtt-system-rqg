@@ -11,13 +11,7 @@ const spell = (effectRqid?: string, descriptionRqid?: string) =>
     },
   }) as any;
 
-const page = (content: string, sort: number, readable = true) => ({
-  sort: sort,
-  text: { content: content },
-  testUserPermission: () => readable,
-});
-const journal = (pages: unknown[], readable = true) => ({
-  pages: { contents: pages },
+const journal = (readable = true) => ({
   testUserPermission: () => readable,
   toAnchor: () => ({ outerHTML: "<a>link</a>" }),
 });
@@ -29,10 +23,6 @@ describe("spell about", () => {
     documents = {};
     vi.spyOn(Rqid, "fromRqid").mockImplementation(async (rqid) => documents[rqid ?? ""] as any);
     vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue(undefined);
-    (foundry.applications as any).ux = {
-      ...(foundry.applications as any).ux,
-      TextEditor: { implementation: { enrichHTML: async (html: string) => html } },
-    };
   });
 
   it("has nothing to tell about a spell without an effect, description or behavior", () => {
@@ -62,22 +52,10 @@ describe("spell about", () => {
     expect((await getSpellAbout(spell())).note).toContain("SpellEffectAutomatic");
   });
 
-  it("shows the first text page the user may read", async () => {
-    documents["je..x"] = journal([page("second", 2), page("secret", 0, false), page("first", 1)]);
-    const about = await getSpellAbout(spell(undefined, "je..x"), true);
-    expect(about.descriptionHtml).toBe("first");
-    expect(about.descriptionLink).toBe("<a>link</a>");
-  });
-
-  it("only links to the description unless it's asked for", async () => {
-    documents["je..x"] = journal([page("text", 0)]);
-    const about = await getSpellAbout(spell(undefined, "je..x"));
-    expect(about).toMatchObject({ descriptionHtml: "", descriptionLink: "<a>link</a>" });
-  });
-
-  it("leaves out a description the user may not read", async () => {
-    documents["je..x"] = journal([page("text", 0)], false);
-    const about = await getSpellAbout(spell(undefined, "je..x"), true);
-    expect(about).toMatchObject({ descriptionHtml: "", descriptionLink: "" });
+  it("links to a description only for those who may read it", async () => {
+    documents["je..x"] = journal();
+    expect((await getSpellAbout(spell(undefined, "je..x"))).descriptionLink).toBe("<a>link</a>");
+    documents["je..x"] = journal(false);
+    expect((await getSpellAbout(spell(undefined, "je..x"))).descriptionLink).toBe("");
   });
 });
