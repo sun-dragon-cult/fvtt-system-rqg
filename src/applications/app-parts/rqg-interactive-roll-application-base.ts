@@ -2,6 +2,8 @@ import type { DeepPartial } from "fvtt-types/utils";
 import { getDefaultRollMode, getSelectedRollModeFromClickEvent } from "./roll-mode";
 import type { PreparedRoll } from "../../rolls/roll-preparation";
 import { showPreparedRoll } from "./prepared-roll-view";
+import { createSpellAbout } from "./spell-about";
+import type { RqgItem } from "@items/rqg-item.ts";
 
 type LivePreviewFormBehaviorConfig = {
   submitButtonSelectorForBlurGuard?: string;
@@ -104,6 +106,17 @@ export abstract class RqgInteractiveRollApplicationBase extends HandlebarsApplic
     const selector = this.getLivePreviewFormBehaviorConfig().submitButtonSelectorForBlurGuard;
     if (this.element && selector) {
       showPreparedRoll(this.element, this.prepared, selector);
+    }
+  }
+
+  /** Put "About the spell" below the header, once: outside the parts, a re-render leaves it open. */
+  protected showSpellAbout(spell: RqgItem): void {
+    if (this.element.querySelector(".spell-about")) {
+      return;
+    }
+    const about = createSpellAbout(spell);
+    if (about) {
+      this.element.querySelector(".roll-header")?.after(about);
     }
   }
 

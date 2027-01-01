@@ -1934,6 +1934,39 @@
     width: 2rem;
   }
 
+  /* In the cast dialogs and on the spell's chat card */
+  .spell-about {
+    /* A dialog as wide as its content would otherwise grow with the text */
+    contain: inline-size;
+    font-size: var(--font-size-13);
+
+    & summary {
+      cursor: pointer;
+      color: var(--color-text-secondary);
+    }
+
+    & h4 {
+      margin: 0.4rem 0 0.1rem;
+      font: bold var(--font-size-13) var(--font-body);
+      letter-spacing: normal;
+    }
+
+    & p {
+      margin: 0 0 0.2rem;
+    }
+
+    & .spell-about-description {
+      max-height: 14rem;
+      overflow-y: auto;
+
+      /* The document's own title, repeating what this already is */
+      & > :is(h1, h2, h3):first-child,
+      & > :is(h1, h2, h3):first-child + br {
+        display: none;
+      }
+    }
+  }
+
   .rqg.form.roll-dialog {
     & .roll-header {
       display: flex;

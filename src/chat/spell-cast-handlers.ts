@@ -120,10 +120,15 @@ function targetRows(message: ChatMessage): TargetRow[] {
       ];
 }
 
-/** The spell a card can apply an effect from. A hidden cast's anonymous request names no spell. */
-async function applicableSpell(message: ChatMessage): Promise<RqgItem | undefined> {
+/** The spell a card is about. A hidden cast's anonymous request names no spell. */
+export async function spellOfCard(message: ChatMessage): Promise<RqgItem | undefined> {
   const record = spellCastRecordMessageOf(message as any) ?? message;
-  const spell = await castSpellOf(record.system as { spellUuid?: string; spellRqid?: string });
+  return castSpellOf(record.system as { spellUuid?: string; spellRqid?: string });
+}
+
+/** The spell a card can apply an effect from. */
+async function applicableSpell(message: ChatMessage): Promise<RqgItem | undefined> {
+  const spell = await spellOfCard(message);
   return spell &&
     canApplySpell(Rqid.getDocumentFlag(spell)?.id, (spell.system as any).effectRqidLink)
     ? spell

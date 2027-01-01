@@ -1,7 +1,11 @@
 import { systemId } from "../system/config";
 import { localize } from "../system/util";
 import type { RqgActor } from "@actors/rqg-actor.ts";
-import { spellEffectHudEntries, type SpellEffectHudEntry } from "./token-hud-spell-effects";
+import {
+  spellEffectDetails,
+  spellEffectHudEntries,
+  type SpellEffectHudEntry,
+} from "./token-hud-spell-effects";
 import { listSpellEffects } from "../system/spell-effects/spell-rules";
 import { actsWhileActive, spellBehaviorForEffect } from "../system/spell-effects/spell-behavior";
 
@@ -116,22 +120,9 @@ export class RqgTokenHud {
     const escape = foundry.utils.escapeHTML;
     return [
       `<strong>${escape(entry.name)}</strong>`,
-      entry.itemName
-        ? escape(localize("RQG.TokenHud.SpellEffectOn", { itemName: entry.itemName }))
-        : "",
-      entry.remaining
-        ? escape(localize("RQG.TokenHud.SpellEffectRemaining", { remaining: entry.remaining }))
-        : "",
-      escape(
-        localize(
-          entry.automatic ? "RQG.TokenHud.SpellEffectAutomatic" : "RQG.TokenHud.SpellEffectMarker",
-        ),
-      ),
-      entry.description ? escape(entry.description) : "",
-      canEdit ? escape(localize("RQG.TokenHud.SpellEffectControls")) : "",
-    ]
-      .filter((line) => !!line)
-      .join("<br>");
+      ...spellEffectDetails(entry).map((line) => escape(line)),
+      ...(canEdit ? [escape(localize("RQG.TokenHud.SpellEffectControls"))] : []),
+    ].join("<br>");
   }
 
   private static onRenderTokenHUD(

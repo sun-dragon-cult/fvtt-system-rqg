@@ -160,6 +160,7 @@ export const templatePaths = {
   attackFooter: "systems/rqg/applications/attack-flow/attack-footer.hbs",
   rollHeader: "systems/rqg/applications/app-parts/roll-header.hbs",
   rollFooter: "systems/rqg/applications/app-parts/roll-footer.hbs",
+  spellAbout: "systems/rqg/applications/app-parts/spell-about.hbs",
   magicPointSourcesApp:
     "systems/rqg/applications/magic-point-sources-app/magic-point-sources-app.hbs",
   combatRollHeader: "systems/rqg/applications/attack-flow/combat-roll-header.hbs",

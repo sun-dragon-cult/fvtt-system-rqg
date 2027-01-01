@@ -1,6 +1,9 @@
 import { getCombatantsSharingToken } from "./combatant-utils";
 import { getDomDataset, getRequiredDomDataset, isFoundryElementInstanceOf } from "../system/util";
 import { templatePaths } from "../system/load-handlebars-templates";
+import type { RqgActor } from "@actors/rqg-actor.ts";
+import { spellEffectDetails, spellEffectHudEntries } from "../foundry-ui/token-hud-spell-effects";
+import { actsWhileActive, spellBehaviorForEffect } from "../system/spell-effects/spell-behavior";
 import type { RqgContextMenuEntry } from "../foundry-ui/rqg-context-menu";
 
 import CombatTracker = foundry.applications.sidebar.tabs.CombatTracker;
@@ -39,6 +42,41 @@ export class RqgCombatTracker<
       activateFirstTurn: RqgCombatTracker._activateFirstTurnAction,
     },
   };
+
+  /** The token's owners also see what core's tooltip only names: a spell's time left and its note. */
+  override async _prepareTurnContext(combat: any, combatant: any, index: number): Promise<any> {
+    const turn: any = await super._prepareTurnContext(combat, combatant, index);
+    const actor = combatant.actor as RqgActor | null;
+    if (actor?.isOwner && turn.effects?.tooltip) {
+      turn.effects.tooltip = RqgCombatTracker.addSpellDetails(turn.effects.tooltip, actor);
+    }
+    return turn;
+  }
+
+  private static addSpellDetails(tooltip: string, actor: RqgActor): string {
+    const spellEffects = (actor.appliedEffects as any[]).filter((effect) => effect.system?.spell);
+    const entries = spellEffectHudEntries(spellEffects, actor, (effect) =>
+      actsWhileActive(spellBehaviorForEffect(effect)),
+    );
+    const template = document.createElement("template");
+    template.innerHTML = tooltip;
+    for (const row of template.content.querySelectorAll("li")) {
+      const name = row.querySelector("span");
+      const index = entries.findIndex((entry) => entry.name === name?.textContent);
+      if (!name || index < 0) {
+        continue;
+      }
+      // Taken out, so that two effects with the same name get their own details
+      const [entry] = entries.splice(index, 1);
+      const title = document.createElement("strong");
+      title.textContent = entry!.name;
+      name.replaceChildren(
+        title,
+        ...spellEffectDetails(entry!).flatMap((line) => [document.createElement("br"), line]),
+      );
+    }
+    return template.innerHTML;
+  }
 
   override async _onToggleDefeatedStatus(combatant: Combatant.Stored): Promise<void> {
     const isDefeated = !combatant.isDefeated;

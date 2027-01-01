@@ -52,6 +52,7 @@ export class RuneMagicRollDialogV2 extends RqgInteractiveRollApplicationBase {
   ): Promise<void> {
     await super._onRender(context, options);
     this.castTargets.open(Number(context["formData"]?.levelUsed));
+    this.showSpellAbout(this.spellItem);
   }
 
   protected override _onClose(
