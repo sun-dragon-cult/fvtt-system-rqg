@@ -66,8 +66,8 @@ export function spellEffectDetails(entry: SpellEffectHudEntry): string[] {
 }
 
 export function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
+  return foundry.utils
+    .unescapeHTML(html.replace(/<[^>]*>/g, " ").replaceAll("&nbsp;", " "))
     .replace(/\s+/g, " ")
     .trim();
 }

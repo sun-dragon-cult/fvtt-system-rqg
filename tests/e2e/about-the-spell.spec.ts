@@ -145,6 +145,13 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     const level = dialog.locator("input[name=levelUsed]");
     await level.fill("1");
     await level.press("Tab");
+    await expect(spellName).toHaveAttribute("aria-expanded", "true");
+
+    // Clicking the name straight from an edited field isn't lost to a redraw, however slow the click
+    await level.fill("2");
+    await spellName.click({ delay: 300 });
+    await expect(spellName).toHaveAttribute("aria-expanded", "false");
+    await spellName.click();
     await expect(dialog.locator(".spell-about")).toHaveCount(1);
     await expect(spellName).toHaveAttribute("aria-expanded", "true");
     await expect(dialogAbout.locator("a.content-link")).toBeVisible();
@@ -155,9 +162,27 @@ test("a spell is explained when casting it, on its card and in the combat tracke
         const tracker = (ui as any).combat;
         tracker.viewed = (game as any).combats.get(combatId);
         await tracker.render({ force: true });
-        return tracker.element.querySelector(".token-effects")?.dataset.tooltipHtml ?? "";
+        const effects = tracker.element.querySelector(".token-effects");
+        effects?.dispatchEvent(new PointerEvent("pointerenter"));
+        return effects?.dataset.tooltipHtml ?? "";
       }, ids.combatId);
     await expect.poll(tooltip).toContain(note);
+
+    // Hovering again tells the time left now, without a redraw
+    const hoveredAgain = await page.evaluate((actorId) => {
+      const effect = (game as any).actors.get(actorId).effects.contents[0];
+      const label = effect.duration.label;
+      effect.duration.label = "7 seconds";
+      try {
+        const effects = (ui as any).combat.element.querySelector(".token-effects");
+        effects.dispatchEvent(new PointerEvent("pointerenter"));
+        return effects.dataset.tooltipHtml as string;
+      } finally {
+        effect.duration.label = label;
+      }
+    }, ids.actorId);
+    expect(hoveredAgain).toContain("7 seconds");
+    expect(hoveredAgain.split(note)).toHaveLength(2);
     await page.evaluate((id) => {
       const actor = (game as any).actors.get(id);
       Object.defineProperty(actor, "isOwner", { get: () => false, configurable: true });

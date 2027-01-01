@@ -62,7 +62,7 @@ export async function getSpellAbout(spell: RqgItem): Promise<SpellAbout> {
     stats: spell.spellSummaryTooltip,
     note:
       plainText(effect?.description ?? "") ||
-      plainText(behavior?.note ?? "") ||
+      behavior?.note ||
       localize(
         automatic
           ? "RQG.TokenHud.SpellEffectAutomatic"

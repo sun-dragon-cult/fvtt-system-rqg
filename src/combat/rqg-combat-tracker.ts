@@ -21,6 +21,7 @@ export class RqgCombatTracker<
     Hooks.on("ready", () => {
       // one listener for sidebar combat & popped out combat
       document.addEventListener("change", RqgCombatTracker.editSRHandler);
+      document.addEventListener("pointerenter", RqgCombatTracker.onHoverEffects, { capture: true });
     });
   }
 
@@ -43,14 +44,24 @@ export class RqgCombatTracker<
     },
   };
 
-  /** The token's owners also see what core's tooltip only names: a spell's time left and its note. */
-  override async _prepareTurnContext(combat: any, combatant: any, index: number): Promise<any> {
-    const turn: any = await super._prepareTurnContext(combat, combatant, index);
-    const actor = combatant.actor as RqgActor | null;
-    if (actor?.isOwner && turn.effects?.tooltip) {
-      turn.effects.tooltip = RqgCombatTracker.addSpellDetails(turn.effects.tooltip, actor);
+  /**
+   * The token's owners also see what core's tooltip only names: a spell's time left and its note.
+   * Added when hovering, before the tooltip is shown: the time left changes without a render.
+   */
+  private static onHoverEffects(event: PointerEvent): void {
+    const effects = event.target;
+    if (!(effects instanceof HTMLElement) || !effects.matches(".combat-tracker .token-effects")) {
+      return;
     }
-    return turn;
+    const combatantId = effects.closest<HTMLElement>("[data-combatant-id]")?.dataset["combatantId"];
+    const combatant = game.combats?.contents
+      .map((combat) => combat.combatants.get(combatantId ?? ""))
+      .find((found) => !!found);
+    const actor = combatant?.actor as RqgActor | null | undefined;
+    const tooltip = effects.dataset["tooltipHtml"];
+    if (actor?.isOwner && tooltip) {
+      effects.dataset["tooltipHtml"] = RqgCombatTracker.addSpellDetails(tooltip, actor);
+    }
   }
 
   private static addSpellDetails(tooltip: string, actor: RqgActor): string {
@@ -62,7 +73,9 @@ export class RqgCombatTracker<
     template.innerHTML = tooltip;
     for (const row of template.content.querySelectorAll("li")) {
       const name = row.querySelector("span");
-      const index = entries.findIndex((entry) => entry.name === name?.textContent);
+      // Only the title holds the name once the details have been added
+      const effectName = (name?.querySelector("strong") ?? name)?.textContent;
+      const index = entries.findIndex((entry) => entry.name === effectName);
       if (!name || index < 0) {
         continue;
       }

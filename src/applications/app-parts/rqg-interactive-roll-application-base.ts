@@ -134,6 +134,8 @@ export abstract class RqgInteractiveRollApplicationBase extends HandlebarsApplic
       details.open = !details.open;
       button.ariaExpanded = String(details.open);
     });
+    // Leaving an edited field would redraw the header, and the name with it, in the middle of a click
+    button.addEventListener("mousedown", (event) => event.preventDefault());
     name.append(button);
   }
 

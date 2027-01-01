@@ -747,6 +747,11 @@ class MockForcedDeletion {}
 
 globalThis.foundry = {
   utils: {
+    unescapeHTML: (value) =>
+      value.replace(
+        /&(amp|lt|gt|quot|#x27);/g,
+        (_match, name) => ({ amp: "&", lt: "<", gt: ">", quot: '"', "#x27": "'" })[name],
+      ),
     mergeObject: vi.fn((...args) => mockMergeObject(...args)),
     getProperty: vi.fn((...args) => mockGetProperty(...args)),
     hasProperty: vi.fn((...args) => mockHasProperty(...args)),
