@@ -96,15 +96,6 @@ export type SpellRollEntries = {
 
 export type SpellRollEntryName = keyof SpellRollEntries;
 
-export const spellRollEntryNames = [
-  "onPrepareAbilityRoll",
-  "onPrepareCharacteristicRoll",
-  "onPrepareSpellCast",
-  "onPrepareAttack",
-  "onPrepareAttackAgainst",
-  "onPrepareDefence",
-] as const satisfies readonly SpellRollEntryName[];
-
 /**
  * The light a spell puts on the scene with `spellEffects.placeLight`. The active GM reads it from
  * the spell's registered behavior, so a request can't ask for another.
@@ -205,24 +196,66 @@ export type SpellBehavior = SpellRollEntries & {
   light?: SpellLight;
 };
 
-const actingHookNames = [
-  ...spellRollEntryNames,
-  "barrier",
-  "areaBarrier",
-  "onIncomingSpell",
-  "onSpellReached",
-  "onResisted",
-  "onAreaEnter",
-  "onAreaExit",
-  "onSpellAcross",
-  "onMissileFired",
-  "onDamaged",
-  "onEnd",
-] as const satisfies readonly (keyof SpellBehavior)[];
+/** What a behavior holds besides the functions in `spellFunctions`. */
+type SpellValueName =
+  "note" | "barrier" | "areaBarrier" | "runAsGm" | "areaRadius" | "maxTargets" | "light";
+
+type SpellFunctionName = Exclude<keyof SpellBehavior, SpellValueName>;
+
+type SpellFunction = {
+  /** Names what failed, in the error the GM sees. */
+  nameOf: (scope: any) => string;
+  /** Keeps acting while the spell's effects are on, not only when it's cast. */
+  whileActive?: boolean;
+  /** Can't be awaited: it runs in a prepare hook. */
+  sync?: boolean;
+  /** Modules are plain JavaScript, so their results aren't type-checked. */
+  isValid?: (result: any) => boolean;
+};
+
+const nameOfSpell = (scope: { spell: RqgItem }): string => scope.spell.name ?? "";
+/** Names the effect whose code it is, not the spell or damage that set it off. */
+const nameOfEffect = (scope: { effects: ActiveEffect[] }): string => scope.effects[0]?.name ?? "";
+const spellEffectOutcomes: readonly string[] = ["applied", "blocked", "resolved"];
+
+const onCast: SpellFunction = { nameOf: nameOfSpell };
+const onArea: SpellFunction = { nameOf: nameOfSpell, whileActive: true };
+const onEffect: SpellFunction = { nameOf: nameOfEffect, whileActive: true };
+const onRoll: SpellFunction = { nameOf: nameOfEffect, whileActive: true, sync: true };
+
+/** Every function a module can register for a spell; one left out here doesn't compile. */
+const spellFunctions: Record<SpellFunctionName, SpellFunction> = {
+  onPrepareAbilityRoll: onRoll,
+  onPrepareCharacteristicRoll: onRoll,
+  onPrepareSpellCast: onRoll,
+  onPrepareAttack: onRoll,
+  onPrepareAttackAgainst: onRoll,
+  onPrepareDefence: onRoll,
+  apply: {
+    ...onCast,
+    isValid: (result) => spellEffectOutcomes.includes(result?.outcome ?? ""),
+  },
+  onNotApplied: onCast,
+  onIncomingSpell: onEffect,
+  onSpellReached: onEffect,
+  onResisted: onEffect,
+  onMissileFired: onEffect,
+  onDamaged: onEffect,
+  onAreaEnter: onArea,
+  onAreaExit: onArea,
+  onSpellAcross: onArea,
+  onEnd: { nameOf: (scope: SpellEndScope) => scope.effect.name ?? "", whileActive: true },
+};
+
+const spellFunctionNames = Object.keys(spellFunctions) as SpellFunctionName[];
 
 /** Whether a behavior keeps acting while its spell's effects are on, not only when it's cast. */
 export function actsWhileActive(behavior: SpellBehavior | undefined): boolean {
-  return !!behavior && actingHookNames.some((name) => !!behavior[name]);
+  return (
+    !!behavior?.barrier ||
+    !!behavior?.areaBarrier ||
+    spellFunctionNames.some((name) => spellFunctions[name].whileActive && !!behavior?.[name])
+  );
 }
 
 /**
@@ -271,8 +304,6 @@ export function pickRegistration<T extends SpellBehaviorSource>(
 
 const registrations = new Map<string, Registration[]>();
 
-const spellEffectOutcomes: readonly string[] = ["applied", "blocked", "resolved"];
-
 /** Run a call into a module's code, logging `failedMessage` instead of throwing. */
 export async function guardModuleCall<T>(
   failedMessage: () => string,
@@ -300,80 +331,46 @@ export async function guardSpellBehavior<T>(
   );
 }
 
-// Per function, so spells registering the same hook (Countermagic and Shield) still share it
-const guardedHooks = {
-  apply: new WeakMap(),
-  onIncomingSpell: new WeakMap(),
-  onSpellReached: new WeakMap(),
-  onResisted: new WeakMap(),
-  onNotApplied: new WeakMap(),
-  onEnd: new WeakMap(),
-  onAreaEnter: new WeakMap(),
-  onAreaExit: new WeakMap(),
-  onSpellAcross: new WeakMap(),
-  onMissileFired: new WeakMap(),
-  onDamaged: new WeakMap(),
-} satisfies Record<string, WeakMap<object, (scope: any) => Promise<any>>>;
-
-type HookKind = keyof typeof guardedHooks;
-
-/** Names the effect whose code it is, not the spell or damage that set it off. */
-const effectNameOf = (scope: { effects: ActiveEffect[] }): string => scope.effects[0]?.name ?? "";
-
-function guarded<F extends (scope: any) => Promise<any>>(
-  kind: HookKind,
-  hook: F | undefined,
-  nameOf: (scope: Parameters<F>[0]) => string,
-  check: (result: Awaited<ReturnType<F>>) => boolean = () => true,
-): F | undefined {
-  if (!hook) {
-    return undefined;
-  }
-  let wrapped = guardedHooks[kind].get(hook) as F | undefined;
-  if (!wrapped) {
-    wrapped = (async (scope: Parameters<F>[0]) => {
-      const result = await guardSpellBehavior(nameOf(scope), () => hook(scope));
-      // Modules are plain JavaScript, so their results aren't type-checked
-      return result !== undefined && check(result) ? result : undefined;
-    }) as F;
-    guardedHooks[kind].set(hook, wrapped);
-  }
-  return wrapped;
+function logFailure(name: string, error: unknown): void {
+  logger.error(
+    localize("RQG.Notification.Error.SpellBehaviorFailed", { spellName: name }),
+    undefined,
+    error,
+  );
 }
 
-const guardedRollEntries: Record<SpellRollEntryName, WeakMap<object, RollEntry<any>>> = {
-  onPrepareAbilityRoll: new WeakMap(),
-  onPrepareCharacteristicRoll: new WeakMap(),
-  onPrepareSpellCast: new WeakMap(),
-  onPrepareAttack: new WeakMap(),
-  onPrepareAttackAgainst: new WeakMap(),
-  onPrepareDefence: new WeakMap(),
-};
+// Per function, so spells registering the same one (Countermagic and Shield) still share it
+const guardedFunctions = new Map(
+  spellFunctionNames.map((name) => [name, new WeakMap<object, (scope: any) => unknown>()]),
+);
 
-/** Like `guarded`, but synchronous, since prepare hooks can't wait. */
-function guardedRollEntry(
-  name: SpellRollEntryName,
-  entry: RollEntry<any> | undefined,
-): RollEntry<any> | undefined {
-  if (!entry) {
+/** A module's function that logs when it throws, and gives undefined then or for a broken result. */
+function guarded(
+  name: SpellFunctionName,
+  fn: ((scope: any) => unknown) | undefined,
+): ((scope: any) => unknown) | undefined {
+  if (!fn) {
     return undefined;
   }
-  let wrapped = guardedRollEntries[name].get(entry);
-  if (!wrapped) {
-    wrapped = (scope) => {
-      try {
-        entry(scope);
-      } catch (error) {
-        const spellName = scope.effects[0]?.name ?? "";
-        logger.error(
-          localize("RQG.Notification.Error.SpellBehaviorFailed", { spellName }),
-          undefined,
-          error,
-        );
-      }
-    };
-    guardedRollEntries[name].set(entry, wrapped);
+  const cache = guardedFunctions.get(name)!;
+  const known = cache.get(fn);
+  if (known) {
+    return known;
   }
+  const { nameOf, sync, isValid } = spellFunctions[name];
+  const wrapped = sync
+    ? (scope: any) => {
+        try {
+          fn(scope);
+        } catch (error) {
+          logFailure(nameOf(scope), error);
+        }
+      }
+    : async (scope: any) => {
+        const result = await guardSpellBehavior(nameOf(scope), () => fn(scope));
+        return result !== undefined && isValid && !isValid(result) ? undefined : result;
+      };
+  cache.set(fn, wrapped);
   return wrapped;
 }
 
@@ -394,11 +391,7 @@ function guardedLevelNumber(
       const value = Number(ofLevel(level));
       return Number.isNaN(value) ? fallback : value;
     } catch (error) {
-      logger.error(
-        localize("RQG.Notification.Error.SpellBehaviorFailed", { spellName: spellRqid }),
-        undefined,
-        error,
-      );
+      logFailure(spellRqid, error);
       return fallback;
     }
   };
@@ -439,39 +432,19 @@ export function guardedLight(light: SpellLight | undefined): SpellLight | undefi
 }
 
 function guardBehavior(behavior: SpellBehavior, spellRqid: string): SpellBehavior {
-  const rollEntries = Object.fromEntries(
-    spellRollEntryNames.map((name) => [name, guardedRollEntry(name, behavior[name])]),
-  ) as SpellRollEntries;
-  return {
-    ...rollEntries,
+  const functions = Object.fromEntries(
+    spellFunctionNames.map((name) => [name, guarded(name, behavior[name])]),
+  ) as Pick<SpellBehavior, SpellFunctionName>;
+  const values = {
     note: behavior.note,
-    apply: guarded(
-      "apply",
-      behavior.apply,
-      (scope) => scope.spell.name ?? "",
-      (result) => spellEffectOutcomes.includes(result?.outcome ?? ""),
-    ),
-    onIncomingSpell: guarded("onIncomingSpell", behavior.onIncomingSpell, effectNameOf),
-    onSpellReached: guarded("onSpellReached", behavior.onSpellReached, effectNameOf),
-    onResisted: guarded("onResisted", behavior.onResisted, effectNameOf),
-    onNotApplied: guarded("onNotApplied", behavior.onNotApplied, (scope) => scope.spell.name ?? ""),
-    onEnd: guarded("onEnd", behavior.onEnd, (scope) => scope.effect.name ?? ""),
-    onAreaEnter: guarded("onAreaEnter", behavior.onAreaEnter, (scope) => scope.spell.name ?? ""),
-    onAreaExit: guarded("onAreaExit", behavior.onAreaExit, (scope) => scope.spell.name ?? ""),
-    onSpellAcross: guarded(
-      "onSpellAcross",
-      behavior.onSpellAcross,
-      (scope) => scope.spell.name ?? "",
-    ),
-    onMissileFired: guarded("onMissileFired", behavior.onMissileFired, effectNameOf),
-    onDamaged: guarded("onDamaged", behavior.onDamaged, effectNameOf),
     barrier: behavior.barrier,
     areaBarrier: behavior.areaBarrier,
     runAsGm: behavior.runAsGm,
     areaRadius: guardedAreaRadius(behavior.areaRadius, spellRqid),
     maxTargets: guardedLevelNumber(behavior.maxTargets, spellRqid, Infinity),
     light: guardedLight(behavior.light),
-  };
+  } satisfies Record<SpellValueName, unknown>;
+  return { ...functions, ...values };
 }
 
 const registry: SpellBehaviorRegistry = {

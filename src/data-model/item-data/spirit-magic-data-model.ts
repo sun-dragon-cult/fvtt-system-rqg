@@ -187,6 +187,7 @@ export class SpiritMagicDataModel extends RqgItemDataModel<SpiritMagicSchema> {
       await import("../../system/spell-effects/spell-target-reach");
     const resistedSpellTarget = await resolveResistedSpellCastTarget(
       this.resistedBy,
+      this.targetKind,
       casterActor,
       item.name ?? undefined,
       areaTokens,

@@ -207,5 +207,6 @@ describe("actsWhileActive", () => {
     expect(actsWhileActive(undefined)).toBe(false);
     expect(actsWhileActive({ apply: async () => undefined, runAsGm: true })).toBe(false);
     expect(actsWhileActive({ areaRadius: () => 3 })).toBe(false);
+    expect(actsWhileActive({ onNotApplied: async () => {} })).toBe(false);
   });
 });

@@ -391,6 +391,7 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
       await import("../../system/spell-effects/spell-target-reach");
     const resistedSpellTarget = await resolveResistedSpellCastTarget(
       this.resistedBy,
+      this.targetKind,
       casterActor,
       item.name ?? undefined,
       areaTokens,

@@ -86,6 +86,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.None,
+      "creature",
       casterActor,
       "Bladesharp",
     );
@@ -107,6 +108,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollArea,
+      "creature",
       casterActor,
       "Harmony",
       [fakeTarget("Actor.caster"), fakeTarget("Actor.a")] as any,
@@ -126,6 +128,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Demoralize",
     );
@@ -139,6 +142,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const atTwo = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollPerTarget,
+      "creature",
       casterActor,
       "Turn Undead",
       undefined,
@@ -146,6 +150,7 @@ describe("resolveResistedSpellCastTarget", () => {
     );
     const atThree = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollPerTarget,
+      "creature",
       casterActor,
       "Turn Undead",
       undefined,
@@ -163,6 +168,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Demoralize",
     );
@@ -178,6 +184,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Heal",
     );
@@ -193,6 +200,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Heal",
     );
@@ -205,6 +213,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Fanaticism",
     );
@@ -222,6 +231,7 @@ describe("resolveResistedSpellCastTarget", () => {
     try {
       await resolveResistedSpellCastTarget(
         SpellResistedByEnum.ResistanceRoll,
+        "creature",
         { uuid: "Scene.s.Token.c.Actor.caster", token: { parent: scene, object: {} } } as any,
         "Fanaticism",
       );
@@ -237,6 +247,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Heal",
     );
@@ -249,6 +260,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRoll,
+      "creature",
       casterActor,
       "Heal",
     );
@@ -261,6 +273,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollPerTarget,
+      "creature",
       casterActor,
       "Turn Undead",
     );
@@ -281,6 +294,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollPerTarget,
+      "creature",
       casterActor,
       "Disruption",
       undefined,
@@ -313,6 +327,7 @@ describe("resolveResistedSpellCastTarget", () => {
 
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.ResistanceRollPerTarget,
+      "creature",
       casterActor,
       "Teleportation",
     );
@@ -325,7 +340,12 @@ describe("resolveResistedSpellCastTarget", () => {
     async (mode) => {
       setTargets(fakeTarget("Actor.a"), fakeTarget("Actor.b"));
 
-      const result = await resolveResistedSpellCastTarget(mode, casterActor, "Bind Ghost");
+      const result = await resolveResistedSpellCastTarget(
+        mode,
+        "creature",
+        casterActor,
+        "Bind Ghost",
+      );
 
       expect(result.proceed).toBe(false);
       expect(ui.notifications?.warn).toHaveBeenCalled();
@@ -335,6 +355,7 @@ describe("resolveResistedSpellCastTarget", () => {
   it("casts a spirit-combat gate with nothing targeted without offering a self cast", async () => {
     const result = await resolveResistedSpellCastTarget(
       SpellResistedByEnum.SpiritCombatRound,
+      "creature",
       casterActor,
       "Resurrect",
     );

@@ -13,6 +13,7 @@ import {
   isSpiritCombatGate,
   SpellResistedByEnum,
   castsOnCasterOnly,
+  findSpellTargetProblem,
   isOneTargetKind,
   noTargetMeansCaster,
 } from "../../data-model/item-data/spell";
@@ -65,18 +66,16 @@ export function buildSpellCastTargetNote(
   const targetNames = getTargetedTokenNames();
   const targetCount = game.user?.targets.size ?? 0;
   const spiritCombat = isSpiritCombatGate(resistedBy);
-  const perTarget = resistedBy === SpellResistedByEnum.ResistanceRollPerTarget;
   const constrained = isSingleTargetGate(resistedBy);
 
-  const singleTargetOnly = (constrained || maxTargets === 1) && targetCount > 1;
-  const tooManyTargets = singleTargetOnly || targetCount > maxTargets;
+  const problem = findSpellTargetProblem(resistedBy, targetKind, targetCount, maxTargets);
   let targetNote = "";
   let targetNoteClass = "";
-  if (singleTargetOnly) {
-    targetNote = localize("RQG.Dialog.SpellCast.SingleTargetOnly");
-    targetNoteClass = "warning";
-  } else if (tooManyTargets) {
-    targetNote = localize("RQG.Dialog.SpellCast.TooManyTargets", { count: String(maxTargets) });
+  if (problem?.kind === "tooMany") {
+    targetNote =
+      problem.limit === 1
+        ? localize("RQG.Dialog.SpellCast.SingleTargetOnly")
+        : localize("RQG.Dialog.SpellCast.TooManyTargets", { count: String(problem.limit) });
     targetNoteClass = "warning";
   } else if (resistedBy === SpellResistedByEnum.ResistanceRollArea && targetCount === 0) {
     targetNote = localize("RQG.Dialog.SpellCast.AreaUntargeted");
@@ -84,7 +83,7 @@ export function buildSpellCastTargetNote(
   } else if (spiritCombat && targetCount === 0) {
     targetNote = localize("RQG.Dialog.SpellCast.SpiritCombatUntargeted");
     targetNoteClass = "hint";
-  } else if ((constrained || perTarget) && targetCount === 0) {
+  } else if (problem?.kind === "untargeted") {
     targetNote = localize("RQG.Dialog.SpellCast.Untargeted");
     targetNoteClass = "hint";
   }
@@ -111,7 +110,7 @@ export function buildSpellCastTargetNote(
         : localize("RQG.Dialog.Common.NoTarget")),
     targetNote: targetNote,
     targetNoteClass: targetNoteClass,
-    tooManyTargets: tooManyTargets,
+    tooManyTargets: problem?.kind === "tooMany",
     targetOptions: targetSelect?.options ?? [],
     selectedTarget: targetSelect?.selected ?? "",
   };
