@@ -143,7 +143,7 @@ async function createLightAsGm(
   const { scene, casterToken, casterActor } = placed;
   const grid = scene.grid;
   const point = { x: Number(data.x), y: Number(data.y) };
-  const rect = scene.dimensions.sceneRect;
+  const rect = scene.dimensions.rect;
   if (
     !Number.isFinite(point.x) ||
     !Number.isFinite(point.y) ||
