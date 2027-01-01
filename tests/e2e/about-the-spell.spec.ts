@@ -119,6 +119,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     await expect(cardAbout).not.toHaveAttribute("open");
     await cardAbout.getByText("E2E About", { exact: true }).click();
     await expect(cardAbout.locator("a.content-link")).toBeVisible();
+    await expect(cardAbout.getByText("Range:")).toBeVisible();
     await cardAbout.evaluate((element) => ((element as any).beforeRedraw = true));
     await page.evaluate((id) => {
       const g = game as any;
@@ -139,6 +140,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     const closedWidth = (await dialog.boundingBox())!.width;
     await spellName.click();
     await expect(dialogAbout.locator("a.content-link")).toBeVisible();
+    await expect(dialogAbout.getByText("Range:")).toBeVisible();
     expect((await dialog.boundingBox())!.width).toBeCloseTo(closedWidth, 0);
     const level = dialog.locator("input[name=levelUsed]");
     await level.fill("1");

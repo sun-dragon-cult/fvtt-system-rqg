@@ -285,11 +285,9 @@ export class RqgChatMessage extends ChatMessage {
       open: openAbouts.has(id),
       onToggle: (open) => void (open ? openAbouts.add(id) : openAbouts.delete(id)),
     });
-    if (about) {
-      about.querySelector("summary")?.replaceChildren(...name.childNodes);
-      about.querySelector("summary > br:last-child")?.remove();
-      name.replaceChildren(about);
-    }
+    about.querySelector("summary")?.replaceChildren(...name.childNodes);
+    about.querySelector("summary > br:last-child")?.remove();
+    name.replaceChildren(about);
   }
 
   async #enrichSkillBehaviorTargets(html: HTMLElement): Promise<void> {

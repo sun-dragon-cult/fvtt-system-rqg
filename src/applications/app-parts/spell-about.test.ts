@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Rqid } from "../../system/api/rqid-api";
 import * as behaviors from "../../system/spell-effects/spell-behavior";
-import { getSpellAbout, hasSpellAbout } from "./spell-about";
+import { getSpellAbout } from "./spell-about";
 
 const spell = (effectRqid?: string, descriptionRqid?: string) =>
   ({
+    spellSummaryTooltip: "Range: Touch",
     system: {
       effectRqidLink: effectRqid ? { rqid: effectRqid } : undefined,
       descriptionRqidLink: descriptionRqid ? { rqid: descriptionRqid } : undefined,
@@ -25,10 +26,8 @@ describe("spell about", () => {
     vi.spyOn(behaviors, "spellBehaviorOf").mockReturnValue(undefined);
   });
 
-  it("has nothing to tell about a spell without an effect, description or behavior", () => {
-    expect(hasSpellAbout(spell())).toBe(false);
-    expect(hasSpellAbout(spell("ae..flight"))).toBe(true);
-    expect(hasSpellAbout(spell(undefined, "je..flight"))).toBe(true);
+  it("gives the spell's range and duration", async () => {
+    expect((await getSpellAbout(spell())).stats).toBe("Range: Touch");
   });
 
   it("gives the effect's note as plain text", async () => {
