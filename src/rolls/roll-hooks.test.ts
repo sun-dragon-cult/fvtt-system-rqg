@@ -230,6 +230,13 @@ describe("roll hooks (#1132)", () => {
   describe("spell casts", () => {
     const caster = { type: "character", system: { characteristics: { power: { value: 12 } } } };
 
+    /** A model with the prototype's methods and plain fields. */
+    const spellModel = (prototype: object, fields: Record<string, unknown>): any =>
+      Object.create(
+        prototype,
+        Object.fromEntries(Object.entries(fields).map(([key, value]) => [key, { value }])),
+      );
+
     const originalCanvas = (globalThis as any).canvas;
     beforeEach(() => {
       // cast() looks for the caster's token on the scene
@@ -242,15 +249,13 @@ describe("roll hooks (#1132)", () => {
     it("passes the spirit magic cast options to rqg.preSpellCast, and a false stops the cast", async () => {
       const before = vi.fn().mockReturnValue(false);
       on("rqg.preSpellCast", before);
-      const model: any = {
+      const model = spellModel(SpiritMagicDataModel.prototype, {
         parent: { name: "Heal", img: "heal.svg" },
         points: 2,
         getCastValidationError: vi.fn(),
-        prepareCast: SpiritMagicDataModel.prototype.prepareCast,
-        castWithoutDialog: (SpiritMagicDataModel.prototype as any).castWithoutDialog,
-      };
+      });
 
-      const roll = await SpiritMagicDataModel.prototype.cast.call(model, caster as any, {
+      const roll = await model.cast(caster, {
         skipDialog: true,
         magicPointBoost: 1,
         modifiers: [{ description: "Meditate", value: 10 }],
@@ -278,14 +283,12 @@ describe("roll hooks (#1132)", () => {
         preparation.forbidden = "Berserk";
       });
       on("rqg.preSpellCast", pre);
-      const model: any = {
+      const model = spellModel(SpiritMagicDataModel.prototype, {
         parent: { name: "Heal", img: "heal.svg" },
         points: 2,
-        prepareCast: SpiritMagicDataModel.prototype.prepareCast,
-        castWithoutDialog: (SpiritMagicDataModel.prototype as any).castWithoutDialog,
-      };
+      });
 
-      const roll = await SpiritMagicDataModel.prototype.cast.call(model, caster as any, {
+      const roll = await model.cast(caster, {
         skipDialog: true,
       });
 
@@ -298,19 +301,17 @@ describe("roll hooks (#1132)", () => {
       on("rqg.preSpellCast", (_spell, _caster, options) => {
         options.levelUsed = 3;
       });
-      const model: any = {
+      const model = spellModel(RuneMagicDataModel.prototype, {
         parent: { name: "Shield", img: "shield.svg" },
         points: 1,
         isOneUse: false,
         getCastingCult: () => ({ id: "cult" }),
         getStrongestEligibleRune: () => ({ name: "Truth", system: { chance: 80 } }),
         getCastValidationError: vi.fn().mockReturnValue("no rune points"),
-        prepareCast: RuneMagicDataModel.prototype.prepareCast,
-        castWithoutDialog: (RuneMagicDataModel.prototype as any).castWithoutDialog,
-      };
+      });
       vi.stubGlobal("ui", { notifications: { warn: vi.fn() } });
 
-      const roll = await RuneMagicDataModel.prototype.cast.call(model, caster as any, {
+      const roll = await model.cast(caster, {
         skipDialog: true,
       });
 

@@ -177,7 +177,8 @@ describe("SpiritMagicDataModel.cast token", () => {
     vi.mocked(getTokenFromActor).mockReturnValue({ id: "sceneToken" } as any);
     const options = { levelUsed: 2, magicPointSource: "self", rollMode: "gmroll" };
     const parent = { name: "Heal" };
-    await SpiritMagicDataModel.prototype.cast.call({ parent } as any, caster, options as any);
+    const model = Object.create(SpiritMagicDataModel.prototype, { parent: { value: parent } });
+    await model.cast(caster, options);
 
     expect(dialog.constructed).toHaveBeenCalledWith(parent, { id: "sceneToken" }, caster, options);
   });
