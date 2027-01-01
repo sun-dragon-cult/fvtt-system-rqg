@@ -31,7 +31,6 @@ import { toRqidString } from "../../system/api/rqid-validation";
 
 export type RuneMagicItem = RqgItem & { system: Item.SystemOfType<"runeMagic"> };
 
-type ChanceModifier = { value?: number | string | null | undefined };
 type RpAndMpCost = { mp: number; rp: number; exp: boolean };
 
 const { BooleanField, NumberField, StringField } = foundry.data.fields;
@@ -149,32 +148,6 @@ export class RuneMagicDataModel extends SpellDataModel<
 
   getDefaultChance(casterActor?: RqgActor): number {
     return this.getBaseChance(this.getStrongestEligibleRune(casterActor));
-  }
-
-  static calculateCastChanceFromBaseChance(
-    baseChance: number,
-    modifiers: ChanceModifier[] = [],
-  ): number {
-    const normalizedBaseChance = Number(baseChance);
-    const modificationsSum = modifiers.reduce((acc, mod) => acc + (Number(mod?.value) || 0), 0);
-    return Math.max(
-      0,
-      (Number.isFinite(normalizedBaseChance) ? normalizedBaseChance : 0) + modificationsSum,
-    );
-  }
-
-  static calculateCastChance(
-    usedRune: RuneItem | null | undefined,
-    modifiers: ChanceModifier[] = [],
-  ): number {
-    return RuneMagicDataModel.calculateCastChanceFromBaseChance(
-      Number(usedRune?.system.chance ?? 0),
-      modifiers,
-    );
-  }
-
-  getCastChance(usedRune: RuneItem | null | undefined, modifiers: ChanceModifier[] = []): number {
-    return RuneMagicDataModel.calculateCastChance(usedRune, modifiers);
   }
 
   getCastValidationError(

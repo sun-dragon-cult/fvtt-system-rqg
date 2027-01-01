@@ -85,10 +85,8 @@ export const templatePaths = {
   resistanceRoll: "systems/rqg/rolls/resistance-roll/resistance-roll.hbs",
   hitLocationRoll: "systems/rqg/rolls/hit-location-roll/hit-location-roll.hbs",
   hitLocationTooltip: "systems/rqg/rolls/hit-location-roll/hit-location-roll-tooltip.hbs",
-  spiritMagicRollTooltip: "systems/rqg/rolls/spirit-magic-roll/spirit-magic-roll-tooltip.hbs",
-  spiritMagicRoll: "systems/rqg/rolls/spirit-magic-roll/spirit-magic-roll.hbs",
-  runeMagicRollTooltip: "systems/rqg/rolls/rune-magic-roll/rune-magic-roll-tooltip.hbs",
-  runeMagicRoll: "systems/rqg/rolls/rune-magic-roll/rune-magic-roll.hbs",
+  spellRollTooltip: "systems/rqg/rolls/spell-roll/spell-roll-tooltip.hbs",
+  spellRoll: "systems/rqg/rolls/spell-roll/spell-roll.hbs",
   improvementRollTooltip: "systems/rqg/rolls/improvement-roll/improvement-roll-tooltip.hbs",
   improvementRollGainTooltip:
     "systems/rqg/rolls/improvement-roll/improvement-roll-gain-tooltip.hbs",
