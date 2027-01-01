@@ -3,6 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { loginToConfiguredWorld } from "./utils/foundrySession";
 
 const names = { scene: "E2E canvas pick", actor: "E2E pick caster" };
+const lightRqid = "i.spirit-magic.e2e-light";
 type Point = { x: number; y: number };
 
 async function removeTestDocuments(page: Page): Promise<void> {
@@ -14,41 +15,49 @@ async function removeTestDocuments(page: Page): Promise<void> {
 }
 
 /** View a scene with a caster's token, and keep what a spell's Apply gets as `e2eScope`. */
-async function createCaster(page: Page): Promise<void> {
-  await page.evaluate(async (names) => {
-    const scene = await (Scene as any).create({
-      name: names.scene,
-      width: 2000,
-      height: 2000,
-      padding: 0,
-      grid: { size: 100, distance: 1, units: "m" },
-    });
-    await scene.view();
-    const actor = await (Actor as any).create({ name: names.actor, type: "character" });
-    const [token] = await scene.createEmbeddedDocuments("Token", [
-      { name: actor.name, actorId: actor.id, actorLink: true, x: 900, y: 900 },
-    ]);
-    for (let i = 0; i < 100 && !(canvas as any).tokens?.get(token.id); i++) {
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-    await (canvas as any).pan({ x: 1000, y: 1000, scale: 0.5 });
-    const [spell] = await actor.createEmbeddedDocuments("Item", [
-      { name: "E2E Pick", type: "spiritMagic" },
-    ]);
-    (globalThis as any).e2eScope = {
-      spell,
-      targetActor: actor,
-      targetName: token.name,
-      cast: {
-        spellRqid: "",
-        caster: { actorUuid: actor.uuid, tokenUuid: token.uuid },
-        castMessageId: "",
-        level: 1,
-        magicPointsSpent: 1,
-        runePointsSpent: 0,
-      },
-    };
-  }, names);
+async function createCaster(page: Page, at: Point, padding = 0): Promise<void> {
+  await page.evaluate(
+    async ({ names, lightRqid, at, padding }) => {
+      const scene = await (Scene as any).create({
+        name: names.scene,
+        width: 2000,
+        height: 2000,
+        padding,
+        grid: { size: 100, distance: 1, units: "m" },
+      });
+      await scene.view();
+      const actor = await (Actor as any).create({ name: names.actor, type: "character" });
+      const [token] = await scene.createEmbeddedDocuments("Token", [
+        { name: actor.name, actorId: actor.id, actorLink: true, ...at },
+      ]);
+      for (let i = 0; i < 100 && !(canvas as any).tokens?.get(token.id); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 100));
+      }
+      await (canvas as any).pan({ x: at.x + 100, y: at.y + 100, scale: 0.5 });
+      const [spell] = await actor.createEmbeddedDocuments("Item", [
+        {
+          name: "E2E Pick",
+          type: "spiritMagic",
+          system: { castingRange: "ranged" },
+          flags: { rqg: { documentRqidFlags: { id: lightRqid, lang: "en", priority: 0 } } },
+        },
+      ]);
+      (globalThis as any).e2eScope = {
+        spell,
+        targetActor: actor,
+        targetName: token.name,
+        cast: {
+          spellRqid: "",
+          caster: { actorUuid: actor.uuid, tokenUuid: token.uuid },
+          castMessageId: "",
+          level: 1,
+          magicPointsSpent: 1,
+          runePointsSpent: 0,
+        },
+      };
+    },
+    { names, lightRqid, at, padding },
+  );
 }
 
 const overlays = (page: Page) =>
@@ -107,7 +116,7 @@ test("a spell's place and corners are picked on the canvas", async ({ page, base
   await removeTestDocuments(page);
 
   try {
-    await createCaster(page);
+    await createCaster(page, { x: 900, y: 900 });
 
     // Snapped to the grid space, and not snapped with Shift held
     await startPicking(page, "location");
@@ -168,6 +177,53 @@ test("a spell's place and corners are picked on the canvas", async ({ page, base
     }, names.scene);
     expect(shapes).toEqual([[800, 800, 1200, 800, 800, 1200]]);
     expect(await overlays(page)).toBe(0);
+  } finally {
+    await removeTestDocuments(page);
+  }
+});
+
+// The border around the scene is on the canvas too, and tokens can stand there
+test("a light can be placed in the border around the scene", async ({ page, baseURL }) => {
+  test.slow();
+  // The registry is only handed out at `setup`, so it's caught as Foundry defines `Hooks`
+  await page.addInitScript((rqid) => {
+    let hooks: any;
+    Object.defineProperty(globalThis, "Hooks", {
+      configurable: true,
+      get: () => hooks,
+      set: (value) => {
+        hooks = value;
+        value.once("rqg.registerSpellBehaviors", (registry: any) =>
+          registry.register(rqid, { light: { brightMeters: 3 } }, { lang: "en", priority: 0 }),
+        );
+      },
+    });
+  }, lightRqid);
+  await loginToConfiguredWorld(page, baseURL);
+  await removeTestDocuments(page);
+
+  try {
+    await createCaster(page, { x: 100, y: 100 }, 0.25);
+    await page.evaluate(() => {
+      const g = globalThis as any;
+      // Another GM in the world would otherwise make the light, without knowing this test's spell
+      Object.defineProperty((game as any).users, "activeGM", { get: () => (game as any).user });
+      g.e2ePicked = "picking";
+      (game as any).system.api.spellEffects.placeLight(g.e2eScope).then(
+        (result: unknown) => (g.e2ePicked = result ?? null),
+        (error: unknown) => (g.e2ePicked = String(error)),
+      );
+    });
+    await expect.poll(() => overlays(page)).toBe(1);
+    await click(page, { x: 250, y: 150 });
+    await expect.poll(async () => (await picked(page))?.outcome).toBe("applied");
+    const lights = await page.evaluate((name) => {
+      const scene = (game as any).scenes.getName(name);
+      const { x, y } = scene.dimensions.sceneRect;
+      return { at: scene.lights.map((l: any) => ({ x: l.x, y: l.y })), sceneAt: { x, y } };
+    }, names.scene);
+    expect(lights.at).toEqual([{ x: 250, y: 150 }]);
+    expect(lights.sceneAt.x).toBeGreaterThan(250);
   } finally {
     await removeTestDocuments(page);
   }
