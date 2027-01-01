@@ -96,13 +96,17 @@ export async function placeLight(scope: SpellApplyScope): Promise<SpellEffectApp
     return undefined;
   }
   const ranged = (scope.spell.system as any).castingRange === SpellRangeEnum.Ranged;
-  const placed = await placeUnlessTaken(scope, () =>
-    pickSpellLocation(scope, {
-      rangeMeters: ranged ? spellRangeInMeters(scope.spell) : undefined,
-      requireSight: true,
-      rotatable: (light.angle ?? 360) < 360,
-      previewLight: light,
-    }),
+  const placed = await placeUnlessTaken(scope, (signal) =>
+    pickSpellLocation(
+      scope,
+      {
+        rangeMeters: ranged ? spellRangeInMeters(scope.spell) : undefined,
+        requireSight: true,
+        rotatable: (light.angle ?? 360) < 360,
+        previewLight: light,
+      },
+      signal,
+    ),
   );
   if (!placed) {
     return undefined;

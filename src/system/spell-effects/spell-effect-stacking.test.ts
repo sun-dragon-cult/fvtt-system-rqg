@@ -270,7 +270,7 @@ describe("decideSpellEffectStacking - precedence", () => {
   });
 });
 
-describe("decideSpellEffectStacking - counteracting (Harmony, RBM p.62)", () => {
+describe("decideSpellEffectStacking - counteracting (Harmony, RBM p.56)", () => {
   const harmony = "i.rune-magic.harmony";
   const rule = "strongestTakesEffect" as const;
   const harmonyCast = (points: number) =>

@@ -1929,6 +1929,12 @@
         "Points": "Points",
         "Ritual": "Ritual",
         "Enchantment": "Enchantment",
+        "SummaryTooltip": {
+          "Range": "Range: {range}",
+          "Duration": "Duration: {duration}",
+          "Meters": "{meters} m",
+          "Minutes": "{minutes} minutes"
+        },
         "ResistedBy": "Resisted By",
         "ResistedByEnum": {
           "none": "None",

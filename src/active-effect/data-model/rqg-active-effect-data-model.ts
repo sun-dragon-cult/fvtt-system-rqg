@@ -75,11 +75,11 @@ function rqgActiveEffectSchemaFields() {
     // Spells this effect cancels, e.g. Fanaticism and Demoralize: a cast removes the other and
     // doesn't take effect itself (RBM p.112, 114). Either side listing the other is enough.
     cancelsSpellRqidLinks: rqidLinkArraySchemaField(),
-    // Spells this effect takes precedence over, e.g. Berserker over Fanaticism (RBM p.47): a cast
+    // Spells this effect takes precedence over, e.g. Berserker over Fanaticism (RBM p.17): a cast
     // removes them, and they have no effect while this one is active. Only this side lists them.
     supersedesSpellRqidLinks: rqidLinkArraySchemaField(),
     // Spells this effect counteracts when they are weaker, e.g. Harmony against Fanaticism (RBM
-    // p.62): a cast removes them, and they have no effect while this one is active. Only this side
+    // p.56): a cast removes them, and they have no effect while this one is active. Only this side
     // lists them.
     counteractsSpellRqidLinks: rqidLinkArraySchemaField(),
     // Protects its target from attacks, spells or spirits, so Dispel Magic and Dismiss Magic remove

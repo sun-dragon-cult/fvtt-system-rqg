@@ -60,7 +60,7 @@ export function decideSpellEffectStacking(
     return { outcome: "cancel", cancelled: cancelled };
   }
 
-  // Precedence, whatever the stacking rule (RBM p.47)
+  // Precedence, whatever the stacking rule (RBM p.17)
   const supersededBy = existing.find(
     (effect) =>
       !effect.expired &&
@@ -76,7 +76,8 @@ export function decideSpellEffectStacking(
     !!effect.spellRqid &&
     cast.supersedesSpellRqids.includes(effect.spellRqid);
 
-  // Counteracting, whatever the stacking rule, only of weaker spells: equal isn't weaker (RBM p.62)
+  // Counteracting, whatever the stacking rule, only works on weaker spells (RBM p.56). Ruling:
+  // equal isn't weaker
   const counteractedBy = existing.find(
     (effect) =>
       !effect.expired &&

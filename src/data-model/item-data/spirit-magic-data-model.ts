@@ -313,17 +313,20 @@ export class SpiritMagicDataModel extends RqgItemDataModel<SpiritMagicSchema> {
   get spellSummaryTooltip(): string {
     const range =
       this.castingRange === SpellRangeEnum.Ranged
-        ? "50m"
+        ? localize("RQG.Item.Spell.SummaryTooltip.Meters", { meters: "50" })
         : localize("RQG.Item.Spell.RangeEnum." + (this.castingRange || "undefined"));
     const duration =
       this.duration === SpellDurationEnum.Temporal
-        ? "2 minutes"
+        ? localize("RQG.Item.Spell.SummaryTooltip.Minutes", { minutes: "2" })
         : localize("RQG.Item.Spell.DurationEnum." + (this.duration || "undefined"));
     const concentration = localize(
       "RQG.Item.Spell.ConcentrationEnum." + (this.concentration || "undefined"),
     );
 
-    const descriptionParts = [`Range: ${range}`, `Duration: ${duration}`];
+    const descriptionParts = [
+      localize("RQG.Item.Spell.SummaryTooltip.Range", { range }),
+      localize("RQG.Item.Spell.SummaryTooltip.Duration", { duration }),
+    ];
 
     if (this.duration !== SpellDurationEnum.Instant) {
       descriptionParts.push(concentration);

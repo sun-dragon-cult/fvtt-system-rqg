@@ -52,7 +52,7 @@ export class SpiritMagicRoll<D extends AnyObject = EmptyObject> extends Roll<D> 
 
   get targetChance(): number {
     const modificationsSum =
-      this.options?.modifiers?.reduce((acc, mod) => acc + Number(mod?.value) || 0, 0) ?? 0;
+      this.options?.modifiers?.reduce((acc, mod) => acc + (Number(mod?.value) || 0), 0) ?? 0;
     return Math.max(0, (this.options.powX5 ?? 0) + modificationsSum); // -50% => 0% to make the calculations work;
   }
 
