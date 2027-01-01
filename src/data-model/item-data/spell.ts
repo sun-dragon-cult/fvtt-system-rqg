@@ -152,6 +152,37 @@ export function castsOnCasterOnly(targetKind: string, resistedBy: SpellResistedB
 
 const { None, ResistanceRoll, ResistanceRollArea, ResistanceRollPerTarget } = SpellResistedByEnum;
 const { SpiritCombatRound, SpiritCombatDefeat } = SpellResistedByEnum;
+
+export type SpellTargetProblem =
+  /** More targets than it can be cast at, so it is refused before anything is spent. */
+  | { kind: "tooMany"; limit: number }
+  /** Nothing to resist it, which the caster has to confirm. */
+  | { kind: "untargeted" };
+
+/**
+ * What is wrong with casting a spell at `targetCount` targets, for the cast dialog and the cast
+ * itself. Only one target can resist a resistance roll or meet the caster in spirit combat, whatever
+ * `maxTargets` says, and a spell that goes on its caster doesn't care what is targeted.
+ */
+export function findSpellTargetProblem(
+  resistedBy: SpellResistedByEnum,
+  targetKind: string,
+  targetCount: number,
+  maxTargets: number = Infinity,
+): SpellTargetProblem | undefined {
+  if (castsOnCasterOnly(targetKind, resistedBy)) {
+    return undefined;
+  }
+  const limit = isSingleTargetGate(resistedBy) ? 1 : maxTargets;
+  if (targetCount > limit) {
+    return { kind: "tooMany", limit };
+  }
+  return targetCount === 0 &&
+    (resistedBy === ResistanceRoll || resistedBy === ResistanceRollPerTarget)
+    ? { kind: "untargeted" }
+    : undefined;
+}
+
 const onlyNone: readonly SpellResistedByEnum[] = [None];
 const oneTarget: readonly SpellResistedByEnum[] = [None, ResistanceRoll, ResistanceRollPerTarget];
 const oneBeing: readonly SpellResistedByEnum[] = [

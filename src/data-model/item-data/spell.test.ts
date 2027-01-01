@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+  SpellResistedByEnum,
+  SpellTargetKindEnum,
+  findSpellTargetProblem,
   isOneTargetKind,
   isTokenTargetKind,
   resistedByChoices,
-  SpellResistedByEnum,
-  SpellTargetKindEnum,
 } from "./spell";
 
 describe("spell target kinds", () => {
@@ -44,5 +45,42 @@ describe("resistedByChoices", () => {
     expect(
       resistedByChoices(SpellTargetKindEnum.Weapon, SpellResistedByEnum.ResistanceRoll),
     ).toEqual(["none", "resistanceRoll"]);
+  });
+});
+
+describe("findSpellTargetProblem", () => {
+  const { None, ResistanceRoll, ResistanceRollArea, ResistanceRollPerTarget, SpiritCombatRound } =
+    SpellResistedByEnum;
+
+  it.each([ResistanceRoll, SpiritCombatRound])(
+    "lets a %s spell have one target, whatever its own limit",
+    (resistedBy) => {
+      const tooMany = { kind: "tooMany", limit: 1 };
+      expect(findSpellTargetProblem(resistedBy, "creature", 1)).toBeUndefined();
+      expect(findSpellTargetProblem(resistedBy, "creature", 2)).toEqual(tooMany);
+      expect(findSpellTargetProblem(resistedBy, "creature", 4, 3)).toEqual(tooMany);
+    },
+  );
+
+  it("holds any other spell to its own limit", () => {
+    expect(findSpellTargetProblem(ResistanceRollPerTarget, "spirit", 2, 2)).toBeUndefined();
+    expect(findSpellTargetProblem(ResistanceRollPerTarget, "spirit", 3, 2)).toEqual({
+      kind: "tooMany",
+      limit: 2,
+    });
+    expect(findSpellTargetProblem(None, "ritual", 9)).toBeUndefined();
+  });
+
+  it("asks about no target only when each target would roll to resist", () => {
+    const untargeted = { kind: "untargeted" };
+    expect(findSpellTargetProblem(ResistanceRoll, "creature", 0)).toEqual(untargeted);
+    expect(findSpellTargetProblem(ResistanceRollPerTarget, "creature", 0)).toEqual(untargeted);
+    expect(findSpellTargetProblem(ResistanceRollArea, "radius", 0)).toBeUndefined();
+    expect(findSpellTargetProblem(SpiritCombatRound, "spirit", 0)).toBeUndefined();
+    expect(findSpellTargetProblem(None, "creature", 0)).toBeUndefined();
+  });
+
+  it("ignores the targets of a spell that goes on its caster", () => {
+    expect(findSpellTargetProblem(None, "self", 5, 1)).toBeUndefined();
   });
 });

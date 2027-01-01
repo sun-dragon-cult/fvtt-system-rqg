@@ -2,7 +2,7 @@ import type { RqgActor } from "@actors/rqg-actor.ts";
 import { localize } from "../../system/util";
 import { casterTokenOnScene } from "../../system/spell-effects/spell-area-targets";
 import { AbilitySuccessLevelEnum } from "../../rolls/ability-roll/ability-roll.defs";
-import { isSingleTargetGate, isSpiritCombatGate, SpellResistedByEnum } from "../item-data/spell";
+import { findSpellTargetProblem, SpellResistedByEnum } from "../item-data/spell";
 import {
   canChooseSpellCastRollMode,
   getDefaultRollMode,
@@ -38,6 +38,7 @@ export type ResistedSpellTarget = {
  */
 export async function resolveResistedSpellCastTarget(
   resistedBy: SpellResistedByEnum,
+  targetKind: string,
   casterActor: RqgActor,
   spellName: string | undefined,
   areaTokens?: readonly foundry.canvas.placeables.Token[],
@@ -58,40 +59,22 @@ export async function resolveResistedSpellCastTarget(
       : [],
   );
 
-  const proceed: ResistedSpellTarget = { proceed: true, targets: castTargets };
-  if (targets.length > maxTargets) {
+  const problem = findSpellTargetProblem(resistedBy, targetKind, targets.length, maxTargets);
+  if (problem?.kind === "tooMany") {
     ui.notifications?.warn(
-      maxTargets === 1
+      problem.limit === 1
         ? localize("RQG.Notification.Warn.ResistedSpellSingleTargetOnly", {
             spellName: spellName ?? "",
           })
         : localize("RQG.Notification.Warn.SpellTooManyTargets", {
             spellName: spellName ?? "",
-            count: String(maxTargets),
+            count: String(problem.limit),
           }),
     );
     return { proceed: false, targets: castTargets };
   }
-  const spiritCombat = isSpiritCombatGate(resistedBy);
-  const perTarget = resistedBy === SpellResistedByEnum.ResistanceRollPerTarget;
-  if (resistedBy !== SpellResistedByEnum.ResistanceRoll && !spiritCombat && !perTarget) {
-    return proceed;
-  }
 
-  if (targets.length > 1 && isSingleTargetGate(resistedBy)) {
-    ui.notifications?.warn(
-      localize("RQG.Notification.Warn.ResistedSpellSingleTargetOnly", {
-        spellName: spellName ?? "",
-      }),
-    );
-    return { proceed: false, targets: castTargets };
-  }
-
-  if (spiritCombat) {
-    return proceed;
-  }
-
-  if (targets.length === 0) {
+  if (problem?.kind === "untargeted") {
     // With a token on the scene the caster targets themselves; without one, only this offers it.
     const offerSelf = !casterTokenOnScene(undefined, casterActor);
     const choice = await foundry.applications.api.DialogV2.wait({
@@ -131,7 +114,7 @@ export async function resolveResistedSpellCastTarget(
     return { proceed: choice === "withoutTarget", targets: castTargets };
   }
 
-  return proceed;
+  return { proceed: true, targets: castTargets };
 }
 
 /**
