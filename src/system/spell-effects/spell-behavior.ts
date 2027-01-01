@@ -130,7 +130,7 @@ export type SpellLight = {
 export type SpellBehavior = SpellRollEntries & {
   /**
    * What is and isn't automated, as localized plain text, for a spell without an effect template to
-   * describe it on. Shown under "About the spell" in the cast dialog and on the cast card.
+   * describe it on. Shown when the spell's name is clicked in the cast dialog or on the cast card.
    */
   note?: string;
   /** Replaces attaching the effect template when Apply is clicked. */

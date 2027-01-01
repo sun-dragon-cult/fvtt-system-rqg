@@ -141,9 +141,11 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     }, ids);
     const dialog = page.locator(".spirit-magic-roll-dialog");
     const dialogAbout = dialog.locator(".spell-about");
-    await expect(dialogAbout).toBeVisible();
+    const spellName = dialog.getByRole("button", { name: "E2E About" });
+    await expect(spellName).toHaveAttribute("aria-expanded", "false");
+    await expect(dialogAbout).toBeHidden();
     const closedWidth = (await dialog.boundingBox())!.width;
-    await dialogAbout.locator("summary").click();
+    await spellName.click();
     await expect(dialogAbout.getByText("What the spell does.")).toBeVisible();
     await expect(dialogAbout.getByText("Spirit Magic")).toBeHidden();
     expect((await dialog.boundingBox())!.width).toBeCloseTo(closedWidth, 0);
@@ -151,6 +153,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     await level.fill("1");
     await level.press("Tab");
     await expect(dialog.locator(".spell-about")).toHaveCount(1);
+    await expect(spellName).toHaveAttribute("aria-expanded", "true");
     await expect(dialogAbout.getByText("What the spell does.")).toBeVisible();
 
     // The combat tracker: details for the token's owners, only the name for others

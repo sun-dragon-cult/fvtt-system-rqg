@@ -1942,7 +1942,6 @@
 
     & summary {
       cursor: pointer;
-      color: var(--color-text-secondary);
     }
 
     & h4 {
@@ -1972,7 +1971,6 @@
   .flavor-text .spell-about {
     & summary {
       list-style: none;
-      color: inherit;
 
       &::after {
         content: "\f078";
@@ -1991,7 +1989,35 @@
     }
   }
 
+  /* In the cast dialogs the spell's name in the header opens it */
   .rqg.form.roll-dialog {
+    & .spell-about > summary,
+    & .spell-about:not([open]) {
+      display: none;
+    }
+
+    & .spell-about-toggle {
+      all: unset;
+      cursor: pointer;
+
+      &::after {
+        content: "\f078";
+        margin-left: 0.5rem;
+        font: var(--fa-font-solid);
+        font-size: 0.7rem;
+        vertical-align: middle;
+      }
+
+      &[aria-expanded="true"]::after {
+        content: "\f077";
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--color-warm-2);
+        outline-offset: 0.3rem;
+      }
+    }
+
     & .roll-header {
       display: flex;
       justify-content: space-between;

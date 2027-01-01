@@ -16,8 +16,9 @@ export type SpellAbout = {
 };
 
 /**
- * A closed "About the spell" section, undefined when there is nothing to tell. The texts are only
- * looked up once it's opened, so a chat log full of casts stays cheap to show.
+ * A closed section about the spell, undefined when there is nothing to tell. The caller gives it a
+ * summary or another way to open it. The texts are only looked up once it's opened, so a chat log
+ * full of casts stays cheap to show.
  */
 export function createSpellAbout(
   spell: RqgItem,
@@ -34,7 +35,6 @@ export function createSpellAbout(
   const details = document.createElement("details");
   details.className = "spell-about";
   const summary = document.createElement("summary");
-  summary.textContent = localize("RQG.Item.Spell.About.Title");
   const body = document.createElement("div");
   body.className = "spell-about-body";
   details.append(summary, body);

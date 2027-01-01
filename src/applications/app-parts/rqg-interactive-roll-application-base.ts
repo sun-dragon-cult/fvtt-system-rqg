@@ -109,15 +109,35 @@ export abstract class RqgInteractiveRollApplicationBase extends HandlebarsApplic
     }
   }
 
-  /** Put "About the spell" below the header, once: outside the parts, a re-render leaves it open. */
+  /**
+   * Let the spell's name open what there is to tell about it, below the header. That is added once:
+   * outside the parts, a re-render leaves it open. The name is redrawn with the header.
+   */
   protected showSpellAbout(spell: RqgItem): void {
-    if (this.element.querySelector(".spell-about")) {
+    const header = this.element.querySelector(".roll-header");
+    const name = header?.querySelector(".main-header");
+    if (!header || !name || name.querySelector("button")) {
       return;
     }
-    const about = createSpellAbout(spell, { withDescription: true });
-    if (about) {
-      this.element.querySelector(".roll-header")?.after(about);
+    let about = this.element.querySelector<HTMLDetailsElement>(".spell-about");
+    if (!about) {
+      about = createSpellAbout(spell, { withDescription: true }) ?? null;
+      if (!about) {
+        return;
+      }
+      header.after(about);
     }
+    const details = about;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "spell-about-toggle";
+    button.ariaExpanded = String(details.open);
+    button.append(...name.childNodes);
+    button.addEventListener("click", () => {
+      details.open = !details.open;
+      button.ariaExpanded = String(details.open);
+    });
+    name.append(button);
   }
 
   /** Update the footer target% in place, without a re-render. */
