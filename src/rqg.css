@@ -2282,6 +2282,21 @@
     }
   }
 
+  /* Several lines beside each icon in the combat tracker's tooltip, which centers its text */
+  .effects-tooltip .spell-effect-details {
+    align-items: flex-start;
+    text-align: left;
+
+    & + li {
+      margin-top: 0.4rem;
+    }
+
+    & img {
+      flex: none;
+      margin-top: 0.15rem;
+    }
+  }
+
   #tooltip.chance-breakdown-tooltip,
   .locked-tooltip.chance-breakdown-tooltip {
     text-align: left;

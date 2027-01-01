@@ -70,6 +70,7 @@ export class RqgCombatTracker<
       const [entry] = entries.splice(index, 1);
       const title = document.createElement("strong");
       title.textContent = entry!.name;
+      row.classList.add("spell-effect-details");
       name.replaceChildren(
         title,
         ...spellEffectDetails(entry!).flatMap((line) => [document.createElement("br"), line]),
