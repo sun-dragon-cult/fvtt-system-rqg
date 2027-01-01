@@ -183,7 +183,7 @@ _6.2.0, [wiki #61](https://github.com/sun-dragon-cult/fvtt-module-wiki-rqg-priva
 
 _6.2.0, [#1379](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1379)_
 
-- **Rules:** Extension and the spell it extends are cast by the same person in the same melee round (RBM p.48).
+- **Rules:** Extension and the spell it extends are cast by the same person in the same melee round (RBM p.49).
 - **Decision:** only 15-minute Rune spells by the same caster can be extended. The round isn't checked.
 - **Why:** applying the spells takes a few clicks, so a strict limit could refuse a valid cast.
 

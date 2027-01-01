@@ -60,7 +60,7 @@ export function decideSpellEffectStacking(
     return { outcome: "cancel", cancelled: cancelled };
   }
 
-  // Precedence, whatever the stacking rule (RBM p.16)
+  // Precedence, whatever the stacking rule (RBM p.17)
   const supersededBy = existing.find(
     (effect) =>
       !effect.expired &&
