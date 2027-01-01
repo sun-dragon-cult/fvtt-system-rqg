@@ -1967,6 +1967,30 @@
     }
   }
 
+  /* On the chat card the spell's name opens it, with a chevron in place of the marker, which
+     would take a line of its own */
+  .flavor-text .spell-about {
+    & summary {
+      list-style: none;
+      color: inherit;
+
+      &::after {
+        content: "\f078";
+        margin-left: 0.3rem;
+        font: var(--fa-font-solid);
+        font-size: 0.6rem;
+      }
+    }
+
+    &[open] summary::after {
+      content: "\f077";
+    }
+
+    & .spell-about-body {
+      margin-bottom: 0.3rem;
+    }
+  }
+
   .rqg.form.roll-dialog {
     & .roll-header {
       display: flex;

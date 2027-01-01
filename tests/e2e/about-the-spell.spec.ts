@@ -78,6 +78,7 @@ async function createTestDocuments(page: Page) {
       const message = await (ChatMessage as any).create({
         type: "spellCast",
         content: `<div class="rqg chat-card"><div><span data-cast-roll-html></span></div><div data-spell-cast-targets></div></div>`,
+        flavor: `<span class="roll-action">${spell.name}</span><br>`,
         speaker: { actor: actor.id },
         system: {
           spellUuid: spell.uuid,
@@ -123,7 +124,7 @@ test("a spell is explained when casting it, on its card and in the combat tracke
     const cardAbout = page.locator(`#chat [data-message-id="${ids.messageId}"] .spell-about`);
     await expect(cardAbout).toBeVisible();
     await expect(cardAbout).not.toHaveAttribute("open");
-    await cardAbout.locator("summary").click();
+    await cardAbout.getByText("E2E About", { exact: true }).click();
     await expect(cardAbout.locator("a.content-link")).toBeVisible();
     await expect(cardAbout.getByText("What the spell does.")).toHaveCount(0);
     await cardAbout.evaluate((element) => ((element as any).beforeRedraw = true));

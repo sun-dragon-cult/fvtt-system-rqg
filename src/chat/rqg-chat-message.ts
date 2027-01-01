@@ -269,12 +269,14 @@ export class RqgChatMessage extends ChatMessage {
     await this.#addSpellAbout(html);
   }
 
-  /** Beside the cast roll, so it's concealed from the same users. */
+  /** The spell's name opens it. It stays where it is, so it's concealed from the same users. */
   async #addSpellAbout(html: HTMLElement): Promise<void> {
-    const rollSlot = html.querySelector<HTMLElement>("[data-cast-roll-html]");
+    const name = html.querySelector<HTMLElement>(".flavor-text .roll-action")?.parentElement;
+    // Without a cast roll the flavor isn't the spell's but the resistance roll's
+    const isCastCard = !!html.querySelector("[data-cast-roll-html]");
     const spell =
-      rollSlot && (!this.blind || game.user?.isGM) ? await spellOfCard(this) : undefined;
-    if (!rollSlot || !spell) {
+      name && isCastCard && (!this.blind || game.user?.isGM) ? await spellOfCard(this) : undefined;
+    if (!name || !spell) {
       return;
     }
     const openAbouts = RqgChatMessage.#openSpellAbouts;
@@ -284,7 +286,9 @@ export class RqgChatMessage extends ChatMessage {
       onToggle: (open) => void (open ? openAbouts.add(id) : openAbouts.delete(id)),
     });
     if (about) {
-      rollSlot.after(about);
+      about.querySelector("summary")?.replaceChildren(...name.childNodes);
+      about.querySelector("summary > br:last-child")?.remove();
+      name.replaceChildren(about);
     }
   }
 
