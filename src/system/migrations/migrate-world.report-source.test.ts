@@ -42,6 +42,14 @@ describe("migration report grouping", () => {
     );
   });
 
+  it("doesn't call items outside an actor an unknown actor", () => {
+    const name = (uuid: string) =>
+      resolveActorName(entry([{ kind: "Item", uuid: uuid, label: "Lock" }]));
+    expect(name("Item.i1")).toContain("reportSourceItems");
+    expect(name("Compendium.world.spells.Item.i1")).toContain("reportSourceItems");
+    expect(resolveActorName(entry([]))).toContain("reportSourceUnknownActor");
+  });
+
   it("tells actors with the same name apart by uuid, also from their items", () => {
     const actor = resolveActorUuid(entry([{ kind: "Actor", uuid: "Actor.aaa", label: "Dismas" }]));
     const item = resolveActorUuid(

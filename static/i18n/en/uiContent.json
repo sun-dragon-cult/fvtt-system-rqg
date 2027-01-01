@@ -2957,6 +2957,7 @@
       "reportSourceUnknownScene": "Unknown Scene",
       "reportSourceUnknownCompendium": "Unknown Compendium",
       "reportSourceUnknownActor": "Unknown Actor",
+      "reportSourceItems": "Items",
       "reportSaveFailureDialogTitle": "Migration Report Save Failed (v{systemVersion})",
       "reportSaveFailureDialogBody": "The migration report could not be saved to the journal automatically.",
       "reportSaveFailureDialogErrorLabel": "Error:",
@@ -2971,7 +2972,9 @@
       "actors": "Step 1 / 4 - Migrating {count} actors",
       "items": "Step 2 / 4 - Migrating {count} world items",
       "scenes": "Step 3 / 4 - Migrating {count} scenes",
-      "compendiums": "Step 4 / 4 - Migrating {count} compendiums"
+      "compendiums": "Step 4 / 4 - Migrating {count} compendiums",
+      "spellsUpdated": "Spells updated from new module content: {count}",
+      "spellsUpdateFailed": "Some spells could not be updated from new module content. See the console (F12) for details. This is tried again the next time a GM loads the world."
     },
     "UI": {
       "SortItems": "Sort items alphabetically",

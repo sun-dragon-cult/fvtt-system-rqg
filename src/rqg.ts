@@ -10,6 +10,7 @@ import { RqgActiveEffect } from "./active-effect/rqg-active-effect";
 import { RqgCombat } from "./combat/rqg-combat";
 import { RQG_CONFIG, systemId } from "./system/config";
 import { migrateWorld } from "./system/migrations/migrate-world";
+import { updateSpellsFromModules } from "./system/migrations/update-spells-from-modules";
 import { RqgCombatTracker } from "./combat/rqg-combat-tracker";
 import { initTokenHooks } from "./combat/token-hooks";
 import { cacheAvailableHitLocations, cacheAvailableRunes } from "./system/util";
@@ -183,6 +184,7 @@ Hooks.once("ready", async () => {
     cacheAvailableHitLocations(),
     Rqid.indexPacksForNames(),
   ]);
+  await updateSpellsFromModules();
 
   // Verify that at least one wiki module is activated
   if (

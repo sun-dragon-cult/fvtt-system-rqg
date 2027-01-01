@@ -113,6 +113,13 @@ export const registerRqgSystemSettings = function () {
     default: "",
   });
 
+  game.settings?.register(systemId, "spellModuleVersions", {
+    scope: "world",
+    config: false,
+    type: Object,
+    default: {},
+  });
+
   game.settings?.register(systemId, "showCharacteristicRatings", {
     name: "RQG.Settings.ShowCharacteristicRatings.settingName",
     hint: "RQG.Settings.ShowCharacteristicRatings.settingHint",

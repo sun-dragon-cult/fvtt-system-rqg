@@ -335,6 +335,7 @@ declare global {
     "rqg.worldLanguage": string;
     "rqg.fumbleRollTable": string;
     "rqg.worldMigrationVersion": string;
+    "rqg.spellModuleVersions": Record<string, string>;
     "rqg.sortHitLocationsLowToHigh": boolean;
     "rqg.defaultItemIconSettings": Record<RqgItemType | "reputation", string>;
     "rqg.actor-wizard-feature-flag": boolean;

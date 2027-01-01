@@ -28,6 +28,7 @@ import { migrateItemActiveEffectDurationUnits } from "./migrations-item/migrate-
 import { migrateItemPowCrystalToStoredMagicPoints } from "./migrations-item/migrate-item-pow-crystal-to-stored-magic-points";
 import { migrateActiveEffectDurationUnits } from "./migrations-effect/migrate-active-effect-duration-units";
 import { resyncSpellFieldsFromCompendium } from "./migrations-item/resync-spell-fields-from-compendium";
+import { correctSpellValues } from "./migrations-item/correct-spell-values";
 import { persistConvertedItemFields } from "./persist-converted-item-fields";
 import { templatePaths } from "../load-handlebars-templates";
 import type { MigrationDocumentLink, MigrationLogEntry } from "./apply-migrations";
@@ -81,12 +82,18 @@ export async function migrateWorld(): Promise<void> {
   );
   logger.info(`Starting world migration to version ${systemVersion}`, { notify: false });
   try {
+    const isFromBefore620 = foundry.utils.isNewerVersion("6.2.0", worldVersion);
+    const systemMigrations = getSystemMigrations();
+    if (isFromBefore620) {
+      // Only once, so a GM can set the values back afterwards
+      systemMigrations.items.push(correctSpellValues);
+    }
     const migrationResult = await runWorldMigrations({
-      ...getSystemMigrations(),
+      ...systemMigrations,
       notification: migrationNotification,
     });
     // Only worlds from before 6.2.0 hold passion labels and the {type, name} rune type
-    if (foundry.utils.isNewerVersion("6.2.0", worldVersion)) {
+    if (isFromBefore620) {
       const persistErrors = await persistConvertedItemFields();
       migrationResult.logEntries.push(...persistErrors);
       migrationResult.errorCount += persistErrors.length;
@@ -979,6 +986,9 @@ export function resolveActorName(entry: MigrationLogEntry): string {
     }
   }
 
+  if (!resolveActorUuid(entry) && documents.some((document) => document.kind === "Item")) {
+    return localize("RQG.Migration.reportSourceItems");
+  }
   return localize("RQG.Migration.reportSourceUnknownActor");
 }
 

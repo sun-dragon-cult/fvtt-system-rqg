@@ -68,7 +68,7 @@ describe("resyncSpellFieldsFromCompendium", () => {
     });
     expect(lookup).toHaveBeenCalledWith(expect.any(RegExp), "i", "en", {
       source: "packs",
-      mode: "best",
+      mode: "all",
     });
   });
 
@@ -104,6 +104,45 @@ describe("resyncSpellFieldsFromCompendium", () => {
         effectRqidLink: { rqid: "ae..swedish" },
         targetKind: "weapon",
       },
+    });
+  });
+
+  it("looks past an old copy in a world compendium", async () => {
+    const oldCopy = spell(
+      "i.spirit-magic.old-copy",
+      { targetKind: "creature" },
+      "Compendium.world.old-characters.Item.x",
+    );
+    packsContain(
+      oldCopy,
+      compendium("i.spirit-magic.old-copy", {
+        effectRqidLink: { rqid: "ae..old-copy" },
+        targetKind: "weapon",
+      }),
+    );
+
+    expect(await resyncSpellFieldsFromCompendium(spell("i.spirit-magic.old-copy", {}))).toEqual({
+      system: { effectRqidLink: { rqid: "ae..old-copy" }, targetKind: "weapon" },
+    });
+  });
+
+  it("lets a world compendium spell with a higher priority win, field by field", async () => {
+    const homebrew = spell(
+      "i.spirit-magic.homebrew",
+      { targetKind: "creature" },
+      "Compendium.world.homebrew.Item.x",
+    );
+    (homebrew.flags as any).rqg.documentRqidFlags.priority = 10;
+    packsContain(
+      compendium("i.spirit-magic.homebrew", {
+        effectRqidLink: { rqid: "ae..homebrew" },
+        targetKind: "weapon",
+      }),
+      homebrew,
+    );
+
+    expect(await resyncSpellFieldsFromCompendium(spell("i.spirit-magic.homebrew", {}))).toEqual({
+      system: { effectRqidLink: { rqid: "ae..homebrew" }, targetKind: "creature" },
     });
   });
 
