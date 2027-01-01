@@ -49,7 +49,7 @@ function reachPreviewOf(light: SpellLight | undefined): ReachPreview | undefined
 /**
  * Let the user click a point on the canvas for a spell, snapped to the center of a grid space, for
  * a spell that takes a place: a destination, or where something appears. Resolves to the canvas
- * point, or undefined when cancelled (right click or Escape) or when the caster has no token on
+ * point, or undefined when cancelled (right click, Escape or `signal`) or when the caster has no token on
  * the viewed scene to measure from. With `rotatable` the mouse wheel turns what is placed, and the
  * point has its `rotation`.
  *
@@ -58,12 +58,16 @@ function reachPreviewOf(light: SpellLight | undefined): ReachPreview | undefined
 export async function pickSpellLocation(
   scope: SpellApplyScope,
   options: PickLocationOptions = {},
+  signal?: AbortSignal,
 ): Promise<PickedLocation | undefined> {
   const spellName = scope.spell.name ?? "";
   const caster = await summonerToken(scope);
   const casterObject = caster ? casterTokenOnScene(caster, caster.actor as RqgActor) : undefined;
   if (!casterObject || !canvas?.scene) {
     ui.notifications?.warn(localize("RQG.Dialog.SpellCast.NoCasterTokenOnScene"));
+    return undefined;
+  }
+  if (signal?.aborted) {
     return undefined;
   }
   const { origin, reach, ranged, sight, inRange, inSight } = spellReach(
@@ -100,6 +104,7 @@ export async function pickSpellLocation(
       (point) => inRange(point) && (!options.requireSight || inSight(point)),
       !!options.rotatable,
       reachPreviewOf(options.previewLight),
+      signal,
     );
   } finally {
     if (ring && !ring.destroyed) {
@@ -118,6 +123,7 @@ function clickPoint(
   isValid: (point: Point) => boolean,
   rotatable = false,
   reach?: ReachPreview,
+  signal?: AbortSignal,
 ): Promise<PickedLocation | undefined> {
   const overlay = new PIXI.Graphics();
   overlay.eventMode = "static";
@@ -185,14 +191,16 @@ function clickPoint(
       view.removeEventListener("wheel", onWheel, true);
       stopSnapToggle();
       Hooks.off("canvasPan", onPan);
-      Hooks.off("canvasTearDown", onTearDown);
+      Hooks.off("canvasTearDown", cancel);
+      signal?.removeEventListener("abort", cancel);
       if (!overlay.destroyed) {
         overlay.destroy({ children: true });
       }
       resolve(point);
     };
-    const onTearDown = () => finish(undefined);
-    Hooks.once("canvasTearDown", onTearDown);
+    const cancel = () => finish(undefined);
+    Hooks.once("canvasTearDown", cancel);
+    signal?.addEventListener("abort", cancel, { once: true });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.stopPropagation();

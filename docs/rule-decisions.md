@@ -201,6 +201,14 @@ _6.2.0, [#1388](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1388)_
 - **Rules:** the Q&A says True Sword would probably end a Fireblade. It doesn't cover the opposite order.
 - **Decision:** True Sword replaces Fireblade, and Fireblade has no effect on a weapon that has True Sword.
 
+### Light and Lantern fade beyond their range
+
+_6.2.0, [#1407](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1407)_
+
+- **Rules:** Light and Lantern light an area of 10 m (RBM p.117) and 12 m (RBM p.116). Outside the light to read by, Search drops 5% per meter (Core p.152).
+- **Decision:** the printed area is bright light, and dim light reaches 14 m further.
+- **Why:** after 14 m the drop reaches the −70% of night, so the light no longer helps.
+
 ### Lock and Detect Honor aren't stackable
 
 _6.2.0, [#1385](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1385). Differs from the rules._
@@ -263,6 +271,8 @@ _6.2.0, [#1168](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1168)_
 The system doesn't enforce these, because the rules leave too much open.
 
 - **Dispel Magic and Dismiss Magic:** the target's owner picks which spells are removed. The dialog only suggests a selection.
-- **Restore Health** restores lost characteristic points, except those lost to death (RBM p.73) or Divine Intervention (Q&A). The system doesn't record losses, so whoever applies the spell must not go above the value before the loss.
+- **Restore Health** restores lost characteristic points, except those lost to death (RBM p.75) or Divine Intervention (Q&A). The system doesn't record losses, so whoever applies the spell must not go above the value before the loss.
+- **Command (cult spirit):** a spirit that resists acts in accordance with its nature (RBM p.30). Only an elemental turns hostile to the caster (RBM p.91), so only that is automated. An elemental is recognized by its rqid.
+- **Sever Spirit** has no effect on undead (Q&A). The system can't tell who is undead, so the message about the death says so instead.
 - **Fanaticism** only allows attack spells (RBM p.114), but which spells those are isn't listed.
 - **Inviolable** only affects members of Ernalda, her associated cults and husband-protectors (RBM p.61, Q&A). The card lists everyone the roll overcame, and the GM applies it to those members.

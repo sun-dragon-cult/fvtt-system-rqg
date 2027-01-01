@@ -507,21 +507,22 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
    * Compact tooltip listing all values that feed spellSummary formatting.
    */
   get spellSummaryTooltip(): string {
-    const yes = localize("RQG.Dialog.Common.yes");
-
     const range =
       this.castingRange === SpellRangeEnum.Ranged
-        ? "160m"
+        ? localize("RQG.Item.Spell.SummaryTooltip.Meters", { meters: "160" })
         : localize("RQG.Item.Spell.RangeEnum." + (this.castingRange || "undefined"));
     const duration =
       this.duration === SpellDurationEnum.Temporal
-        ? "15 minutes"
+        ? localize("RQG.Item.Spell.SummaryTooltip.Minutes", { minutes: "15" })
         : localize("RQG.Item.Spell.DurationEnum." + (this.duration || "undefined"));
     const concentration = localize(
       "RQG.Item.Spell.ConcentrationEnum." + (this.concentration || "undefined"),
     );
 
-    const descriptionParts = [`Range: ${range}`, `Duration: ${duration}`];
+    const descriptionParts = [
+      localize("RQG.Item.Spell.SummaryTooltip.Range", { range }),
+      localize("RQG.Item.Spell.SummaryTooltip.Duration", { duration }),
+    ];
 
     if (this.duration !== SpellDurationEnum.Instant) {
       descriptionParts.push(concentration);
@@ -531,7 +532,7 @@ export class RuneMagicDataModel extends RqgItemDataModel<RuneMagicSchema> {
       descriptionParts.push(localize("RQG.Item.RuneMagic.Stackable"));
     }
     if (this.isEnchantment) {
-      descriptionParts.push(`Enchantment: ${yes}`);
+      descriptionParts.push(localize("RQG.Item.Spell.Enchantment"));
     }
 
     return descriptionParts.join(" | ");

@@ -135,7 +135,7 @@ describe("getSpellCastOutcome", () => {
 });
 
 describe("areaResistanceThreshold", () => {
-  it("reads the roll on the resistance table, like Harmony's example (RBM p.62)", () => {
+  it("reads the roll on the resistance table, like Harmony's example (RBM p.56)", () => {
     // POW 14 rolling 42: everyone with POW 15 or less
     expect(areaResistanceThreshold(14, 42, 1)).toBe(15);
     expect(areaResistanceThreshold(15, 50, 1)).toBe(15);
