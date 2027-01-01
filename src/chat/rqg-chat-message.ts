@@ -10,10 +10,13 @@ import {
   handleRollResistanceRequest,
 } from "./resistance-request-handlers";
 import {
+  canReadAboutSpell,
   handleApplySpellEffect,
   handleSpellCastRuling,
   renderSpellCastTargets,
+  spellOfCard,
 } from "./spell-cast-handlers";
+import { createSpellAbout } from "../applications/app-parts/spell-about";
 import { handleApplySkillBehavior, renderSkillBehaviorTargets } from "./skill-behavior-handlers";
 import { AbilityRoll } from "../rolls/ability-roll/ability-roll";
 import { isFoundryElementInstanceOf, localize, safeFromJSON } from "../system/util";
@@ -31,6 +34,9 @@ import { SpellCastChatMessageData } from "./data-model/spell-cast-chat-message.d
 
 // TODO how to type this so combat subtype data is typed?
 export class RqgChatMessage extends ChatMessage {
+  /** The cards whose "About the spell" this user has open, so that it stays open on a redraw. */
+  static readonly #openSpellAbouts = new Set<string>();
+
   public static init() {
     CONFIG.ChatMessage.documentClass = RqgChatMessage;
 
@@ -261,6 +267,28 @@ export class RqgChatMessage extends ChatMessage {
     if (targetsSlot) {
       targetsSlot.innerHTML = await renderSpellCastTargets(this);
     }
+    await this.#addSpellAbout(html);
+  }
+
+  /** The spell's name opens it. It stays where it is, so it's concealed from the same users. */
+  async #addSpellAbout(html: HTMLElement): Promise<void> {
+    const name = html.querySelector<HTMLElement>(".flavor-text .roll-action")?.parentElement;
+    // Without a cast roll the flavor isn't the spell's but the resistance roll's
+    const isCastCard = !!html.querySelector("[data-cast-roll-html]");
+    const spell =
+      name && isCastCard && canReadAboutSpell(this) ? await spellOfCard(this) : undefined;
+    if (!name || !spell) {
+      return;
+    }
+    const openAbouts = RqgChatMessage.#openSpellAbouts;
+    const id = this.id ?? "";
+    const about = createSpellAbout(spell, {
+      open: openAbouts.has(id),
+      onToggle: (open) => void (open ? openAbouts.add(id) : openAbouts.delete(id)),
+    });
+    about.querySelector("summary")?.replaceChildren(...name.childNodes);
+    about.querySelector("summary > br:last-child")?.remove();
+    name.replaceChildren(about);
   }
 
   async #enrichSkillBehaviorTargets(html: HTMLElement): Promise<void> {

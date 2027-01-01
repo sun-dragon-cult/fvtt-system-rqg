@@ -1934,7 +1934,79 @@
     width: 2rem;
   }
 
+  /* In the cast dialogs and on the spell's chat card */
+  .spell-about {
+    /* A dialog as wide as its content would otherwise grow with the text */
+    contain: inline-size;
+    font-size: var(--font-size-13);
+
+    & summary {
+      cursor: pointer;
+    }
+
+    & h4 {
+      margin: 0.4rem 0 0.1rem;
+      font: bold var(--font-size-13) var(--font-body);
+      letter-spacing: normal;
+    }
+
+    & p {
+      margin: 0 0 0.2rem;
+    }
+  }
+
+  /* On the chat card the spell's name opens it, with a chevron in place of the marker, which
+     would take a line of its own */
+  .flavor-text .spell-about {
+    & summary {
+      list-style: none;
+
+      &::after {
+        content: "\f078";
+        margin-left: 0.3rem;
+        font: var(--fa-font-solid);
+        font-size: 0.6rem;
+      }
+    }
+
+    &[open] summary::after {
+      content: "\f077";
+    }
+
+    & .spell-about-body {
+      margin-bottom: 0.3rem;
+    }
+  }
+
+  /* In the cast dialogs the spell's name in the header opens it */
   .rqg.form.roll-dialog {
+    & .spell-about > summary,
+    & .spell-about:not([open]) {
+      display: none;
+    }
+
+    & .spell-about-toggle {
+      all: unset;
+      cursor: pointer;
+
+      &::after {
+        content: "\f078";
+        margin-left: 0.5rem;
+        font: var(--fa-font-solid);
+        font-size: 0.7rem;
+        vertical-align: middle;
+      }
+
+      &[aria-expanded="true"]::after {
+        content: "\f077";
+      }
+
+      &:focus-visible {
+        outline: 1px solid var(--color-warm-2);
+        outline-offset: 0.3rem;
+      }
+    }
+
     & .roll-header {
       display: flex;
       justify-content: space-between;
@@ -2207,6 +2279,21 @@
       margin-inline: auto;
       align-items: center;
       gap: 0.4rem;
+    }
+  }
+
+  /* Several lines beside each icon in the combat tracker's tooltip, which centers its text */
+  .effects-tooltip .spell-effect-details {
+    align-items: flex-start;
+    text-align: left;
+
+    & + li {
+      margin-top: 0.4rem;
+    }
+
+    & img {
+      flex: none;
+      margin-top: 0.15rem;
     }
   }
 

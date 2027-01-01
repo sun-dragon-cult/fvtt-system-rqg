@@ -1,6 +1,9 @@
 import { getCombatantsSharingToken } from "./combatant-utils";
 import { getDomDataset, getRequiredDomDataset, isFoundryElementInstanceOf } from "../system/util";
 import { templatePaths } from "../system/load-handlebars-templates";
+import type { RqgActor } from "@actors/rqg-actor.ts";
+import { spellEffectDetails, spellEffectHudEntries } from "../foundry-ui/token-hud-spell-effects";
+import { actsWhileActive, spellBehaviorForEffect } from "../system/spell-effects/spell-behavior";
 import type { RqgContextMenuEntry } from "../foundry-ui/rqg-context-menu";
 
 import CombatTracker = foundry.applications.sidebar.tabs.CombatTracker;
@@ -18,6 +21,7 @@ export class RqgCombatTracker<
     Hooks.on("ready", () => {
       // one listener for sidebar combat & popped out combat
       document.addEventListener("change", RqgCombatTracker.editSRHandler);
+      document.addEventListener("pointerenter", RqgCombatTracker.onHoverEffects, { capture: true });
     });
   }
 
@@ -39,6 +43,54 @@ export class RqgCombatTracker<
       activateFirstTurn: RqgCombatTracker._activateFirstTurnAction,
     },
   };
+
+  /**
+   * The token's owners also see what core's tooltip only names: a spell's time left and its note.
+   * Added when hovering, before the tooltip is shown: the time left changes without a render.
+   */
+  private static onHoverEffects(event: PointerEvent): void {
+    const effects = event.target;
+    if (!(effects instanceof HTMLElement) || !effects.matches(".combat-tracker .token-effects")) {
+      return;
+    }
+    const combatantId = effects.closest<HTMLElement>("[data-combatant-id]")?.dataset["combatantId"];
+    const combatant = game.combats?.contents
+      .map((combat) => combat.combatants.get(combatantId ?? ""))
+      .find((found) => !!found);
+    const actor = combatant?.actor as RqgActor | null | undefined;
+    const tooltip = effects.dataset["tooltipHtml"];
+    if (actor?.isOwner && tooltip) {
+      effects.dataset["tooltipHtml"] = RqgCombatTracker.addSpellDetails(tooltip, actor);
+    }
+  }
+
+  private static addSpellDetails(tooltip: string, actor: RqgActor): string {
+    const spellEffects = (actor.appliedEffects as any[]).filter((effect) => effect.system?.spell);
+    const entries = spellEffectHudEntries(spellEffects, actor, (effect) =>
+      actsWhileActive(spellBehaviorForEffect(effect)),
+    );
+    const template = document.createElement("template");
+    template.innerHTML = tooltip;
+    for (const row of template.content.querySelectorAll("li")) {
+      const name = row.querySelector("span");
+      // Only the title holds the name once the details have been added
+      const effectName = (name?.querySelector("strong") ?? name)?.textContent;
+      const index = entries.findIndex((entry) => entry.name === effectName);
+      if (!name || index < 0) {
+        continue;
+      }
+      // Taken out, so that two effects with the same name get their own details
+      const [entry] = entries.splice(index, 1);
+      const title = document.createElement("strong");
+      title.textContent = entry!.name;
+      row.classList.add("spell-effect-details");
+      name.replaceChildren(
+        title,
+        ...spellEffectDetails(entry!).flatMap((line) => [document.createElement("br"), line]),
+      );
+    }
+    return template.innerHTML;
+  }
 
   override async _onToggleDefeatedStatus(combatant: Combatant.Stored): Promise<void> {
     const isDefeated = !combatant.isDefeated;

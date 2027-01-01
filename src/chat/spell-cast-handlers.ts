@@ -22,7 +22,9 @@ import {
   isSpellCastRecordMessage,
   spellCastRecordMessageOf,
   type SpellCastEntry,
+  type SpellCastRecord,
 } from "../data-model/shared/spell-cast-record";
+import { resolveActorFromUuid } from "../applications/resistance-roll-dialog/resistance-roll-shared";
 import { actorRefUuid } from "../data-model/shared/actor-ref";
 import { bindApplyRequest } from "../system/spell-effects/spell-apply-request";
 import { spellTargetReachLabel } from "../system/spell-effects/spell-target-reach";
@@ -120,10 +122,27 @@ function targetRows(message: ChatMessage): TargetRow[] {
       ];
 }
 
-/** The spell a card can apply an effect from. A hidden cast's anonymous request names no spell. */
-async function applicableSpell(message: ChatMessage): Promise<RqgItem | undefined> {
+/** The spell a card is about. A hidden cast's anonymous request names no spell. */
+export async function spellOfCard(message: ChatMessage): Promise<RqgItem | undefined> {
   const record = spellCastRecordMessageOf(message as any) ?? message;
-  const spell = await castSpellOf(record.system as { spellUuid?: string; spellRqid?: string });
+  return castSpellOf(record.system as { spellUuid?: string; spellRqid?: string });
+}
+
+/** Whether this user may read about the spell on its card: an NPC's only for the GM and its owners. */
+export function canReadAboutSpell(message: ChatMessage): boolean {
+  if (game.user?.isGM) {
+    return true;
+  }
+  const record = spellCastRecordMessageOf(message as any) ?? message;
+  const ref = (record.system as unknown as SpellCastRecord).caster;
+  // The token may have left its scene since
+  const caster = resolveActorFromUuid(ref?.tokenUuid) ?? resolveActorFromUuid(ref?.actorUuid);
+  return !message.blind && !!caster && (caster.isOwner || caster.hasPlayerOwner);
+}
+
+/** The spell a card can apply an effect from. */
+async function applicableSpell(message: ChatMessage): Promise<RqgItem | undefined> {
+  const spell = await spellOfCard(message);
   return spell &&
     canApplySpell(Rqid.getDocumentFlag(spell)?.id, (spell.system as any).effectRqidLink)
     ? spell

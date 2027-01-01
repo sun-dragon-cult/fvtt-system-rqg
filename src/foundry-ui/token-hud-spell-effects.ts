@@ -1,3 +1,5 @@
+import { localize } from "../system/util";
+
 /** What the Token HUD needs to show one applied spell effect. */
 export type SpellEffectHudEntry = {
   uuid: string;
@@ -49,9 +51,23 @@ export function spellEffectHudEntries<E extends EffectLike>(
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
-function plainText(html: string): string {
-  return html
-    .replace(/<[^>]*>/g, " ")
+/** What a tooltip tells about a spell effect below its name, one plain text per line. */
+export function spellEffectDetails(entry: SpellEffectHudEntry): string[] {
+  return [
+    entry.itemName ? localize("RQG.TokenHud.SpellEffectOn", { itemName: entry.itemName }) : "",
+    entry.remaining
+      ? localize("RQG.TokenHud.SpellEffectRemaining", { remaining: entry.remaining })
+      : "",
+    entry.description ||
+      localize(
+        entry.automatic ? "RQG.TokenHud.SpellEffectAutomatic" : "RQG.TokenHud.SpellEffectMarker",
+      ),
+  ].filter((line) => !!line);
+}
+
+export function plainText(html: string): string {
+  return foundry.utils
+    .unescapeHTML(html.replace(/<[^>]*>/g, " ").replaceAll("&nbsp;", " "))
     .replace(/\s+/g, " ")
     .trim();
 }

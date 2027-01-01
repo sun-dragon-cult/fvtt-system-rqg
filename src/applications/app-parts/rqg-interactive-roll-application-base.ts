@@ -2,6 +2,8 @@ import type { DeepPartial } from "fvtt-types/utils";
 import { getDefaultRollMode, getSelectedRollModeFromClickEvent } from "./roll-mode";
 import type { PreparedRoll } from "../../rolls/roll-preparation";
 import { showPreparedRoll } from "./prepared-roll-view";
+import { createSpellAbout } from "./spell-about";
+import type { RqgItem } from "@items/rqg-item.ts";
 
 type LivePreviewFormBehaviorConfig = {
   submitButtonSelectorForBlurGuard?: string;
@@ -105,6 +107,36 @@ export abstract class RqgInteractiveRollApplicationBase extends HandlebarsApplic
     if (this.element && selector) {
       showPreparedRoll(this.element, this.prepared, selector);
     }
+  }
+
+  /**
+   * Let the spell's name open what there is to tell about it, below the header. That is added once:
+   * outside the parts, a re-render leaves it open. The name is redrawn with the header.
+   */
+  protected showSpellAbout(spell: RqgItem): void {
+    const header = this.element.querySelector(".roll-header");
+    const name = header?.querySelector(".main-header");
+    if (!header || !name || name.querySelector("button")) {
+      return;
+    }
+    let about = this.element.querySelector<HTMLDetailsElement>(".spell-about");
+    if (!about) {
+      about = createSpellAbout(spell);
+      header.after(about);
+    }
+    const details = about;
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "spell-about-toggle";
+    button.ariaExpanded = String(details.open);
+    button.append(...name.childNodes);
+    button.addEventListener("click", () => {
+      details.open = !details.open;
+      button.ariaExpanded = String(details.open);
+    });
+    // Leaving an edited field would redraw the header, and the name with it, in the middle of a click
+    button.addEventListener("mousedown", (event) => event.preventDefault());
+    name.append(button);
   }
 
   /** Update the footer target% in place, without a re-render. */

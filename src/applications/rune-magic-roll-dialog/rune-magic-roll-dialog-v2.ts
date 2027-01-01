@@ -52,6 +52,7 @@ export class RuneMagicRollDialogV2 extends RqgInteractiveRollApplicationBase {
   ): Promise<void> {
     await super._onRender(context, options);
     this.castTargets.open(Number(context["formData"]?.levelUsed));
+    this.showSpellAbout(this.spellItem);
   }
 
   protected override _onClose(
@@ -324,7 +325,6 @@ export class RuneMagicRollDialogV2 extends RqgInteractiveRollApplicationBase {
       rollType: localize("TYPES.Item.runeMagic"),
       rollName: this.spellItem.name ?? "",
       spellSummary: this.spellItem.spellSummary ?? "",
-      spellSummaryTooltip: this.spellItem.spellSummaryTooltip ?? "",
       baseChance: this.spellItem.system.getBaseChance(usedRune) + "%",
 
       // RollFooter

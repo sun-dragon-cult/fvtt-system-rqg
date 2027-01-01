@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { spellEffectHudEntries } from "./token-hud-spell-effects";
+import { plainText, spellEffectHudEntries } from "./token-hud-spell-effects";
 
 const actor = { name: "Miss Tafey" };
 const broadsword = { name: "Broadsword" };
@@ -70,5 +70,13 @@ describe("spellEffectHudEntries", () => {
       actor,
     );
     expect(entry?.description).toBe("Not automated: −1 strike rank");
+  });
+});
+
+describe("plainText", () => {
+  it("drops the tags and decodes what the editor has escaped", () => {
+    expect(plainText("<p>Armor &amp; shields:</p><p>if&nbsp;POW &lt; 5</p>")).toBe(
+      "Armor & shields: if POW < 5",
+    );
   });
 });

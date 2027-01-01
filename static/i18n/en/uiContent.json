@@ -1929,6 +1929,10 @@
         "Points": "Points",
         "Ritual": "Ritual",
         "Enchantment": "Enchantment",
+        "About": {
+          "InTheGame": "In the game",
+          "NotAutomated": "Nothing is automated"
+        },
         "SummaryTooltip": {
           "Range": "Range: {range}",
           "Duration": "Duration: {duration}",
