@@ -1,6 +1,7 @@
 import { localize } from "../util";
 import { metersPerPixel, metersToPixels } from "./scene-distance";
 import { areaExtent, type SpellAreaShape } from "./spell-area";
+import { pickOnCanvas } from "./pick-on-canvas";
 import { casterTokenOnScene } from "./spell-area-targets";
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import { RqgLogger } from "../logging/rqg-logger";
@@ -187,27 +188,6 @@ export async function placeCancellable<T>(
   }
 }
 
-/** The pointer's canvas position, through `snap` unless Shift is held, as in Foundry's placement. */
-export function pointerPoint(snap: (point: Point) => Point): Point {
-  const position = { x: canvas!.mousePosition.x, y: canvas!.mousePosition.y };
-  return game.keyboard?.isModifierActive("SHIFT") ? position : snap(position);
-}
-
-/** Calls `redraw` when Shift is pressed or released; returns the function that stops listening. */
-export function onSnapToggle(redraw: () => void): () => void {
-  const onShift = (event: KeyboardEvent) => {
-    if (event.key === "Shift" && !event.repeat) {
-      redraw();
-    }
-  };
-  document.addEventListener("keydown", onShift);
-  document.addEventListener("keyup", onShift);
-  return () => {
-    document.removeEventListener("keydown", onShift);
-    document.removeEventListener("keyup", onShift);
-  };
-}
-
 /** A circle or square by Foundry's own Region placement: grid-snapped, the square rotatable. */
 async function placeShape(
   shape: Extract<SpellAreaShape, { kind: "circle" | "square" }>,
@@ -372,122 +352,60 @@ function pickPolygon(
       maxArea: String(Math.round(maxArea)),
     }),
   );
-  // Covers the canvas and takes the clicks itself, so they don't select or drag tokens below
-  const overlay = new PIXI.Graphics();
-  overlay.eventMode = "static";
-  overlay.cursor = "crosshair";
-  overlay.hitArea = canvas!.dimensions!.rect;
-  canvas!.controls!.addChild(overlay);
-  const coverage = coveragePreview(spellName);
-  const outline = new PIXI.Graphics();
-  overlay.addChild(outline);
-  const label = new PIXI.Text("", {
-    fill: 0xffffff,
-    fontSize: 24,
-    stroke: 0x000000,
-    strokeThickness: 4,
-  });
-  overlay.addChild(label);
+  return pickOnCanvas<PlacedAreaShape>(
+    (point) => canvas!.regions!.getSnappedPoint(point),
+    signal,
+    (overlay) => {
+      const coverage = coveragePreview(spellName);
+      const outline = new PIXI.Graphics();
+      overlay.addChild(outline);
+      const label = new PIXI.Text("", {
+        fill: 0xffffff,
+        fontSize: 24,
+        stroke: 0x000000,
+        strokeThickness: 4,
+      });
+      overlay.addChild(label);
 
-  const points: Point[] = [];
-  const snapped = () => pointerPoint((point) => canvas!.regions!.getSnappedPoint(point));
-  let drawnAt: Point | undefined;
-  const draw = (pointer: Point) => {
-    drawnAt = pointer;
-    const shown = [...points, pointer];
-    const area = polygonAreaInMeters(shown, grid);
-    const fits = area <= maxArea && !outOfReach(pointer);
-    const color = fits ? 0x7fb3d5 : 0xcc3333;
-    coverage.show(shown);
-    outline.clear().lineStyle(2, color, 0.9);
-    outline.drawPolygon(shown.flatMap((p) => [p.x, p.y]));
-    for (const p of shown) {
-      outline.beginFill(color, 1).drawCircle(p.x, p.y, 5).endFill();
-    }
-    label.text = `${Math.round(area)} / ${Math.round(maxArea)} m²`;
-    label.position.set(pointer.x + 16, pointer.y + 16);
-  };
+      const points: Point[] = [];
+      const draw = (pointer: Point) => {
+        const shown = [...points, pointer];
+        const area = polygonAreaInMeters(shown, grid);
+        const fits = area <= maxArea && !outOfReach(pointer);
+        const color = fits ? 0x7fb3d5 : 0xcc3333;
+        coverage.show(shown);
+        outline.clear().lineStyle(2, color, 0.9);
+        outline.drawPolygon(shown.flatMap((p) => [p.x, p.y]));
+        for (const p of shown) {
+          outline.beginFill(color, 1).drawCircle(p.x, p.y, 5).endFill();
+        }
+        label.text = `${Math.round(area)} / ${Math.round(maxArea)} m²`;
+        label.position.set(pointer.x + 16, pointer.y + 16);
+      };
 
-  return new Promise((resolve) => {
-    let rightDownAt: Point | undefined;
-    const stopSnapToggle = onSnapToggle(() => draw(snapped()));
-    const finish = (shape: PlacedAreaShape | undefined) => {
-      document.removeEventListener("keydown", onKey, true);
-      stopSnapToggle();
-      Hooks.off("canvasTearDown", cancel);
-      signal?.removeEventListener("abort", cancel);
-      coverage.destroy();
-      if (!overlay.destroyed) {
-        overlay.destroy({ children: true });
-      }
-      resolve(shape);
-    };
-    const cancel = () => finish(undefined);
-    Hooks.once("canvasTearDown", cancel);
-    signal?.addEventListener("abort", cancel, { once: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        finish(undefined);
-      }
-    };
-    overlay.on("pointermove", () => {
-      const pointer = snapped();
-      if (pointer.x !== drawnAt?.x || pointer.y !== drawnAt?.y) {
-        draw(pointer);
-      }
-    });
-    overlay.on("pointerdown", (event: PIXI.FederatedPointerEvent) => {
-      event.stopPropagation();
-      if (event.button === 2) {
-        rightDownAt = { x: event.global.x, y: event.global.y };
-        return;
-      }
-      if (event.button !== 0) {
-        return;
-      }
-      const point = snapped();
-      const why = outOfReach(point);
-      if (why) {
-        ui.notifications?.warn(localize(why, { spellName }));
-        return;
-      }
-      const next = [...points, point];
-      const area = polygonAreaInMeters(next, grid);
-      if (area > maxArea) {
-        ui.notifications?.warn(
-          localize("RQG.SpellArea.TooLarge", {
-            spellName,
-            area: String(Math.round(area)),
-            maxArea: String(Math.round(maxArea)),
-          }),
-        );
-        return;
-      }
-      points.push(point);
-      if (points.length === corners) {
-        finish({ type: "polygon", points: points.flatMap((p) => [p.x, p.y]) });
-      } else {
-        draw(point);
-      }
-    });
-    // A right click takes back a corner, or cancels with none; a right drag pans as usual
-    overlay.on("rightup", (event: PIXI.FederatedPointerEvent) => {
-      const moved = rightDownAt
-        ? Math.hypot(event.global.x - rightDownAt.x, event.global.y - rightDownAt.y)
-        : Infinity;
-      rightDownAt = undefined;
-      if (moved >= 5) {
-        return;
-      }
-      if (!points.length) {
-        finish(undefined);
-      } else {
-        points.pop();
-        draw(snapped());
-      }
-    });
-    document.addEventListener("keydown", onKey, true);
-    draw(snapped());
-  });
+      const click = (point: Point): PlacedAreaShape | undefined => {
+        const why = outOfReach(point);
+        if (why) {
+          ui.notifications?.warn(localize(why, { spellName }));
+          return undefined;
+        }
+        const area = polygonAreaInMeters([...points, point], grid);
+        if (area > maxArea) {
+          ui.notifications?.warn(
+            localize("RQG.SpellArea.TooLarge", {
+              spellName,
+              area: String(Math.round(area)),
+              maxArea: String(Math.round(maxArea)),
+            }),
+          );
+          return undefined;
+        }
+        points.push(point);
+        return points.length === corners
+          ? { type: "polygon", points: points.flatMap((p) => [p.x, p.y]) }
+          : undefined;
+      };
+      return { draw, click, takeBack: () => !!points.pop(), end: coverage.destroy };
+    },
+  );
 }

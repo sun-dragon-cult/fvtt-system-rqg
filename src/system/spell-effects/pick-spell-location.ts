@@ -1,5 +1,6 @@
 import { localize } from "../util";
-import { drawReach, onSnapToggle, pointerPoint, spellReach } from "./place-spell-area";
+import { pickOnCanvas } from "./pick-on-canvas";
+import { drawReach, spellReach } from "./place-spell-area";
 import { casterTokenOnScene } from "./spell-area-targets";
 import { nearestFreeCell, summonerToken, tokenCell } from "./token-cells";
 import { metersToPixels } from "./scene-distance";
@@ -113,11 +114,7 @@ export async function pickSpellLocation(
   }
 }
 
-/** The center of the grid space under the pointer, or the pointer itself while Shift is held. */
-function snappedPointer(): Point {
-  return pointerPoint((point) => canvas!.grid!.getCenterPoint(point));
-}
-
+/** Click the center of a grid space that `accept` allows. */
 function clickPoint(
   accept: (point: Point) => boolean,
   isValid: (point: Point) => boolean,
@@ -125,116 +122,77 @@ function clickPoint(
   reach?: ReachPreview,
   signal?: AbortSignal,
 ): Promise<PickedLocation | undefined> {
-  const overlay = new PIXI.Graphics();
-  overlay.eventMode = "static";
-  overlay.cursor = "crosshair";
-  overlay.hitArea = canvas!.dimensions!.rect;
-  canvas!.controls!.addChild(overlay);
-  const marker = new PIXI.Graphics();
-  overlay.addChild(marker);
-  const size = canvas!.grid!.size;
-  let rotation = 0;
-  let last: Point = snappedPointer();
-  const draw = (point: Point) => {
-    last = point;
-    const valid = isValid(point);
-    const color = valid ? 0x7fb3d5 : 0xcc3333;
-    // Rotation 0 faces down, so the facing is the angle from the x axis plus 90 degrees
-    const facing = ((rotation + 90) * Math.PI) / 180;
-    marker.clear();
-    if (reach) {
-      const half = (Math.min(reach.angle, 360) * Math.PI) / 360;
-      marker.lineStyle(2, valid ? reach.color : color, 0.7).beginFill(reach.color, 0.2);
-      if (reach.angle >= 360) {
-        marker.drawCircle(point.x, point.y, reach.radius);
-      } else {
-        marker
-          .moveTo(point.x, point.y)
-          .arc(point.x, point.y, reach.radius, facing - half, facing + half)
-          .closePath();
-      }
-      marker.endFill();
-    }
-    // A marker wider than the light's reach would read as the light
-    const markerRadius = reach
-      ? Math.max(Math.min(size / 2, reach.radius), 4 / canvas!.stage!.scale.x)
-      : size / 2;
-    marker
-      .lineStyle(3, color, 0.9)
-      .beginFill(color, 0.25)
-      .drawCircle(point.x, point.y, markerRadius)
-      .endFill();
-    if (rotatable && !reach) {
-      marker
-        .moveTo(point.x, point.y)
-        .lineTo(point.x + Math.cos(facing) * size * 1.5, point.y + Math.sin(facing) * size * 1.5);
-    }
-  };
-  // The wheel would zoom the canvas; here it turns what is placed
-  const view = canvas!.app!.view as HTMLCanvasElement;
-  const onWheel = (event: WheelEvent) => {
-    event.preventDefault();
-    event.stopPropagation();
-    rotation = (rotation + (event.deltaY > 0 ? rotationStep : -rotationStep) + 360) % 360;
-    draw(last);
-  };
-  return new Promise((resolve) => {
-    let rightDownAt: Point | undefined;
-    const stopSnapToggle = onSnapToggle(() => draw(snappedPointer()));
-    // With a reach preview, the marker's least size is in screen pixels
-    const onPan = () => draw(last);
-    if (reach) {
-      Hooks.on("canvasPan", onPan);
-    }
-    const finish = (point: PickedLocation | undefined) => {
-      document.removeEventListener("keydown", onKey, true);
-      view.removeEventListener("wheel", onWheel, true);
-      stopSnapToggle();
-      Hooks.off("canvasPan", onPan);
-      Hooks.off("canvasTearDown", cancel);
-      signal?.removeEventListener("abort", cancel);
-      if (!overlay.destroyed) {
-        overlay.destroy({ children: true });
-      }
-      resolve(point);
-    };
-    const cancel = () => finish(undefined);
-    Hooks.once("canvasTearDown", cancel);
-    signal?.addEventListener("abort", cancel, { once: true });
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        event.stopPropagation();
-        finish(undefined);
-      }
-    };
-    overlay.on("pointermove", () => draw(snappedPointer()));
-    overlay.on("pointerdown", (event: PIXI.FederatedPointerEvent) => {
-      event.stopPropagation();
-      if (event.button === 2) {
-        rightDownAt = { x: event.global.x, y: event.global.y };
-      } else if (event.button === 0) {
-        const point = snappedPointer();
-        if (accept(point)) {
-          finish(rotatable ? { ...point, rotation } : point);
+  return pickOnCanvas<PickedLocation>(
+    (point) => canvas!.grid!.getCenterPoint(point),
+    signal,
+    (overlay, redraw) => {
+      const marker = new PIXI.Graphics();
+      overlay.addChild(marker);
+      const size = canvas!.grid!.size;
+      let rotation = 0;
+      const draw = (point: Point) => {
+        const valid = isValid(point);
+        const color = valid ? 0x7fb3d5 : 0xcc3333;
+        // Rotation 0 faces down, so the facing is the angle from the x axis plus 90 degrees
+        const facing = ((rotation + 90) * Math.PI) / 180;
+        marker.clear();
+        if (reach) {
+          const half = (Math.min(reach.angle, 360) * Math.PI) / 360;
+          marker.lineStyle(2, valid ? reach.color : color, 0.7).beginFill(reach.color, 0.2);
+          if (reach.angle >= 360) {
+            marker.drawCircle(point.x, point.y, reach.radius);
+          } else {
+            marker
+              .moveTo(point.x, point.y)
+              .arc(point.x, point.y, reach.radius, facing - half, facing + half)
+              .closePath();
+          }
+          marker.endFill();
         }
+        // A marker wider than the light's reach would read as the light
+        const markerRadius = reach
+          ? Math.max(Math.min(size / 2, reach.radius), 4 / canvas!.stage!.scale.x)
+          : size / 2;
+        marker
+          .lineStyle(3, color, 0.9)
+          .beginFill(color, 0.25)
+          .drawCircle(point.x, point.y, markerRadius)
+          .endFill();
+        if (rotatable && !reach) {
+          marker
+            .moveTo(point.x, point.y)
+            .lineTo(
+              point.x + Math.cos(facing) * size * 1.5,
+              point.y + Math.sin(facing) * size * 1.5,
+            );
+        }
+      };
+      // The wheel would zoom the canvas; here it turns what is placed
+      const view = canvas!.app!.view as HTMLCanvasElement;
+      const onWheel = (event: WheelEvent) => {
+        event.preventDefault();
+        event.stopPropagation();
+        rotation = (rotation + (event.deltaY > 0 ? rotationStep : -rotationStep) + 360) % 360;
+        redraw();
+      };
+      if (rotatable) {
+        view.addEventListener("wheel", onWheel, { capture: true, passive: false });
       }
-    });
-    // A right click cancels; a right drag pans as usual
-    overlay.on("rightup", (event: PIXI.FederatedPointerEvent) => {
-      const moved = rightDownAt
-        ? Math.hypot(event.global.x - rightDownAt.x, event.global.y - rightDownAt.y)
-        : Infinity;
-      rightDownAt = undefined;
-      if (moved < 5) {
-        finish(undefined);
+      // With a reach preview, the marker's least size is in screen pixels
+      if (reach) {
+        Hooks.on("canvasPan", redraw);
       }
-    });
-    document.addEventListener("keydown", onKey, true);
-    if (rotatable) {
-      view.addEventListener("wheel", onWheel, { capture: true, passive: false });
-    }
-    draw(snappedPointer());
-  });
+      return {
+        draw,
+        click: (point) =>
+          accept(point) ? (rotatable ? { ...point, rotation } : point) : undefined,
+        end: () => {
+          view.removeEventListener("wheel", onWheel, true);
+          Hooks.off("canvasPan", redraw);
+        },
+      };
+    },
+  );
 }
 
 /**
