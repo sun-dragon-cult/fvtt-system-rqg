@@ -80,3 +80,17 @@ describe("WeaponDataModel.migrateData combat maneuver names", () => {
     }
   });
 });
+
+describe("WeaponDataModel.migrateData rate", () => {
+  it("doesn't add a rate to a partial update", () => {
+    expect(WeaponDataModel.migrateData({ hitPoints: { value: 6 } })).not.toHaveProperty("rate");
+  });
+
+  it.each([
+    [null, 0],
+    ["2", 2],
+    [9, 5],
+  ])("turns a stored rate of %s into %s", (stored, expected) => {
+    expect(WeaponDataModel.migrateData({ rate: stored })["rate"]).toBe(expected);
+  });
+});

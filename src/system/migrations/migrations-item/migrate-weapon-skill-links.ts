@@ -1,5 +1,4 @@
 import { ItemTypeEnum } from "@item-model/item-types.ts";
-import { RqidLink } from "../../../data-model/shared/rqid-link";
 import type { UsageType, WeaponItem } from "@item-model/weapon-data-model.ts";
 import {
   ActorTypeEnum,
@@ -108,7 +107,7 @@ async function getUsageMigrationUpdate(
   return {
     skillOrigin: _del,
     skillId: _del,
-    skillRqidLink: new RqidLink(currentRqid),
+    skillRqidLink: { rqid: currentRqid },
   };
 }
 

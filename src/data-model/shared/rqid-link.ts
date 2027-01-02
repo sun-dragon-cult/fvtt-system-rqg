@@ -13,6 +13,9 @@ import type { ItemTypeEnum } from "@item-model/item-types.ts";
 
 type RqidDocument = foundry.abstract.Document.Any;
 
+/**
+ * In updates, pass a plain `{ rqid }`: Foundry reads an instance of this class as an empty link.
+ */
 export class RqidLink<R extends string = string> {
   /** The rqid to link to */
   readonly rqid: R;
