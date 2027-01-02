@@ -64,18 +64,20 @@ async function setUp(page: Page, sourceActorName: string): Promise<Setup> {
       await scene.createEmbeddedDocuments("Wall", [{ c: [350, 0, 350, 1000] }]);
       const tokenData = async (actor: any, col: number) =>
         (await actor.getTokenDocument({ x: col * 100, y: 400, name: actor.name })).toObject();
-      const [casterToken, ...tokens] = await scene.createEmbeddedDocuments("Token", [
+      const tokens = await scene.createEmbeddedDocuments("Token", [
         await tokenData(caster, 1),
         await tokenData(targets[0], 2),
         await tokenData(targets[1], 5),
         await tokenData(targets[2], 60),
       ]);
+      // Tokens created together can come back in another order
+      const casterToken = tokens.find((t: any) => t.actorId === caster.id);
       await scene.view();
       return {
         sceneId: scene.id,
         actorIds: [caster.id, ...targets.map((a: any) => a.id)],
         casterTokenId: casterToken.id,
-        tokenIds: tokens.map((t: any) => t.id),
+        tokenIds: tokens.filter((t: any) => t !== casterToken).map((t: any) => t.id),
       };
     },
     { sourceActorName, names },
