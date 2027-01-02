@@ -323,12 +323,13 @@ export class DamageCalculations {
       ui.notifications?.error(msg);
       throw new RqgError(msg, actor);
     }
-    const baseHealth: ActorHealthState = totalHitPoints < maxHitPoints ? "wounded" : "healthy";
+    let baseHealth: ActorHealthState = totalHitPoints < maxHitPoints ? "wounded" : "healthy";
+    if (totalHitPoints <= 2 || (hasMaxMagicPoints && currentMagicPoints <= 0)) {
+      baseHealth = "unconscious";
+    }
 
     if (totalHitPoints <= 0) {
       return "dead";
-    } else if (totalHitPoints <= 2 || (hasMaxMagicPoints && currentMagicPoints <= 0)) {
-      return "unconscious";
     } else {
       return actor.items.reduce((acc: ActorHealthState, item) => {
         if (!isDocumentSubType<HitLocationItem>(item, ItemTypeEnum.HitLocation)) {

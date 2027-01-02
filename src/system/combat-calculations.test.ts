@@ -152,7 +152,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: 1,
       defenderHitLocationDamage: 5,
-      affectParryingHitLocation: true,
+      hitsAdjacentLocation: true,
     });
   });
 
@@ -168,7 +168,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 20,
-      affectParryingHitLocation: false,
+      hitsAdjacentLocation: false,
     });
   });
 
@@ -184,7 +184,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: 1,
       defenderHitLocationDamage: 46,
-      affectParryingHitLocation: true,
+      hitsAdjacentLocation: true,
     });
   });
 
@@ -200,7 +200,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 20,
-      affectParryingHitLocation: false,
+      hitsAdjacentLocation: false,
     });
   });
 
@@ -216,7 +216,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: undefined,
-      affectParryingHitLocation: false,
+      hitsAdjacentLocation: false,
     });
   });
 
@@ -232,7 +232,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 10,
-      affectParryingHitLocation: false,
+      hitsAdjacentLocation: false,
     });
   });
 
@@ -248,7 +248,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 10,
-      affectParryingHitLocation: false,
+      hitsAdjacentLocation: false,
     });
   });
 

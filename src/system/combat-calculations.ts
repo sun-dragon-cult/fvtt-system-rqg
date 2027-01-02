@@ -146,7 +146,7 @@ export async function combatOutcome(
 
   const damageRoll = await evaluateDamageRoll(damageFormulaWithDb);
 
-  const { weaponDamage, defenderHitLocationDamage, affectParryingHitLocation } = calculateDamages(
+  const { weaponDamage, defenderHitLocationDamage, hitsAdjacentLocation } = calculateDamages(
     defence,
     damageRoll.total,
     attackSuccessLevel,
@@ -162,7 +162,7 @@ export async function combatOutcome(
     weaponDamage,
     damagedWeapon,
     defenderHitLocationDamage,
-    useParryHitLocation: affectParryingHitLocation,
+    hitsAdjacentLocation: hitsAdjacentLocation,
     ignoreDefenderAp: getIgnoreArmor(defence, attackSuccessLevel, defenceSuccessLevel),
     weaponDoingDamage: weaponDoingDamageDesignation,
   };
@@ -290,7 +290,7 @@ function createEmptyCombatOutcome(): CombatOutcome {
     weaponDamage: undefined,
     damagedWeapon: undefined,
     defenderHitLocationDamage: undefined,
-    useParryHitLocation: false,
+    hitsAdjacentLocation: false,
     ignoreDefenderAp: false,
     weaponDoingDamage: WeaponDesignation.None,
   };

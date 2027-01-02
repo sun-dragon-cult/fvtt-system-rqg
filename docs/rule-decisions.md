@@ -32,6 +32,14 @@ _6.2.0, [#1421](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1421)_
 - **Decision:** only parrying the real thrown weapon can damage it.
 - **Why:** the magic missile is a separate thing from the weapon it copies.
 
+### Damage past a parry always goes to an adjacent hit location
+
+_6.2.0, [#1458](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1458)_
+
+- **Rules:** three cells of the Attack & Parry Results table say "affected" hit location and the others "adjacent" (Core p.199). The Q&A changes those three to "adjacent", but the table in the GM Screen Pack still has both.
+- **Decision:** all of them are adjacent, as in the Q&A. Whoever applies the damage picks the location.
+- **Why:** it is an explicit correction, and the special parry text also says "adjacent" (Core p.198).
+
 ### Dullblade also lowers the chance to hit that Bladesharp gives
 
 _6.2.0, [#1079](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1079). Differs from the rules._

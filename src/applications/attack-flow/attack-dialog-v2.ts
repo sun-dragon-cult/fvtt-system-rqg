@@ -19,6 +19,7 @@ import {
 } from "../../system/util";
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import type { RqgItem } from "@items/rqg-item.ts";
+import { type AttackHalvings, getAttackHalvings } from "./attack-halvings";
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 import {
   combatManeuverLabel,
@@ -118,7 +119,7 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     formData: AttackDialogFormData,
     naturalSkillChance: number,
     weaponEffectModifier: number,
-    halvedModifier: number,
+    halvings: AttackHalvings,
   ): number {
     return Math.max(
       0,
@@ -129,9 +130,9 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
         (formData.proneTarget ? proneTargetModifier : 0) +
         (formData.unawareTarget ? unawareTargetModifier : 0) +
         (formData.darkness ? darknessModifier : 0) +
-        (formData.halved ? halvedModifier : 0) +
-        (formData.aimedBlow > 0 ? halvedModifier : 0) +
-        (formData.proneAttacker ? halvedModifier : 0),
+        halvings.halved +
+        halvings.aimedBlow +
+        halvings.proneAttacker,
     );
   }
 
@@ -159,7 +160,7 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
   private static getChanceBreakdownModifiers(
     formData: AttackDialogFormData,
     weaponEffectModifier: number,
-    halvedModifier: number,
+    halvings: AttackHalvings,
   ): Array<{ label: string; value: number }> {
     return [
       {
@@ -184,15 +185,15 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
       },
       {
         label: localize("RQG.Roll.AbilityRoll.Halved"),
-        value: formData.halved ? halvedModifier : 0,
+        value: halvings.halved,
       },
       {
         label: localize("RQG.Dialog.Attack.AimedBlow"),
-        value: Number(formData.aimedBlow ?? 0) > 0 ? halvedModifier : 0,
+        value: halvings.aimedBlow,
       },
       {
         label: localize("RQG.Dialog.Attack.ProneAttacker"),
-        value: formData.proneAttacker ? halvedModifier : 0,
+        value: halvings.proneAttacker,
       },
       {
         label: formData.otherModifierDescription ?? localize("RQG.Dialog.Common.OtherModifier"),
@@ -205,27 +206,19 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     formData: AttackDialogFormData,
     baseSkillChance: number,
     weaponEffectModifier: number,
-    halvedModifier: number,
+    halvings: AttackHalvings,
     prepared: PreparedRoll | undefined,
   ): { totalChance: number; chanceBreakdownTooltip: string } {
     const totalChance = Math.max(
       0,
-      AttackDialogV2.computeTotalChance(
-        formData,
-        baseSkillChance,
-        weaponEffectModifier,
-        halvedModifier,
-      ) + preparedModifierTotal(prepared),
+      AttackDialogV2.computeTotalChance(formData, baseSkillChance, weaponEffectModifier, halvings) +
+        preparedModifierTotal(prepared),
     );
     const chanceBreakdownTooltip = AttackDialogV2.getChanceBreakdownTooltip(
       baseSkillChance,
       totalChance,
       [
-        ...AttackDialogV2.getChanceBreakdownModifiers(
-          formData,
-          weaponEffectModifier,
-          halvedModifier,
-        ),
+        ...AttackDialogV2.getChanceBreakdownModifiers(formData, weaponEffectModifier, halvings),
         ...preparedBreakdown(prepared),
       ],
     );
@@ -355,10 +348,6 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     const hasValidSkillForSelectedUsage = !!validUsedSkill;
     const baseSkillChance = Number(attackChanceData.skillChance ?? 0);
     const weaponEffectModifier = Number(attackChanceData.weaponEffectModifier ?? 0);
-    const naturalAttackChance = baseSkillChance + weaponEffectModifier;
-    formData.halvedModifier = hasValidSkillForSelectedUsage
-      ? -Math.floor(naturalAttackChance / 2)
-      : 0;
 
     warnIfMultipleTargets();
 
@@ -389,6 +378,10 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     }
 
     const proneAttacker = !!formData.proneAttacker;
+    const halvings = getAttackHalvings(
+      hasValidSkillForSelectedUsage ? baseSkillChance + weaponEffectModifier : 0,
+      formData,
+    );
 
     let isHitLocationAutoFromBelow = false;
     if (formData.aimedBlow === 0) {
@@ -411,7 +404,7 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
       formData,
       baseSkillChance,
       weaponEffectModifier,
-      Number(formData.halvedModifier ?? 0),
+      halvings,
       this.prepared,
     );
 
@@ -442,6 +435,7 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
       damageBonusSourceOptions: damageBonusSourceOptions,
       hitLocationFormulaOptions: AttackDialogV2.getHitLocationFormulaOptions(formData.aimedBlow),
       aimedBlowOptions: aimedBlowOptions,
+      halvings,
       weaponIsNatural: this.weaponItem.system.isNatural,
       selectedWeaponUsageHasDamageBonus: selectedWeaponUsageHasDamageBonus,
       isSelectedWeaponBroken: !hasValidSkillForSelectedUsage,
@@ -504,15 +498,17 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     const usedSkill = chanceData.skillItem;
     const baseSkillChance = Number(chanceData.skillChance ?? 0);
     const weaponEffectModifier = Number(chanceData.weaponEffectModifier ?? 0);
-    const naturalAttackChance = baseSkillChance + weaponEffectModifier;
-    const halvedModifier = usedSkill ? -Math.floor(naturalAttackChance / 2) : 0;
+    const halvings = getAttackHalvings(
+      usedSkill ? baseSkillChance + weaponEffectModifier : 0,
+      formData,
+    );
 
     this.updatePreparedRoll(this.prepareAttack(formData));
     const { totalChance, chanceBreakdownTooltip } = AttackDialogV2.buildChancePresentation(
       formData,
       baseSkillChance,
       weaponEffectModifier,
-      halvedModifier,
+      halvings,
       this.prepared,
     );
 
@@ -847,6 +843,13 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
     projectileItem: WeaponItem | undefined,
   ): PrepareAttackData {
     const skillChanceData = resolveLinkedSkillChanceData(weaponItem, formData.usageType, "attack");
+    const halvings = getAttackHalvings(
+      skillChanceData.skillItem
+        ? Number(skillChanceData.skillChance ?? 0) +
+            Number(skillChanceData.weaponEffectModifier ?? 0)
+        : 0,
+      formData,
+    );
     // A missile shot from a launcher, as opposed to a thrown weapon
     const missile = projectileItem !== weaponItem ? projectileItem : undefined;
     const projectileModifier = Number(missile?.system.effect.add.missile.attack ?? 0);
@@ -888,15 +891,15 @@ export class AttackDialogV2 extends RqgInteractiveRollApplicationBase {
           description: localize("RQG.Roll.AbilityRoll.Darkness"),
         },
         {
-          value: formData.halved ? Number(formData.halvedModifier) : 0,
+          value: halvings.halved,
           description: localize("RQG.Roll.AbilityRoll.Halved"),
         },
         {
-          value: formData.aimedBlow > 0 ? Number(formData.halvedModifier) : 0,
+          value: halvings.aimedBlow,
           description: localize("RQG.Roll.AbilityRoll.AimedBlow"),
         },
         {
-          value: formData.proneAttacker ? Number(formData.halvedModifier) : 0,
+          value: halvings.proneAttacker,
           description: localize("RQG.Roll.AbilityRoll.ProneAttacker"),
         },
         {

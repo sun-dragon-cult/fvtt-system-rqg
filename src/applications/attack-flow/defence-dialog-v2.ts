@@ -658,7 +658,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       weaponDamage,
       damagedWeapon,
       defenderHitLocationDamage,
-      useParryHitLocation,
+      hitsAdjacentLocation,
       ignoreDefenderAp,
       weaponDoingDamage,
     } = await combatOutcome(
@@ -686,8 +686,6 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       outcomeDamageDegree,
       attackingWeaponSpared,
     );
-
-    console.debug("no implementation for useParryHitLocation yet", useParryHitLocation);
 
     // TODO Introduce ability for GM to fudge roll here
 
@@ -720,6 +718,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       weaponDamage: weaponDamage,
       weaponDoingDamage: weaponDoingDamage,
       defenderHitLocationDamage: defenderHitLocationDamage,
+      hitsAdjacentLocation: hitsAdjacentLocation,
       damageRoll: damageRoll?.toJSON(),
       ignoreDefenderAp: ignoreDefenderAp,
       actorDamagedApplied: damageDegree === "none",

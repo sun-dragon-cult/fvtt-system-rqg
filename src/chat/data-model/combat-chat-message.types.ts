@@ -38,6 +38,8 @@ export interface CombatDataSourceData {
   ignoreDefenderAp: boolean;
   weaponDamage: number | undefined;
   defenderHitLocationDamage: number | undefined;
+  /** The damage got past a parry, so it goes next to the rolled hit location (Core p.198). */
+  hitsAdjacentLocation: boolean;
   damagedWeaponUuid: string | undefined;
   attackerFumbleOutcome: string | undefined;
   defenderFumbleOutcome: string | undefined;

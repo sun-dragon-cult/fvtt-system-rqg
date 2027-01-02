@@ -35,7 +35,7 @@ function critAttack_CritDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -43,7 +43,7 @@ function critAttack_SpecialDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -51,7 +51,7 @@ function critAttack_NormalDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -59,7 +59,7 @@ function critAttack_FailDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -67,7 +67,7 @@ function critAttack_FumbleDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -75,7 +75,7 @@ function specialAttack_CritDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -83,7 +83,7 @@ function specialAttack_SpecialDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -91,7 +91,7 @@ function specialAttack_NormalDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -99,7 +99,7 @@ function specialAttack_FailDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -107,7 +107,7 @@ function specialAttack_FumbleDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -115,7 +115,7 @@ function normalAttack_CritDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -123,7 +123,7 @@ function normalAttack_SpecialDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -131,7 +131,7 @@ function normalAttack_NormalDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -139,7 +139,7 @@ function normalAttack_FailDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -147,7 +147,7 @@ function normalAttack_FumbleDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -155,7 +155,7 @@ function FailAttack_CritDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -163,7 +163,7 @@ function FailAttack_SpecialDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -171,14 +171,14 @@ function FailAttack_NormalDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 function FailAttack_FailDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -186,7 +186,7 @@ function FailAttack_FumbleDodge(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -194,7 +194,7 @@ function FumbleAttack_CritDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -202,7 +202,7 @@ function FumbleAttack_SpecialDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -210,7 +210,7 @@ function FumbleAttack_NormalDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -218,7 +218,7 @@ function FumbleAttack_FailDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }
 
@@ -226,6 +226,6 @@ function FumbleAttack_FumbleDodge(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    affectParryingHitLocation: false,
+    hitsAdjacentLocation: false,
   };
 }

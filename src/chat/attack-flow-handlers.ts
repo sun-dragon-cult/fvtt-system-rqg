@@ -11,6 +11,7 @@ import {
 } from "../system/util";
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 import { DefenceDialogV2 } from "../applications/attack-flow/defence-dialog-v2";
+import { chooseAdjacentHitLocation } from "../applications/attack-flow/adjacent-hit-location";
 import { systemId } from "../system/config";
 import { templatePaths } from "../system/load-handlebars-templates";
 import type { RqgActor } from "../actors/rqg-actor";
@@ -160,9 +161,17 @@ export async function handleApplyActorDamage(clickedButton: HTMLButtonElement): 
   const attackRoll = safeFromJSON<AbilityRoll>(AbilityRoll, attackChatMessage.system.attackRoll);
   requireValue(attackRoll, "Attack roll not found in chat message");
 
+  const rolledLocation = damagedActor.getHitLocationByRoll(hitLocationRoll.total);
+  const damagedLocation = attackChatMessage.system.hitsAdjacentLocation
+    ? await chooseAdjacentHitLocation(damagedActor, rolledLocation, defenderHitLocationDamage)
+    : rolledLocation;
+  if (!damagedLocation) {
+    return;
+  }
+
   await damagedActor.damage({
     amount: defenderHitLocationDamage,
-    location: damagedActor.getHitLocationByRoll(hitLocationRoll.total),
+    location: damagedLocation,
     ...(ignoreDefenderAp ? { armorPoints: 0 } : {}),
     damageType: attackChatMessage.system.attackCombatManeuver.damageType as DamageType,
     reducedByParry: wasDamagedReducedByParry,
