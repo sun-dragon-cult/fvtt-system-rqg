@@ -152,16 +152,28 @@ describe("resolveImprovement", () => {
     expect(result.newValue).toBe(65);
   });
 
-  it("clamps a negative gain roll to zero (e.g. Research's 1d6-2)", async () => {
-    queue = [{ total: 88 }, { total: -1 }];
+  it.each`
+    currentValue | maxValue     | gain  | newValue
+    ${65}        | ${undefined} | ${-1} | ${64}
+    ${65}        | ${100}       | ${-1} | ${64}
+    ${0}         | ${undefined} | ${0}  | ${0}
+  `(
+    "loses 1 from $currentValue (max $maxValue) when Research's 1d6-2 rolls a 1",
+    async ({ currentValue, maxValue, gain, newValue }) => {
+      queue = [{ total: 88 }, { total: -1 }];
 
-    const { result } = await resolveImprovement(
-      buildRequest({ source: "research", gain: { kind: "random", formula: "1d6-2" } }),
-    );
+      const { result } = await resolveImprovement(
+        buildRequest({
+          source: "research",
+          currentValue,
+          maxValue,
+          gain: { kind: "random", formula: "1d6-2" },
+        }),
+      );
 
-    expect(result.gain).toBe(0);
-    expect(result.newValue).toBe(65);
-  });
+      expect(result).toMatchObject({ succeeded: true, gain, newValue });
+    },
+  );
 
   it("clamps the gain so it never pushes currentValue past maxValue (e.g. a Rune's 100% cap)", async () => {
     queue = [{ total: 88 }, { total: 5 }];

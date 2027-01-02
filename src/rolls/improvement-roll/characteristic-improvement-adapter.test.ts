@@ -251,6 +251,20 @@ describe("buildCharacteristicImprovementRequest", () => {
     expect(request.gate).toMatchObject({ comparator: "roll-under", threshold: 40 });
   });
 
+  it.each(["experience-gain-random", "training-gain-random", "research-gain-random"] as const)(
+    "stops %s at the species maximum",
+    (gainType) => {
+      const request = buildCharacteristicImprovementRequest(
+        characteristicImprovementData(),
+        gainType,
+        "Vasana",
+        speaker,
+      );
+
+      expect(request.maxValue).toBe(21);
+    },
+  );
+
   it("leaves training on the other trainable characteristics ungated", () => {
     const request = buildCharacteristicImprovementRequest(
       characteristicImprovementData({

@@ -362,6 +362,28 @@ describe("rollExperienceRollEntry", () => {
     );
   });
 
+  it("loses the points above the species maximum (Core p.418)", async () => {
+    const actor = characterActor();
+    actor._source.system.characteristics.power = {
+      value: 20,
+      hasExperience: true,
+      formula: "3d6",
+    };
+    queue = [{ total: 1 }, { total: 2 }]; // gate: 1 <= 5 succeeds; gain: 1d3-1 -> 2
+
+    await rollExperienceRollEntry(actor, "power", "random", "Vasana", speaker);
+
+    expect(actor.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        system: expect.objectContaining({
+          characteristics: expect.objectContaining({
+            power: expect.objectContaining({ value: 21 }),
+          }),
+        }),
+      }),
+    );
+  });
+
   it("rolls an ability over its chance and applies the gain through the item", async () => {
     const skill = createSkillItem();
     const actor = characterActor({ items: [skill] });
