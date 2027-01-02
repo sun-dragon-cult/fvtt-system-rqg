@@ -1,6 +1,12 @@
 import type { AttackDamages, CombatOutcome } from "./combat-calculations.types.ts";
 import { AbilitySuccessLevelEnum } from "../rolls/ability-roll/ability-roll.defs";
-import { assertDocumentSubType, localize as realLocalize, requireValue, RqgError } from "./util";
+import {
+  assertDocumentSubType,
+  isDocumentSubType,
+  localize as realLocalize,
+  requireValue,
+  RqgError,
+} from "./util";
 import { attackParryMap } from "./attack-parry-table";
 import { AbilityRoll } from "../rolls/ability-roll/ability-roll";
 import type { RqgItem } from "../items/rqg-item";
@@ -146,7 +152,7 @@ export async function combatOutcome(
 
   const damageRoll = await evaluateDamageRoll(damageFormulaWithDb);
 
-  const { weaponDamage, defenderHitLocationDamage, hitsAdjacentLocation } = calculateDamages(
+  const damages = calculateDamages(
     defence,
     damageRoll.total,
     attackSuccessLevel,
@@ -154,6 +160,11 @@ export async function combatOutcome(
     parryingWeapon?.system.hitPoints.value ?? undefined,
     attackingWeapon?.system.hitPoints.value ?? undefined,
   );
+  const { weaponDamage, defenderHitLocationDamage, affectParryingHitLocation } =
+    isDocumentSubType<WeaponItem>(damagedWeapon, ItemTypeEnum.Weapon) &&
+    damagedWeapon.system.isNatural
+      ? naturalWeaponDamages(damages, damageRoll.total ?? 0)
+      : damages;
 
   return {
     attackingWeaponSpared: false,
@@ -162,10 +173,20 @@ export async function combatOutcome(
     weaponDamage,
     damagedWeapon,
     defenderHitLocationDamage,
-    hitsAdjacentLocation: hitsAdjacentLocation,
+    useParryHitLocation: affectParryingHitLocation,
     ignoreDefenderAp: getIgnoreArmor(defence, attackSuccessLevel, defenceSuccessLevel),
     weaponDoingDamage: weaponDoingDamageDesignation,
   };
+}
+
+/**
+ * A natural weapon has no hit points of its own. All the damage done to it goes to its hit
+ * location, less the armor there, whether it attacks or parries (Q&A on Core p.197).
+ */
+export function naturalWeaponDamages(damages: AttackDamages, damageRolled: number): AttackDamages {
+  return damages.affectParryingHitLocation
+    ? { ...damages, weaponDamage: undefined, defenderHitLocationDamage: damageRolled }
+    : { ...damages, weaponDamage: damageRolled };
 }
 
 /** A parry can damage a melee or thrown weapon, but not what shot the missile (Core p.199). */
@@ -290,7 +311,7 @@ function createEmptyCombatOutcome(): CombatOutcome {
     weaponDamage: undefined,
     damagedWeapon: undefined,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    useParryHitLocation: false,
     ignoreDefenderAp: false,
     weaponDoingDamage: WeaponDesignation.None,
   };

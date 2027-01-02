@@ -41,13 +41,22 @@ _6.2.0, [#1459](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1459)_
 - **Why:** it follows the latest text on aimed blows and gives one rule for everything that halves.
 - **Other reading:** halve the skill and add the other modifiers in full, giving 55% in the example.
 
-### Damage past a parry always goes to an adjacent hit location
+### Damage past a parry goes to the parrying arm
 
 _6.2.0, [#1458](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1458)_
 
-- **Rules:** three cells of the Attack & Parry Results table say "affected" hit location and the others "adjacent" (Core p.199). The Q&A changes those three to "adjacent", but the table in the GM Screen Pack still has both.
-- **Decision:** all of them are adjacent, as in the Q&A. Whoever applies the damage picks the location.
-- **Why:** it is an explicit correction, and the special parry text also says "adjacent" (Core p.198).
+- **Rules:** the Attack & Parry Results table sends it to the "affected" or the "adjacent" hit location (Core p.199), and special parries to the adjacent one, "likely the arm" (Core p.198). The Q&A changes "affected" to "adjacent" in the table, and for shields "hit location originally rolled" to "arm holding the shield" (Core p.218). The GM Screen Pack still has both words.
+- **Decision:** adjacent means next to the parrying weapon, not next to the location rolled. The damage goes to the arm that holds the weapon or shield. Whoever applies it picks the arm, since the system doesn't know which one it is.
+- **Why:** it is what the correction for shields says, and it fits "likely the arm".
+- **Other reading:** a location next to the one rolled.
+
+### A natural weapon takes parry damage in its hit location
+
+_6.2.0_
+
+- **Rules:** the Attack & Parry Results table only covers weapons with hit points (Core p.199). In the Q&A, a parried bite takes all the rolled damage in the head, less the head's armor, where a weapon would lose 1 hit point.
+- **Decision:** the same goes for every result in the table that damages a natural weapon, and for natural weapons that parry: nothing is stopped by the weapon, and its hit location takes all the damage. Armor counts unless the table says otherwise.
+- **Why:** the Q&A treats the location as the weapon, "as it's a living being not an object with just HP".
 
 ### Dullblade also lowers the chance to hit that Bladesharp gives
 

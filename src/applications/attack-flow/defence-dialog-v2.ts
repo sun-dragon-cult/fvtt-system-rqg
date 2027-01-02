@@ -663,7 +663,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       weaponDamage,
       damagedWeapon,
       defenderHitLocationDamage,
-      hitsAdjacentLocation,
+      useParryHitLocation,
       ignoreDefenderAp,
       weaponDoingDamage,
     } = await combatOutcome(
@@ -690,6 +690,8 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       defenceRoll?.successLevel,
       outcomeDamageDegree,
       attackingWeaponSpared,
+      isDocumentSubType<WeaponItem>(damagedWeapon, ItemTypeEnum.Weapon) &&
+        damagedWeapon.system.isNatural,
     );
 
     // TODO Introduce ability for GM to fudge roll here
@@ -723,7 +725,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       weaponDamage: weaponDamage,
       weaponDoingDamage: weaponDoingDamage,
       defenderHitLocationDamage: defenderHitLocationDamage,
-      hitsAdjacentLocation: hitsAdjacentLocation,
+      useParryHitLocation,
       damageRoll: damageRoll?.toJSON(),
       ignoreDefenderAp: ignoreDefenderAp,
       actorDamagedApplied: damageDegree === "none",

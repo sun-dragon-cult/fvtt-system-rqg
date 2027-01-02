@@ -93,7 +93,7 @@ const combatChatMessageSchema = {
     nullable: true,
     initial: undefined,
   }),
-  hitsAdjacentLocation: new BooleanField({ nullable: false, initial: false }),
+  useParryHitLocation: new BooleanField({ nullable: false, initial: false }),
   damagedWeaponUuid: new DocumentUUIDField({
     blank: false,
     nullable: true,

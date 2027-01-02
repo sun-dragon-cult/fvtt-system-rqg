@@ -27,7 +27,7 @@ export type CombatOutcome = {
    * The hit location that should get the damage can be either the parry weapon HL (true)
    * or from the D20 roll (false)
    */
-  hitsAdjacentLocation: boolean;
+  useParryHitLocation: boolean;
   // /** If true don't use D20 roll, but the hit location of the parrying weapon instead */
   // parryingHitLocation: boolean;
   /** Do not subtract armor when applying damage to a hit location */
@@ -39,5 +39,5 @@ export type CombatOutcome = {
 export type AttackDamages = {
   weaponDamage: number | undefined;
   defenderHitLocationDamage: number | undefined;
-  hitsAdjacentLocation: boolean;
+  affectParryingHitLocation: boolean;
 };

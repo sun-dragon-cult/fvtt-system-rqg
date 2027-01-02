@@ -829,17 +829,17 @@
         "ApplyActorDamage": "Apply Damage to Actor",
         "ApplyWeaponDamage": "Apply Damage to Weapon",
         "CannotApplyDamageToUnlinkedActor": "Cannot apply damage to unlinked actor",
-        "AdjacentHitLocation": {
-          "Title": "Damage past the parry: {actorName}",
-          "Explanation": "The damage past the parry ({damage}) hits a location next to the one rolled ({hitLocationName}), most likely the parrying arm.",
-          "Adjacent": "Adjacent",
+        "ParryHitLocation": {
+          "Title": "Damage from a parry: {actorName}",
+          "PastParry": "{damage} damage got past the parry. It goes to the arm that holds the parrying weapon or shield.",
+          "NaturalWeapon": "{weaponName} is a natural weapon and took {damage} damage. It goes to the hit location it is part of.",
+          "Likely": "Most likely",
           "Other": "Other"
         },
         "RollAttackerFumble": "Roll Attacker Fumble",
         "RollDefenderFumble": "Roll Defender Fumble",
         "AttackerFumble": "Attacker Fumble",
-        "DefenderFumble": "Defender Fumble",
-        "ApplyNaturalWeaponDamageNotImplemented": "Automatically applying damage to natural weapons is not supported yet.<br>Please manually add {weaponDamage} damage to the appropriate hit location, AP is not subtracted from {weaponDamage}.<br>Then close this notification."
+        "DefenderFumble": "Defender Fumble"
       },
       "ResistanceRequest": {
         "Reflected": "{name} reflects the spell back at its caster",
@@ -2651,19 +2651,19 @@
         "missile-full": "Missile"
       },
       "AttackParryResults": {
-        "0-0": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if rolled damage is greater than its current HP. Any excess damage goes to an adjacent hit location.",
-        "0-1": "<b>Attacker</b> inflicts {damage}.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if rolled damage is greater than its current HP. Any excess damage goes to an adjacent hit location, with no armor protection.",
-        "0-2": "<b>Attacker</b> inflicts {damage}.<br><b>Defender’s</b> parrying weapon HP reduced by the damage rolled. Any excess damage goes to an adjacent hit location, with no armor protection.",
+        "0-0": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if rolled damage is greater than its current HP. Any excess damage goes to the parrying arm.",
+        "0-1": "<b>Attacker</b> inflicts {damage}.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if rolled damage is greater than its current HP. Any excess damage goes to the parrying arm, with no armor protection.",
+        "0-2": "<b>Attacker</b> inflicts {damage}.<br><b>Defender’s</b> parrying weapon HP reduced by the damage rolled. Any excess damage goes to the parrying arm, with no armor protection.",
         "0-3": "<b>Attacker</b> inflicts {damage}.<br><b>Defender</b> takes damage, with no armor protection.",
         "0-4": "<b>Attacker</b> automatically hits, does {damage}.<br><b>Defender</b> takes damage, with no armor protection, and rolls on Fumbles table.",
         "1-0": "<b>Attack</b> parried or deflected.<br><b>Defender</b> rolls parrying weapon’s normal damage. Attacking weapon’s HP is reduced by 1 HP if damage over its current HP.",
-        "1-1": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1HP damage if damage more than its current HP. Any excess damage goes to an adjacent hit location.",
-        "1-2": "<b>Attacker</b> rolls {damage}.<br><b>Defender’s</b> parrying weapon takes damage over its HP, with same amount of damage going to an adjacent hit location.",
+        "1-1": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1HP damage if damage more than its current HP. Any excess damage goes to the parrying arm.",
+        "1-2": "<b>Attacker</b> rolls {damage}.<br><b>Defender’s</b> parrying weapon takes damage over its HP, with same amount of damage going to the parrying arm.",
         "1-3": "<b>Attacker</b> rolls {damage}.<br><b>Defender</b> takes damage.",
         "1-4": "<b>Attacker</b> causes {damage}.<br><b>Defender</b> takes damage and rolls on Fumbles table.",
         "2-0": "<b>Attack</b> parried or deflected.<br><b>Defender</b> rolls parrying weapon’s special damage. Attacking weapon’s HP is reduced by any damage over its current HP.",
         "2-1": "<b>Attack</b> parried or deflected.<br><b>Defender</b> rolls parrying weapon’s normal damage. Attacking weapon’s HP is reduced by 1 HP if damage over its current HP.",
-        "2-2": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if damage more than its current HP. Any excess damage goes to an adjacent hit location.",
+        "2-2": "<b>Attacker</b> rolls normal damage.<br><b>Defender’s</b> parrying weapon takes 1 HP damage if damage more than its current HP. Any excess damage goes to the parrying arm.",
         "2-3": "<b>Attacker</b> rolls normal damage.<br><b>Defender</b> takes damage.",
         "2-4": "<b>Attacker</b> rolls normal damage.<br><b>Defender</b> takes damage and rolls on Fumbles table.",
         "3-0": "<b>Attack</b> parried or deflected.<br><b>Defender</b> rolls parrying weapon’s special damage. Attacking weapon’s HP reduced by the damage rolled.",
@@ -2686,6 +2686,7 @@
         "special": "special damage",
         "maxSpecial": "max special damage"
       },
+      "NaturalWeaponDamaged": "A natural weapon has no hit points of its own. All the damage goes to the hit location it is part of.",
       "MissileWithoutSpecialDamage": "This missile can’t do special damage.",
       "DodgeResults": {
         "0-0": "<b>Attack</b> is dodged successfully.",

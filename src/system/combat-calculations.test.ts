@@ -6,6 +6,7 @@ import {
   getDamageDegree,
   getMasterOpponentModifier,
   missileDamageDegree,
+  naturalWeaponDamages,
 } from "./combat-calculations";
 import { DamageDegree } from "./combat-calculations.defs";
 import { AbilitySuccessLevelEnum } from "../rolls/ability-roll/ability-roll.defs";
@@ -98,6 +99,30 @@ describe("combatOutcome of a parry that would damage the attacking weapon", () =
   });
 });
 
+describe("naturalWeaponDamages", () => {
+  it("does all the damage to an attacking bite, and not just 1 point", () => {
+    const damages = {
+      weaponDamage: 1,
+      defenderHitLocationDamage: undefined,
+      affectParryingHitLocation: false,
+    };
+    expect(naturalWeaponDamages(damages, 7)).toEqual({ ...damages, weaponDamage: 7 });
+  });
+
+  it("does all the damage once to a claw that parries", () => {
+    const damages = {
+      weaponDamage: 1,
+      defenderHitLocationDamage: 2,
+      affectParryingHitLocation: true,
+    };
+    expect(naturalWeaponDamages(damages, 7)).toEqual({
+      weaponDamage: undefined,
+      defenderHitLocationDamage: 7,
+      affectParryingHitLocation: true,
+    });
+  });
+});
+
 describe("getDamageDegree", () => {
   it("should return the correct damage degree for parry", () => {
     const result = getDamageDegree(
@@ -152,7 +177,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: 1,
       defenderHitLocationDamage: 5,
-      hitsAdjacentLocation: true,
+      affectParryingHitLocation: true,
     });
   });
 
@@ -168,7 +193,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 20,
-      hitsAdjacentLocation: false,
+      affectParryingHitLocation: false,
     });
   });
 
@@ -184,7 +209,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: 1,
       defenderHitLocationDamage: 46,
-      hitsAdjacentLocation: true,
+      affectParryingHitLocation: true,
     });
   });
 
@@ -200,7 +225,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 20,
-      hitsAdjacentLocation: false,
+      affectParryingHitLocation: false,
     });
   });
 
@@ -216,7 +241,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: undefined,
-      hitsAdjacentLocation: false,
+      affectParryingHitLocation: false,
     });
   });
 
@@ -232,7 +257,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 10,
-      hitsAdjacentLocation: false,
+      affectParryingHitLocation: false,
     });
   });
 
@@ -248,7 +273,7 @@ describe("calculateDamages", () => {
     expect(result).toEqual({
       weaponDamage: undefined,
       defenderHitLocationDamage: 10,
-      hitsAdjacentLocation: false,
+      affectParryingHitLocation: false,
     });
   });
 

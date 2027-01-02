@@ -39,7 +39,7 @@ function critAttack_CritParry(damageRolled: number, parryingWeaponHp: number): A
   return {
     weaponDamage: damagePastParryWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -48,7 +48,7 @@ function critAttack_SpecialParry(damageRolled: number, parryingWeaponHp: number)
   return {
     weaponDamage: damagePastParryWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -57,7 +57,7 @@ function critAttack_NormalParry(damageRolled: number, parryingWeaponHp: number):
   return {
     weaponDamage: damageRolled,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -65,7 +65,7 @@ function critAttack_FailParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -73,7 +73,7 @@ function critAttack_FumbleParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -86,7 +86,7 @@ function specialAttack_CritParry(
   return {
     weaponDamage: damagePastAttackingWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -95,7 +95,7 @@ function specialAttack_SpecialParry(damageRolled: number, parryingWeaponHp: numb
   return {
     weaponDamage: damagePastParryWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -104,7 +104,7 @@ function specialAttack_NormalParry(damageRolled: number, parryingWeaponHp: numbe
   return {
     weaponDamage: damagePastParryWeapon,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -112,7 +112,7 @@ function specialAttack_FailParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -120,7 +120,7 @@ function specialAttack_FumbleParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -133,7 +133,7 @@ function normalAttack_CritParry(
   return {
     weaponDamage: damagePastAttackingWeapon,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -146,7 +146,7 @@ function normalAttack_SpecialParry(
   return {
     weaponDamage: damagePastAttackingWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -155,7 +155,7 @@ function normalAttack_NormalParry(damageRolled: number, parryingWeaponHp: number
   return {
     weaponDamage: damagePastParryWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: damagePastParryWeapon,
-    hitsAdjacentLocation: true,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -163,7 +163,7 @@ function normalAttack_FailParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -171,7 +171,7 @@ function normalAttack_FumbleParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -179,7 +179,7 @@ function FailAttack_CritParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: damageRolled,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -192,7 +192,7 @@ function FailAttack_SpecialParry(
   return {
     weaponDamage: damagePastAttackingWeapon,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -205,14 +205,14 @@ function FailAttack_NormalParry(
   return {
     weaponDamage: damagePastAttackingWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 function FailAttack_FailParry(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -220,7 +220,7 @@ function FailAttack_FumbleParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: damageRolled,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -228,7 +228,7 @@ function FumbleAttack_CritParry(damageRolled: number): AttackDamages {
   return {
     weaponDamage: damageRolled,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -241,7 +241,7 @@ function FumbleAttack_SpecialParry(
   return {
     weaponDamage: damagePastAttackWeapon,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -254,7 +254,7 @@ function FumbleAttack_NormalParry(
   return {
     weaponDamage: damagePastAttackWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -262,7 +262,7 @@ function FumbleAttack_FailParry(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
 
@@ -270,6 +270,6 @@ function FumbleAttack_FumbleParry(): AttackDamages {
   return {
     weaponDamage: undefined,
     defenderHitLocationDamage: undefined,
-    hitsAdjacentLocation: false,
+    affectParryingHitLocation: false,
   };
 }
