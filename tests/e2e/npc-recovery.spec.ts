@@ -118,9 +118,13 @@ test("NPC recovery, sheet pause control, and independent unlinked tokens", async
       scene = await (Scene as any).create({ name: "E2E NPC recovery off-scene", active: false });
       const tokenData = await actor.getTokenDocument();
       const tokens = await scene.createEmbeddedDocuments("Token", [
-        { ...tokenData.toObject(), actorLink: false, x: 0 },
-        { ...tokenData.toObject(), actorLink: false, x: 100 },
+        { ...tokenData.toObject(), actorLink: true, x: 0 },
+        { ...tokenData.toObject(), actorLink: true, x: 100 },
       ]);
+      // Tokens created unlinked roll their own characteristics, so unlink them afterwards
+      for (const token of tokens) {
+        await token.update({ actorLink: false });
+      }
       await tokens[0].actor.update({
         "system.attributes.magicPoints.value": 2,
         "system.attributes.magicPointRecoverySettledWorldTime": now - 24 * 60 * 60,

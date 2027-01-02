@@ -134,7 +134,7 @@ async function createCasts(page: Page) {
       for (let i = 0; i < 100 && !(canvas as any).tokens?.get(token.id); i++) {
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
-      const [spell, placedSpell, summonSpell] = await actor.createEmbeddedDocuments("Item", [
+      await actor.createEmbeddedDocuments("Item", [
         {
           name: "E2E Held Area",
           type: "spiritMagic",
@@ -151,6 +151,10 @@ async function createCasts(page: Page) {
           flags: { rqg: { documentRqidFlags: { id: summonRqid, lang: "en", priority: 0 } } },
         },
       ]);
+      // Items created together can come back in another order
+      const spell = actor.items.getName("E2E Held Area");
+      const placedSpell = actor.items.getName("E2E Placed Area");
+      const summonSpell = actor.items.getName("E2E Placed Summon");
       await (Actor as any).create({
         name: names.summoned,
         type: "character",
