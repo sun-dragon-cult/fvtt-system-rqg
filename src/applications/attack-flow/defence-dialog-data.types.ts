@@ -16,6 +16,7 @@ export type DefenceDialogContext = CombatRollHeaderPartData &
     augmentOptions: SelectOptionData<number>[];
     subsequentDefenceOptions: SelectOptionData<number>[];
     isSelectedParryWeaponBroken: boolean;
+    halvedModifier: number;
   };
 
 export type DefenceDialogFormData = {
@@ -31,6 +32,5 @@ export type DefenceDialogFormData = {
   defenceMasterOpponentModifier: number;
   attackMasterOpponentModifier: number;
 
-  halvedModifier: number; // hidden field
   attackChatMessageUuid: string | undefined; // hidden field
 };

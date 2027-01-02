@@ -32,6 +32,15 @@ _6.2.0, [#1421](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1421)_
 - **Decision:** only parrying the real thrown weapon can damage it.
 - **Why:** the magic missile is a separate thing from the weapon it copies.
 
+### Halving a chance comes after all other modifiers
+
+_6.2.0, [#1459](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1459)_
+
+- **Rules:** an aimed blow is half the skill plus other modifiers (Core p.197), but the Q&A says half after all modifiers. Prone and long range halve the "chance" (Core p.147, p.212), and too low STR or DEX or a broken weapon the "skill" (Core p.200, p.207). Several halvings each halve what is left (Core p.214).
+- **Decision:** add up all other modifiers, then halve, once for each thing that halves. 70% with a +20% augment and an aimed blow is 45%. Only the reduction for an opponent above 100% comes after the halving.
+- **Why:** it follows the latest text on aimed blows and gives one rule for everything that halves.
+- **Other reading:** halve the skill and add the other modifiers in full, giving 55% in the example.
+
 ### Damage past a parry always goes to an adjacent hit location
 
 _6.2.0, [#1458](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1458)_

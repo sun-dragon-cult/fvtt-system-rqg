@@ -1,4 +1,4 @@
-import type { AttackHalvings } from "./attack-halvings";
+import type { AttackHalvings } from "./halvings";
 import type { UsageType } from "@item-model/weapon-data-model.ts";
 import type { CombatRollHeaderPartData } from "./combat-roll-header.types.ts";
 import type { AttackFooterData } from "./attack-footer.types.ts";

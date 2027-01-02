@@ -15,6 +15,7 @@ import {
   safeFromJSON,
   toSignedString,
 } from "../../system/util";
+import { getHalvings, settleHalvings } from "./halvings";
 import type { RqgActor } from "@actors/rqg-actor.ts";
 import type { RqgItem } from "@items/rqg-item.ts";
 import type {
@@ -86,19 +87,23 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
     return tooltipLines.join("<br>");
   }
 
+  /** The halving comes after all other modifiers but the master opponent's. */
   private static computeTotalChanceExclMasterOpponent(
     defenceChance: number,
     formData: DefenceDialogFormData,
-    halvedModifier: number,
-  ): number {
-    return Math.max(
-      0,
+    prepared: PreparedRoll | undefined,
+  ): { totalChanceExclMasterOpponent: number; halvedModifier: number } {
+    const unhalvedChance =
       Number(defenceChance ?? 0) +
-        Number(formData.augmentModifier ?? 0) +
-        Number(formData.subsequentDefenceModifier ?? 0) +
-        Number(formData.halved ? halvedModifier : 0) +
-        Number(formData.otherModifier ?? 0),
-    );
+      Number(formData.augmentModifier ?? 0) +
+      Number(formData.subsequentDefenceModifier ?? 0) +
+      Number(formData.otherModifier ?? 0) +
+      preparedModifierTotal(prepared);
+    const halvedModifier = formData.halved ? getHalvings(unhalvedChance, 1)[0]! : 0;
+    return {
+      totalChanceExclMasterOpponent: Math.max(0, unhalvedChance + halvedModifier),
+      halvedModifier,
+    };
   }
 
   private static computeTotalChance(
@@ -130,7 +135,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       },
       {
         label: localize("RQG.Roll.AbilityRoll.Halved"),
-        value: formData.halved ? halvedModifier : 0,
+        value: halvedModifier,
       },
       {
         label: formData.otherModifierDescription ?? localize("RQG.Dialog.Common.OtherModifier"),
@@ -336,15 +341,9 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       formData.defence === "parry" &&
       !isDocumentSubType<SkillItem>(selectedParrySkill, ItemTypeEnum.Skill);
 
-    formData.halvedModifier = -Math.floor(defenceChance / 2);
-
     this.prepared = DefenceDialogV2.prepareDefence(formData, this.attackChatMessage);
-    const totalChanceExclMasterOpponent =
-      DefenceDialogV2.computeTotalChanceExclMasterOpponent(
-        defenceChance,
-        formData,
-        Number(formData.halvedModifier ?? 0),
-      ) + preparedModifierTotal(this.prepared);
+    const { totalChanceExclMasterOpponent, halvedModifier } =
+      DefenceDialogV2.computeTotalChanceExclMasterOpponent(defenceChance, formData, this.prepared);
 
     const masterOpponentModifierDescription = localize(
       "RQG.Roll.AbilityRoll.MasterOpponentModifier",
@@ -382,7 +381,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
         ...DefenceDialogV2.getChanceBreakdownModifiers(
           formData,
           weaponEffectModifier,
-          Number(formData.halvedModifier ?? 0),
+          halvedModifier,
         ),
         ...preparedBreakdown(this.prepared),
       ],
@@ -390,6 +389,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
 
     return {
       formData: formData,
+      halvedModifier,
 
       attackerName: attackingTokenOrActor?.name ?? "",
       defenderOptions: defenderOptions,
@@ -439,20 +439,23 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
 
     const formData = new foundry.applications.ux.FormDataExtended(this.element, {})
       .object as DefenceDialogFormData;
-    const halvedModifier = -Math.floor(this.currentDefenceChance / 2);
     this.updatePreparedRoll(DefenceDialogV2.prepareDefence(formData, this.attackChatMessage));
-    const totalChanceExclMasterOpponent =
+    const { totalChanceExclMasterOpponent, halvedModifier } =
       DefenceDialogV2.computeTotalChanceExclMasterOpponent(
         this.currentDefenceChance,
         formData,
-        halvedModifier,
-      ) + preparedModifierTotal(this.prepared);
+        this.prepared,
+      );
 
     const totalChance = DefenceDialogV2.computeTotalChance(
       totalChanceExclMasterOpponent,
       Number(formData.defenceMasterOpponentModifier ?? 0),
     );
     totalChanceElement.textContent = `${totalChance}%`;
+    const halvingElement = this.element.querySelector<HTMLElement>("[data-halving]");
+    if (halvingElement) {
+      halvingElement.textContent = `${halvedModifier}%`;
+    }
 
     if (targetChanceBoxElement) {
       const chanceBreakdownTooltip = DefenceDialogV2.getChanceBreakdownTooltip(
@@ -578,9 +581,11 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
         return;
       }
     }
+    DefenceDialogV2.settleHalving(defenceRollOptions);
     if (defendingActor && !callRqgPreHook("rqg.preDefence", defendingActor, defence)) {
       return;
     }
+    DefenceDialogV2.settleHalving(defenceRollOptions);
     // Closed once the defence is settled, before waiting for the roll animation
     // @ts-expect-error close - Foundry binds `this` to the dialog instance at runtime
     this.close();
@@ -874,7 +879,8 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
           ),
         },
         {
-          value: formData.halved ? Number(formData.halvedModifier) : 0,
+          value: 0,
+          halves: !!formData.halved,
           description: localize("RQG.Roll.AbilityRoll.Halved"),
         },
         {
@@ -892,6 +898,7 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
       abilityImg: defendSkillItem?.img ?? undefined,
       speaker: getSpeakerCompat({ token: defendingToken, actor: defendingActor }),
     };
+    DefenceDialogV2.settleHalving(rollOptions);
 
     return {
       defendingTokenOrActor,
@@ -908,6 +915,10 @@ export class DefenceDialogV2 extends RqgInteractiveRollApplicationBase {
         rollOptions,
       },
     };
+  }
+
+  private static settleHalving(rollOptions: AbilityRollOptions): void {
+    settleHalvings(rollOptions, localize("RQG.Roll.AbilityRoll.MasterOpponentModifier"));
   }
 
   /** The modifiers and restriction the `rqg.prepareDefence` hook gives the form's defence. */

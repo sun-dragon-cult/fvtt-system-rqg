@@ -63,7 +63,7 @@
       </label>
       <div>
         <input type="checkbox" data-dtype="Number" name="halved" {{checked formData.halved}}>
-        {{#if formData.halved}} {{formData.halvedModifier}}%{{/if}}
+        {{#if formData.halved}}<span data-halving>{{halvedModifier}}%</span>{{/if}}
       </div>
 
       <input type="text" style="text-align:end;font-weight:bold;" value="{{formData.otherModifierDescription}}"
@@ -77,7 +77,6 @@
         {{localize "RQG.Dialog.Defence.MasterOpponentModifier"}}
       </label>
       <input type="number" data-dtype="Number" name="defenceMasterOpponentModifier" value="{{formData.defenceMasterOpponentModifier}}" readonly>
-      <input type="hidden" data-dtype="Number" value="{{formData.halvedModifier}}" name="halvedModifier">
 
     {{/unless}}
     <input type="hidden" value="{{formData.attackChatMessageUuid}}" name="attackChatMessageUuid">
