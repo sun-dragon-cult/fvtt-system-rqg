@@ -125,6 +125,7 @@ export function buildCharacteristicImprovementRequest(
       kind: isFixed ? "fixed" : "random",
       formula: String(getGainFormula(improvementData, source, isFixed)),
     },
+    maxValue: improvementData.speciesMax,
     gateBreakdownChips: buildCharacteristicGateBreakdown(improvementData, isGated),
     speaker,
   };

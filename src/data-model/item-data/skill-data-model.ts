@@ -28,7 +28,7 @@ function defineSkillSchema() {
     skillName: new StringField({ blank: true, nullable: false, initial: "" }),
     specialization: new StringField({ blank: true, nullable: false, initial: "" }),
     baseChance: new NumberField({ integer: true, min: 0, nullable: false, initial: 0 }),
-    gainedChance: new NumberField({ integer: true, min: 0, nullable: false, initial: 0 }),
+    gainedChance: new NumberField({ integer: true, nullable: false, initial: 0 }),
     runeRqidLinks: rqidLinkArraySchemaField(),
     categoryMod: new NumberField({ integer: true, nullable: false, initial: 0, persisted: false }),
     chance: new NumberField({ integer: true, nullable: false, initial: 0, persisted: false }),
@@ -56,7 +56,11 @@ export class SkillDataModel extends AbilityDataModel<SkillSchema> {
       return;
     }
 
-    const newGainedChance = Number(item._source.system.gainedChance) + gain;
+    const source = item._source.system;
+    const newGainedChance = Math.max(
+      Number(source.gainedChance) + gain,
+      0 - Number(source.baseChance),
+    );
     await item.update({
       system: { hasExperience: false, gainedChance: newGainedChance },
     });

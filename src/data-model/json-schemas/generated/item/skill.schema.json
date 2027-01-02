@@ -83,7 +83,6 @@
     },
     "gainedChance": {
       "type": "integer",
-      "minimum": 0,
       "default": 0,
       "title": "Gained chance",
       "description": "Percentage points gained from experience, training and research."

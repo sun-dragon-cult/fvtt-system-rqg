@@ -26,8 +26,9 @@ export async function resolveImprovement(
   if (succeeded) {
     gainRoll = new Roll(request.gain.formula);
     await gainRoll.evaluate();
-    gain = Math.max(Number(gainRoll.total) || 0, 0);
-    if (request.maxValue != null) {
+    // Research can lose 1% on its 1d6-2 (Core p.417).
+    gain = Math.max(Number(gainRoll.total) || 0, 0 - request.currentValue);
+    if (gain > 0 && request.maxValue != null) {
       gain = Math.max(Math.min(gain, request.maxValue - request.currentValue), 0);
     }
   }

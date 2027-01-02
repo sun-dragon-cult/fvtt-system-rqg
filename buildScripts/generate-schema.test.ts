@@ -72,7 +72,6 @@ describe("generate-schema (integration)", () => {
       });
       expect(schema.properties.gainedChance).toMatchObject({
         type: "integer",
-        minimum: 0,
         default: 0,
       });
       expect(schema.properties.skillName).toMatchObject({ type: "string", default: "" });

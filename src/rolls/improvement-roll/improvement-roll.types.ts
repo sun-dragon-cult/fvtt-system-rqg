@@ -59,7 +59,8 @@ export type ImprovementRequest = {
   valueSuffix: string;
   gate?: ImprovementGateSpec;
   gain: ImprovementGainSpec;
-  /** Ceiling the gain must not push currentValue past, e.g. a Rune's 100% cap (Core p.415). */
+  /** Ceiling the gain must not push currentValue past, a Rune's 100% (Core p.415) or a
+   * characteristic's species maximum (Core p.418). */
   maxValue?: number;
   /**
    * Chips explaining how the gate's threshold was derived, shown in the gate roll's expandable
