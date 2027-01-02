@@ -5,6 +5,8 @@ export type Modifier = {
   value: number;
   /** Shorter text for the chat message of an ability or characteristic roll. */
   chatDescription?: string;
+  /** Internal: halves the chance, and gets its value from `settleHalvings`. */
+  halves?: boolean;
 };
 
 export type AbilityRollOptions = Partial<Roll.Options> & {

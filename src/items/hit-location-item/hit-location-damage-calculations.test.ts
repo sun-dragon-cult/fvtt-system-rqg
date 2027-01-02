@@ -666,5 +666,23 @@ describe("Inflict Damage", () => {
     it("derives actor health from total HP and hit-location impacts", () => {
       expect(DamageCalculations.getCombinedActorHealth(mockActor as any)).toBe("healthy");
     });
+
+    it("shows an instant death as dead with hit points left (Core p.148)", () => {
+      mockActor.system.attributes.hitPoints.value = 2;
+      mockHead.system.actorHealthImpact = "dead";
+      expect(DamageCalculations.getCombinedActorHealth(mockActor as any)).toBe("dead");
+    });
+
+    it("shows an instant death as dead without magic points", () => {
+      mockActor.system.attributes.magicPoints = { value: 0, max: 10 } as any;
+      mockHead.system.actorHealthImpact = "dead";
+      expect(DamageCalculations.getCombinedActorHealth(mockActor as any)).toBe("dead");
+    });
+
+    it("keeps a character with 2 hit points unconscious", () => {
+      mockActor.system.attributes.hitPoints.value = 2;
+      mockHead.system.actorHealthImpact = "wounded";
+      expect(DamageCalculations.getCombinedActorHealth(mockActor as any)).toBe("unconscious");
+    });
   });
 });

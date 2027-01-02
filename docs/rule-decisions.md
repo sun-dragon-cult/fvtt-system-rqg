@@ -32,6 +32,32 @@ _6.2.0, [#1421](https://github.com/sun-dragon-cult/fvtt-system-rqg/pull/1421)_
 - **Decision:** only parrying the real thrown weapon can damage it.
 - **Why:** the magic missile is a separate thing from the weapon it copies.
 
+### Halving a chance comes after all other modifiers
+
+_6.2.0, [#1459](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1459)_
+
+- **Rules:** an aimed blow is half the skill plus other modifiers (Core p.197), but the Q&A says half after all modifiers. Prone and long range halve the "chance" (Core p.147, p.212), and too low STR or DEX or a broken weapon the "skill" (Core p.200, p.207). Several halvings each halve what is left (Core p.214).
+- **Decision:** add up all other modifiers, then halve, once for each thing that halves. 70% with a +20% augment and an aimed blow is 45%. Only the reduction for an opponent above 100% comes after the halving.
+- **Why:** it follows the latest text on aimed blows and gives one rule for everything that halves.
+- **Other reading:** halve the skill and add the other modifiers in full, giving 55% in the example.
+
+### Damage past a parry goes to the parrying arm
+
+_6.2.0, [#1458](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1458)_
+
+- **Rules:** the Attack & Parry Results table sends it to the "affected" or the "adjacent" hit location (Core p.199), and special parries to the adjacent one, "likely the arm" (Core p.198). The Q&A changes "affected" to "adjacent" in the table, and for shields "hit location originally rolled" to "arm holding the shield" (Core p.218). The GM Screen Pack still has both words.
+- **Decision:** adjacent means next to the parrying weapon, not next to the location rolled. The damage goes to the arm that holds the weapon or shield. Whoever applies it picks the arm, since the system doesn't know which one it is.
+- **Why:** it is what the correction for shields says, and it fits "likely the arm".
+- **Other reading:** a location next to the one rolled.
+
+### A natural weapon takes parry damage in its hit location
+
+_6.2.0_
+
+- **Rules:** the Attack & Parry Results table only covers weapons with hit points (Core p.199). In the Q&A, a parried bite takes all the rolled damage in the head, less the head's armor, where a weapon would lose 1 hit point.
+- **Decision:** the same goes for every result in the table that damages a natural weapon, and for natural weapons that parry: nothing is stopped by the weapon, and its hit location takes all the damage. Armor counts unless the table says otherwise.
+- **Why:** the Q&A treats the location as the weapon, "as it's a living being not an object with just HP".
+
 ### Dullblade also lowers the chance to hit that Bladesharp gives
 
 _6.2.0, [#1079](https://github.com/sun-dragon-cult/fvtt-system-rqg/issues/1079). Differs from the rules._

@@ -1,5 +1,9 @@
 import { mockActor as mockActorOriginal } from "../../../test/mocks/mockActor.ts";
-import { HealingCalculations, distributeHealing } from "./hit-location-healing-calculations";
+import {
+  HealingCalculations,
+  distributeHealing,
+  spreadHealing,
+} from "./hit-location-healing-calculations";
 import {
   applyTestDamage,
   applyTestHealing,
@@ -448,5 +452,16 @@ describe("distributeHealing", () => {
 
   it("heals nothing with no points", () => {
     expect(distributeHealing([4], 0)).toEqual([0]);
+  });
+});
+
+describe("spreadHealing", () => {
+  it.each([
+    [[3, 2], 3, [1, 2]],
+    [[1, 5], 3, [1, 2]],
+    [[5, 1, 1], 4, [2, 1, 1]],
+    [[1, 1], 5, [1, 1]],
+  ])("heals %j with %i points", (wounds, points, expected) => {
+    expect(spreadHealing(wounds, points)).toEqual(expected);
   });
 });

@@ -96,7 +96,7 @@
         <select name="aimedBlow">
           {{selectOptions aimedBlowOptions selected=formData.aimedBlow}}
         </select>
-        {{#if (gt formData.aimedBlow 0)}}<span class="ml-5 flex-0">{{formData.halvedModifier}}%</span>{{/if}}
+        {{#if (gt formData.aimedBlow 0)}}<span class="ml-5 flex-0" data-halving="aimedBlow">{{halvings.aimedBlow}}%</span>{{/if}}
 
       {{else}}
         {{localize "RQG.Dialog.Attack.NoTargetSelected"}}
@@ -116,7 +116,7 @@
     <div>
       <input type="checkbox" name="proneAttacker" {{checked formData.proneAttacker}}>
       {{#if formData.proneAttacker}}
-        <span class="ml-5">{{formData.halvedModifier}}%</span>
+        <span class="ml-5" data-halving="proneAttacker">{{halvings.proneAttacker}}%</span>
         {{#if isHitLocationAutoFromBelow}}<span class="ml-5">{{localize "RQG.Dialog.Attack.ProneAttackerHitLocationFromBelow"}}</span>{{/if}}
       {{/if}}
     </div>
@@ -150,7 +150,7 @@
     </label>
     <div>
       <input type="checkbox" name="halved" {{checked formData.halved}}>
-      {{#if formData.halved}}<span class="ml-5">{{formData.halvedModifier}}%</span>{{/if}}
+      {{#if formData.halved}}<span class="ml-5" data-halving="halved">{{halvings.halved}}%</span>{{/if}}
     </div>
 
     <input type="text" style="text-align:end;font-weight:bold;"
@@ -162,5 +162,4 @@
   </div>
   <input name="hitLocationFormulaBeforeProne" value="{{formData.hitLocationFormulaBeforeProne}}" type="hidden">
   <input name="proneAttackerPrev" value="{{formData.proneAttackerPrev}}" type="hidden">
-  <input name="halvedModifier" value="{{formData.halvedModifier}}" type="hidden">
 </div>

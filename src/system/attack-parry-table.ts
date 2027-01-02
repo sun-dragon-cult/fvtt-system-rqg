@@ -95,7 +95,7 @@ function specialAttack_SpecialParry(damageRolled: number, parryingWeaponHp: numb
   return {
     weaponDamage: damagePastParryWeapon > 0 ? 1 : 0,
     defenderHitLocationDamage: damagePastParryWeapon,
-    affectParryingHitLocation: false,
+    affectParryingHitLocation: true,
   };
 }
 
@@ -104,7 +104,7 @@ function specialAttack_NormalParry(damageRolled: number, parryingWeaponHp: numbe
   return {
     weaponDamage: damagePastParryWeapon,
     defenderHitLocationDamage: damagePastParryWeapon,
-    affectParryingHitLocation: false,
+    affectParryingHitLocation: true,
   };
 }
 

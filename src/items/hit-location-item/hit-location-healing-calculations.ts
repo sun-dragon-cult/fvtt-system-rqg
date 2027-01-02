@@ -46,6 +46,29 @@ export function distributeHealing(damages: readonly number[], points: number): n
 }
 
 /**
+ * How many of `points` each wound gets, spread evenly with any extra to the lightest (Core p.149).
+ * What a wound doesn't need goes to the others, since the location heals its full rate.
+ */
+export function spreadHealing(damages: readonly number[], points: number): number[] {
+  const healing = damages.map(() => 0);
+  let left = Math.min(points, sumWounds(damages));
+  while (left > 0) {
+    const wounds = damages
+      .map((damage, index) => ({ index, damage: damage - healing[index]! }))
+      .filter((wound) => wound.damage > 0)
+      .sort((a, b) => a.damage - b.damage);
+    const share = Math.floor(left / wounds.length);
+    const extra = left - share * wounds.length;
+    wounds.forEach((wound, order) => {
+      const healed = Math.min(wound.damage, share + (order === 0 ? extra : 0));
+      healing[wound.index]! += healed;
+      left -= healed;
+    });
+  }
+  return healing;
+}
+
+/**
  * Calculate the effects to apply to hitLocations and actor from healing previous damage.
  */
 export class HealingCalculations {
@@ -120,22 +143,9 @@ export class HealingCalculations {
       return { hitLocationUpdates: {}, actorUpdates: {}, usefulLegs: [] };
     }
 
-    const share = Math.floor(weeklyHealPoints / wounds.length);
-    const remainder = weeklyHealPoints - share * wounds.length;
-    let lightestWoundIndex = 0;
-    for (let i = 1; i < wounds.length; i++) {
-      if ((wounds[i] ?? 0) < (wounds[lightestWoundIndex] ?? 0)) {
-        lightestWoundIndex = i;
-      }
-    }
-
-    let healPointsApplied = 0;
-    for (let i = 0; i < wounds.length; i++) {
-      const woundShare = share + (i === lightestWoundIndex ? remainder : 0);
-      const applied = Math.min(wounds[i] ?? 0, woundShare);
-      wounds[i] = (wounds[i] ?? 0) - applied;
-      healPointsApplied += applied;
-    }
+    const healing = spreadHealing(wounds, weeklyHealPoints);
+    healing.forEach((healed, i) => (wounds[i] = (wounds[i] ?? 0) - healed));
+    const healPointsApplied = sumWounds(healing);
 
     const hitLocationHealthState: HitLocationHealthState =
       hitLocation.system.hitLocationHealthState || "healthy";

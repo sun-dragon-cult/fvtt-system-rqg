@@ -192,19 +192,21 @@ async function createCasts(page: Page) {
           ],
         },
       });
-      const [clicked, queried, placed, summoned] = await (ChatMessage as any).create([
+      const messages = await (ChatMessage as any).create([
         record("e2eClickEntry00"),
         record("e2eQueryEntry00"),
         record("e2ePlaceEntry00", placedSpell, placedRqid),
         record("e2eSummonEntry0", summonSpell, summonRqid),
       ]);
+      const messageIdOf = (entryId: string) =>
+        messages.find((m: any) => m.system.targets[0].id === entryId).id as string;
       return {
         sceneId: scene.id as string,
         actorId: actor.id as string,
-        clickedId: clicked.id as string,
-        queriedId: queried.id as string,
-        placedId: placed.id as string,
-        summonId: summoned.id as string,
+        clickedId: messageIdOf("e2eClickEntry00"),
+        queriedId: messageIdOf("e2eQueryEntry00"),
+        placedId: messageIdOf("e2ePlaceEntry00"),
+        summonId: messageIdOf("e2eSummonEntry0"),
         spellUuid: spell.uuid as string,
         actorUuid: actor.uuid as string,
         tokenUuid: token.uuid as string,

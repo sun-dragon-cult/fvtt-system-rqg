@@ -6,6 +6,7 @@ import {
   getDamageDegree,
   getMasterOpponentModifier,
   missileDamageDegree,
+  naturalWeaponDamages,
 } from "./combat-calculations";
 import { DamageDegree } from "./combat-calculations.defs";
 import { AbilitySuccessLevelEnum } from "../rolls/ability-roll/ability-roll.defs";
@@ -95,6 +96,30 @@ describe("combatOutcome of a parry that would damage the attacking weapon", () =
 
   it("still rolls an arrow's damage against the parrying weapon", async () => {
     await expect(outcome(bow, "missile", [Success, Success])).rejects.toThrow("damage rolled");
+  });
+});
+
+describe("naturalWeaponDamages", () => {
+  it("does all the damage to an attacking bite, and not just 1 point", () => {
+    const damages = {
+      weaponDamage: 1,
+      defenderHitLocationDamage: undefined,
+      affectParryingHitLocation: false,
+    };
+    expect(naturalWeaponDamages(damages, 7)).toEqual({ ...damages, weaponDamage: 7 });
+  });
+
+  it("does all the damage once to a claw that parries", () => {
+    const damages = {
+      weaponDamage: 1,
+      defenderHitLocationDamage: 2,
+      affectParryingHitLocation: true,
+    };
+    expect(naturalWeaponDamages(damages, 7)).toEqual({
+      weaponDamage: undefined,
+      defenderHitLocationDamage: 7,
+      affectParryingHitLocation: true,
+    });
   });
 });
 

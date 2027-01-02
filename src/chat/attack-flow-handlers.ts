@@ -11,6 +11,7 @@ import {
 } from "../system/util";
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 import { DefenceDialogV2 } from "../applications/attack-flow/defence-dialog-v2";
+import { chooseWeaponHitLocation } from "../applications/attack-flow/parry-hit-location";
 import { systemId } from "../system/config";
 import { templatePaths } from "../system/load-handlebars-templates";
 import type { RqgActor } from "../actors/rqg-actor";
@@ -160,9 +161,22 @@ export async function handleApplyActorDamage(clickedButton: HTMLButtonElement): 
   const attackRoll = safeFromJSON<AbilityRoll>(AbilityRoll, attackChatMessage.system.attackRoll);
   requireValue(attackRoll, "Attack roll not found in chat message");
 
+  const damagedLocation = attackChatMessage.system.useParryHitLocation
+    ? await chooseWeaponHitLocation(
+        damagedActor,
+        // When damage gets past a parry, the damaged weapon is the one that parried
+        ((await fromUuid(attackChatMessage.system.damagedWeaponUuid)) as WeaponItem | null) ??
+          undefined,
+        defenderHitLocationDamage,
+      )
+    : damagedActor.getHitLocationByRoll(hitLocationRoll.total);
+  if (!damagedLocation) {
+    return;
+  }
+
   await damagedActor.damage({
     amount: defenderHitLocationDamage,
-    location: damagedActor.getHitLocationByRoll(hitLocationRoll.total),
+    location: damagedLocation,
     ...(ignoreDefenderAp ? { armorPoints: 0 } : {}),
     damageType: attackChatMessage.system.attackCombatManeuver.damageType as DamageType,
     reducedByParry: wasDamagedReducedByParry,
@@ -204,11 +218,18 @@ export async function handleApplyWeaponDamage(clickedButton: HTMLButtonElement):
   const damagedWeapon = (await fromUuid(damagedWeaponUuid)) as WeaponItem | undefined;
 
   if (damagedWeapon?.system.isNatural) {
-    const msg = localize("RQG.ChatMessage.Combat.ApplyNaturalWeaponDamageNotImplemented", {
-      weaponDamage: weaponDamage?.toString() ?? "",
-    });
-    // TODO inflict damage to the correct hit location - how to know where?
-    ui.notifications?.info(msg, { permanent: true, console: false });
+    const weaponActor = damagedWeapon.actor;
+    if (!weaponActor || (!weaponActor.isToken && !weaponActor.prototypeToken.actorLink)) {
+      ui.notifications?.info("RQG.ChatMessage.Combat.CannotApplyDamageToUnlinkedActor", {
+        localize: true,
+      });
+      return;
+    }
+    const location = await chooseWeaponHitLocation(weaponActor, damagedWeapon, weaponDamage ?? 0);
+    if (!location) {
+      return;
+    }
+    await weaponActor.damage({ amount: weaponDamage ?? 0, location });
   } else {
     const currentWeaponHp = damagedWeapon?.system.hitPoints.value;
     const newWeaponHp = (currentWeaponHp ?? 0) - (weaponDamage ?? 0);
@@ -325,6 +346,7 @@ export function getBasicOutcomeDescription(
   defenceSuccessLevel: AbilitySuccessLevelEnum | undefined,
   damageDegree: DamageDegree,
   attackingWeaponSpared: boolean,
+  naturalWeaponDamaged = false,
 ): string {
   if (attackingWeaponSpared) {
     return localize(
@@ -344,7 +366,11 @@ export function getBasicOutcomeDescription(
     attackSuccessLevel,
     defenceSuccessLevel,
   );
-  return damageDegree === rolledDamageDegree
-    ? outcome
-    : `${outcome}<br>${localize("RQG.Game.MissileWithoutSpecialDamage")}`;
+  return [
+    outcome,
+    damageDegree === rolledDamageDegree ? "" : localize("RQG.Game.MissileWithoutSpecialDamage"),
+    naturalWeaponDamaged ? localize("RQG.Game.NaturalWeaponDamaged") : "",
+  ]
+    .filter(Boolean)
+    .join("<br>");
 }

@@ -1,3 +1,4 @@
+import type { AttackHalvings } from "./halvings";
 import type { UsageType } from "@item-model/weapon-data-model.ts";
 import type { CombatRollHeaderPartData } from "./combat-roll-header.types.ts";
 import type { AttackFooterData } from "./attack-footer.types.ts";
@@ -20,6 +21,7 @@ export type AttackDialogContext = CombatRollHeaderPartData &
     damageBonusSourceOptions: SelectOptionData<string>[];
     hitLocationFormulaOptions: SelectOptionData<string>[];
     aimedBlowOptions: SelectOptionData<number>[];
+    halvings: AttackHalvings;
     weaponIsNatural: boolean;
     selectedWeaponUsageHasDamageBonus: boolean;
     isSelectedWeaponBroken: boolean;
@@ -45,6 +47,4 @@ export type AttackDialogFormData = {
   halved: boolean;
   otherModifierDescription: string;
   otherModifier: string;
-
-  halvedModifier: number; // hidden field
 };
