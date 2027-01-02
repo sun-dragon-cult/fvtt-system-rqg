@@ -188,8 +188,11 @@ export class WeaponDataModel extends RqgItemDataModel<WeaponSchema> {
    * validation or get silently reset to the "crush" default on import.
    */
   static override migrateData(source: Record<string, unknown>): Record<string, unknown> {
-    const parsedRate = Math.trunc(Number(source["rate"]));
-    source["rate"] = Number.isFinite(parsedRate) ? Math.max(0, Math.min(5, parsedRate)) : 0;
+    // Also runs on the partial data of an update, where a missing rate must stay missing
+    if ("rate" in source) {
+      const parsedRate = Math.trunc(Number(source["rate"]));
+      source["rate"] = Number.isFinite(parsedRate) ? Math.max(0, Math.min(5, parsedRate)) : 0;
+    }
 
     const usage = source["usage"] as Record<string, Record<string, unknown>> | undefined;
 

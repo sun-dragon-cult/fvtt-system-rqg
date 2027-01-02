@@ -154,7 +154,7 @@ function isValidNumber(value: unknown, fieldInfo: DataModelFieldInfo): boolean {
   return true;
 }
 
-function findErrors(
+export function findErrors(
   source: unknown,
   schemaInfo: Record<string, DataModelFieldInfo>,
   path = "",
@@ -165,6 +165,10 @@ function findErrors(
   }
 
   for (const [key, value] of Object.entries(source)) {
+    // A missing value isn't invalid: Foundry fills in the field's initial value
+    if (value === undefined) {
+      continue;
+    }
     const fieldPath = path ? `${path}.${key}` : key;
     const fieldInfo = schemaInfo[fieldPath];
 
@@ -234,6 +238,38 @@ function findErrors(
   }
 
   return errors;
+}
+
+/**
+ * The update that sets each field path (e.g. `wounds.0`) to its value. Foundry replaces a whole
+ * array when an update names one of its entries, so a repaired array is sent complete.
+ */
+export function buildRepairUpdate(
+  systemSource: unknown,
+  fixes: { fieldPath: string; value: unknown }[],
+): Record<string, unknown> {
+  const update: Record<string, unknown> = {};
+  for (const { fieldPath, value } of fixes) {
+    const keys = fieldPath.replace(/\[(\d+)]/g, ".$1").split(".");
+    let current: any = systemSource;
+    let arrayDepth = 0;
+    while (arrayDepth < keys.length && !Array.isArray(current)) {
+      current = current?.[keys[arrayDepth]!];
+      arrayDepth += 1;
+    }
+    if (!Array.isArray(current) || arrayDepth === keys.length) {
+      update[`system.${keys.join(".")}`] = value;
+      continue;
+    }
+    const arrayKey = `system.${keys.slice(0, arrayDepth).join(".")}`;
+    update[arrayKey] ??= structuredClone(current);
+    let parent = update[arrayKey] as any;
+    for (const key of keys.slice(arrayDepth, -1)) {
+      parent = parent[key] ??= {};
+    }
+    parent[keys.at(-1)!] = value;
+  }
+  return update;
 }
 
 function coerceToNumber(value: unknown, fieldInfo: DataModelFieldInfo): number | null {
@@ -745,6 +781,12 @@ export async function openDataModelRepairDialog(
         }
       }
 
+      // All fixes of a document go in one update, as several can be in the same array
+      const fixesByDocument = new Map<
+        unknown,
+        { docRef: ErrorGroupDocument; fixes: { fieldPath: string; value: unknown }[] }
+      >();
+
       for (let groupIndex = 0; groupIndex < errorGroups.length; groupIndex += 1) {
         const group = errorGroups[groupIndex]!;
         const input = this.element.querySelector(`[name="group-${groupIndex}"]`) as
@@ -771,29 +813,35 @@ export async function openDataModelRepairDialog(
         }
 
         for (const docRef of group.documents) {
-          const updateKey = `system.${docRef.fieldPath}`.replace(/\[(\d+)]/g, ".$1");
-          try {
-            const doc = docRef.collection?.getInvalid(docRef.id) as
-              { update: (data: Record<string, unknown>) => Promise<unknown> } | undefined;
-            if (!doc) {
-              console.warn(`Could not get invalid document "${docRef.name}" (${docRef.id})`);
-              continue;
-            }
-            await doc.update({ [updateKey]: newValue });
-            fixCount += 1;
-            fixedDocIds.add(docRef.id);
-            console.log(
-              `Fixed ${group.itemType} "${docRef.name}" (${docRef.id}): ${updateKey} = ${JSON.stringify(newValue)}`,
-            );
-          } catch (error) {
-            console.warn(
-              `Update sent for "${docRef.name}" (${docRef.id}), client-side handler errored (expected for invalid docs — reload to verify):`,
-              error,
-            );
-            fixCount += 1;
-            fixedDocIds.add(docRef.id);
+          const doc = docRef.collection?.getInvalid(docRef.id);
+          if (!doc) {
+            console.warn(`Could not get invalid document "${docRef.name}" (${docRef.id})`);
+            continue;
           }
+          const entry = fixesByDocument.get(doc) ?? { docRef, fixes: [] };
+          entry.fixes.push({ fieldPath: docRef.fieldPath, value: newValue });
+          fixesByDocument.set(doc, entry);
         }
+      }
+
+      for (const [document, { docRef, fixes }] of fixesByDocument) {
+        const doc = document as {
+          _source?: { system?: unknown };
+          system?: unknown;
+          update: (data: Record<string, unknown>) => Promise<unknown>;
+        };
+        const update = buildRepairUpdate(doc._source?.system ?? doc.system, fixes);
+        try {
+          await doc.update(update);
+          console.log(`Fixed "${docRef.name}" (${docRef.id}): ${JSON.stringify(update)}`);
+        } catch (error) {
+          console.warn(
+            `Update sent for "${docRef.name}" (${docRef.id}), client-side handler errored (expected for invalid docs — reload to verify):`,
+            error,
+          );
+        }
+        fixCount += fixes.length;
+        fixedDocIds.add(docRef.id);
       }
 
       const parts: string[] = [];

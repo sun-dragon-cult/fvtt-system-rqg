@@ -1,6 +1,6 @@
 import { ItemTypeEnum } from "@item-model/item-types.ts";
 
-import { RqidLink } from "../../../data-model/shared/rqid-link";
+import type { RqidLink } from "../../../data-model/shared/rqid-link";
 import type { RuneMagicItem } from "@item-model/rune-magic-data-model.ts";
 import { isDocumentSubType } from "../../util.ts";
 import type { CultItem } from "@item-model/cult-data-model.ts";
@@ -43,15 +43,13 @@ export async function relabelRuneMagicCommandCultSpiritRqid(
   if (isDocumentSubType<CultItem>(itemData, ItemTypeEnum.Cult)) {
     // Cast to RqidLink[] to allow comparison with legacy hyphenated rqid format
     const links = itemData.system.commonRuneMagicRqidLinks as RqidLink[];
-    const commandCultSpiritLink = links.find((link) => link.rqid === oldRqid);
-    if (commandCultSpiritLink) {
-      const newCommandCultSpiritLink = new RqidLink(newRqid);
-      newCommandCultSpiritLink.bonus = undefined;
-      const index = links.indexOf(commandCultSpiritLink);
-      links.splice(index, 1, newCommandCultSpiritLink);
-
+    if (links.some((link) => link.rqid === oldRqid)) {
       foundry.utils.mergeObject(updateData, {
-        system: { commonRuneMagicRqidLinks: links },
+        system: {
+          commonRuneMagicRqidLinks: links.map((link) =>
+            link.rqid === oldRqid ? { rqid: newRqid } : link,
+          ),
+        },
       });
     }
   }
